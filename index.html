@@ -6,11 +6,10 @@
   <title>Website Desa Konoha</title>
   <style>
     :root {
-      --navy: #1e3a5f;
-      --navy-dark: #152a46;
-      --navy-active: #b45309;
+      --navy: #1f3c64;
+      --navy-dark: #152946;
       --accent: #b45309;
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
@@ -21,7 +20,6 @@
     body.dark {
       --navy: #0f172a;
       --navy-dark: #090d16;
-      --navy-active: #d97706;
       --accent: #b45309;
       --bg: #0b1220;
       --card: #111827;
@@ -40,14 +38,10 @@
       color: var(--text);
     }
 
-    .layout {
-      display: flex;
-      min-height: 100vh;
-    }
+    .layout { display: flex; min-height: 100vh; }
 
-    /* Sidebar seperti awal */
     .sidebar {
-      width: 220px;
+      width: 230px;
       flex-shrink: 0;
       background: var(--navy);
       color: #fff;
@@ -69,21 +63,17 @@
       cursor: pointer;
     }
 
-    .nav-item:hover { background: rgba(255, 255, 255, 0.1); }
-    .nav-item.active {
-      background: var(--navy-active);
-      color: #fff;
-      font-weight: 600;
+    .nav-item:hover { background: rgba(255, 255, 255, 0.12); }
+    .nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+    .nav-sep {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 6px 4px;
     }
 
-    .main-wrap {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
-    /* Header gelap seperti awal */
     .topbar {
       background: var(--navy-dark);
       color: #fff;
@@ -95,177 +85,96 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand img {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 6px;
-      padding: 2px;
+      width: 48px; height: 48px; object-fit: contain;
+      background: #fff; border-radius: 6px; padding: 2px;
     }
-
     .brand-title { margin: 0; font-size: 16px; font-weight: 700; }
     .brand-sub { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .chip {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer;
     }
-
-    .chip-admin {
-      background: #d97706;
-      border-color: #d97706;
-      font-weight: 600;
-    }
+    .chip-admin { background: #d97706; border-color: #d97706; font-weight: 600; }
 
     .date-strip {
-      background: var(--accent);
-      color: #fff;
-      font-size: 12px;
-      padding: 4px 18px;
-      text-align: right;
-      white-space: nowrap;
+      background: var(--accent); color: #fff; font-size: 12px;
+      padding: 4px 18px; text-align: right; white-space: nowrap;
     }
 
-    .content {
-      padding: 18px;
-      flex: 1;
-    }
-
+    .content { padding: 18px; flex: 1; }
     .section { display: none; }
     .section.active { display: block; }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; margin-bottom: 14px;
     }
 
     .grid-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px; margin-bottom: 12px;
     }
 
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; }
     input, select {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--card);
-      color: var(--text);
-      font-size: 13.5px;
+      padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; background: var(--card); color: var(--text); font-size: 13.5px;
     }
-
-    input:disabled, select:disabled {
-      background: var(--frame-bg);
-      opacity: 0.8;
-    }
+    input:disabled, select:disabled { background: var(--frame-bg); opacity: 0.8; }
 
     .btn {
-      padding: 8px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
     }
+    .btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
 
-    .btn-primary {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #fff;
-    }
-
-    /* Bingkai foto presisi & terkunci (contain = 100% foto terlihat) */
-    .pejabat-box {
-      display: flex;
-      gap: 18px;
-      align-items: flex-start;
-      flex-wrap: wrap;
-    }
-
+    .pejabat-box { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
     .photo-frame {
-      width: 240px;
-      aspect-ratio: 3 / 4;
-      background: var(--frame-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 240px; aspect-ratio: 3 / 4; background: var(--frame-bg);
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-
     .photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center;
-      display: block;
+      width: 100%; height: 100%; object-fit: contain; object-position: center; display: block;
     }
 
-    .pejabat-info h3 { margin: 0 0 4px; font-size: 15px; text-transform: uppercase; }
-    .pejabat-info p { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+    /* Modal Login Admin */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 380px; background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+    }
 
     footer {
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      padding: 12px 18px;
-      font-size: 12.5px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      background: var(--card); border-top: 1px solid var(--border);
+      padding: 12px 18px; font-size: 12.5px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
-
     footer a { color: inherit; }
 
     @media (max-width: 768px) {
       .layout { flex-direction: column; }
       .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
       .nav-item { width: auto; }
+      .nav-sep { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <button class="nav-item" data-tab="Beranda">Beranda</button>
+      <button class="nav-item active" data-tab="Beranda">Beranda</button>
       <button class="nav-item" data-tab="Profil">Profil</button>
-      <button class="nav-item active" data-tab="Pemerintahan">Pemerintahan</button>
+      <button class="nav-item" data-tab="Pemerintahan">Pemerintahan</button>
       <button class="nav-item" data-tab="Kegiatan">Kegiatan</button>
       <button class="nav-item" data-tab="Galeri">Galeri</button>
       <button class="nav-item" data-tab="Surat">Surat</button>
@@ -275,12 +184,13 @@
       <button class="nav-item" data-tab="Kependudukan">Kependudukan</button>
       <button class="nav-item" data-tab="Anggaran">Anggaran</button>
       <button class="nav-item" data-tab="Perpustakaan">Perpustakaan</button>
+      <div class="nav-sep"></div>
+      <button class="nav-item" id="navLoginAdmin" type="button">Login Admin</button>
     </aside>
 
     <div class="main-wrap">
       <header class="topbar">
         <div class="brand">
-          <!-- Ganti src dengan path logo Konoha kamu jika perlu -->
           <img src="assets/logo-konoha.png" alt="Logo Desa Konoha" onerror="this.style.display='none'" />
           <div>
             <h1 class="brand-title">DESA KONOHA</h1>
@@ -289,33 +199,22 @@
         </div>
         <div class="topbar-actions">
           <button class="chip" id="btnTheme" type="button">Mode Malam</button>
-          <span class="chip chip-admin">Admin Aktif</span>
+          <button class="chip chip-admin" id="btnTopAdmin" type="button">Admin Aktif</button>
         </div>
       </header>
       <div class="date-strip" id="tanggalBar">Hari ini, Selasa, 29 Desember 2026</div>
 
       <main class="content">
-        <section id="Beranda" class="section">
-          <div class="card"><h2>Beranda Desa Konoha</h2><p>Ringkasan informasi desa.</p></div>
-        </section>
+        <section id="Beranda" class="section active"><div class="card"><h2>Beranda Desa Konoha</h2><p>Ringkasan informasi desa.</p></div></section>
+        <section id="Profil" class="section"><div class="card"><h2>Profil Desa</h2><p>Informasi umum desa.</p></div></section>
 
-        <section id="Profil" class="section">
-          <div class="card"><h2>Profil Desa</h2><p>Informasi umum desa.</p></div>
-        </section>
-
-        <section id="Pemerintahan" class="section active">
+        <section id="Pemerintahan" class="section">
           <div class="card">
             <h2 style="margin-top:0;">Pemerintahan Desa Konoha</h2>
             <form id="formPejabat">
               <div class="grid-form">
-                <label>
-                  Jabatan
-                  <input id="jabatan" type="text" placeholder="Kepala Desa" required />
-                </label>
-                <label>
-                  Nama
-                  <input id="nama" type="text" placeholder="Erwin Kosasih" required />
-                </label>
+                <label>Jabatan <input id="jabatan" type="text" placeholder="Kepala Desa" required /></label>
+                <label>Nama <input id="nama" type="text" placeholder="Erwin Kosasih" required /></label>
                 <label>
                   Rasio Foto (Terkunci Saat Simpan)
                   <select id="rasio">
@@ -326,10 +225,7 @@
                     <option value="16 / 9">16 : 9 (Wide)</option>
                   </select>
                 </label>
-                <label>
-                  Upload Foto
-                  <input id="foto" type="file" accept="image/*" required />
-                </label>
+                <label>Upload Foto <input id="foto" type="file" accept="image/*" required /></label>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <button class="btn btn-primary" id="btnKunci" type="submit">Simpan &amp; Kunci Rasio</button>
@@ -344,10 +240,10 @@
               <div class="photo-frame" id="framePejabat">
                 <img id="imgPejabat" alt="Foto Pejabat" />
               </div>
-              <div class="pejabat-info">
-                <h3 id="outJabatan">KEPALA DESA DESA KONOHA</h3>
-                <p id="outNama" style="font-size:16px; font-weight:700; color:var(--text);">ERWIN KOSASIH</p>
-                <p id="outMeta">Rasio bingkai: 3 : 4 (presisi penuh / contain)</p>
+              <div>
+                <h3 id="outJabatan" style="margin:0 0 4px; text-transform:uppercase;">KEPALA DESA DESA KONOHA</h3>
+                <p id="outNama" style="margin:0 0 6px; font-size:16px; font-weight:700;">ERWIN KOSASIH</p>
+                <p id="outMeta" style="margin:0; color:var(--muted); font-size:13px;">Rasio bingkai: 3 : 4 (contain)</p>
               </div>
             </div>
           </div>
@@ -374,11 +270,27 @@
     </div>
   </div>
 
-  <script>
-    const KEY = 'desa_konoha_pejabat_lock_v2';
+  <!-- Modal Login Admin -->
+  <div class="modal-backdrop" id="modalAdmin" aria-hidden="true">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">Login Admin</h3>
+      <form id="formAdmin">
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+          <label>Username <input id="adminUser" type="text" value="admin" required /></label>
+          <label>Password <input id="adminPass" type="password" placeholder="Masukkan sandi" required /></label>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn" type="button" id="btnBatalAdmin">Batal</button>
+          <button class="btn btn-primary" type="submit">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    // Navigasi & hash URL (#Pemerintahan, dll.)
-    const navItems = document.querySelectorAll('.nav-item');
+  <script>
+    const KEY = 'desa_konoha_pejabat_lock_v3';
+
+    const navItems = document.querySelectorAll('.nav-item[data-tab]');
     const sections = document.querySelectorAll('.section');
     function openTab(tabName) {
       navItems.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
@@ -390,16 +302,33 @@
     const initialHash = decodeURIComponent(location.hash.replace('#', ''));
     if (document.getElementById(initialHash)) openTab(initialHash);
 
-    // Tanggal
     document.getElementById('tanggalBar').textContent = 'Hari ini, ' + new Intl.DateTimeFormat('id-ID', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }).format(new Date());
 
-    // Mode malam
     const btnTheme = document.getElementById('btnTheme');
     btnTheme.addEventListener('click', () => {
       document.body.classList.toggle('dark');
       btnTheme.textContent = document.body.classList.contains('dark') ? 'Mode Terang' : 'Mode Malam';
+    });
+
+    // Login Admin modal (simulasi status di UI; ganti validasi dengan auth backend jika produksi)
+    const modalAdmin = document.getElementById('modalAdmin');
+    const btnTopAdmin = document.getElementById('btnTopAdmin');
+    let isAdminLoggedIn = true;
+
+    function openAdminModal() { modalAdmin.classList.add('open'); }
+    function closeAdminModal() { modalAdmin.classList.remove('open'); }
+
+    document.getElementById('navLoginAdmin').addEventListener('click', openAdminModal);
+    btnTopAdmin.addEventListener('click', openAdminModal);
+    document.getElementById('btnBatalAdmin').addEventListener('click', closeAdminModal);
+
+    document.getElementById('formAdmin').addEventListener('submit', (e) => {
+      e.preventDefault();
+      isAdminLoggedIn = true;
+      btnTopAdmin.textContent = 'Admin Aktif';
+      closeAdminModal();
     });
 
     // Kunci rasio foto setelah input jabatan, nama & foto
@@ -414,7 +343,6 @@
     const frame = document.getElementById('framePejabat');
     const img = document.getElementById('imgPejabat');
     const kartu = document.getElementById('kartuPejabat');
-
     let fotoDataUrl = '';
 
     function setRatio(ratio, naturalW = 0, naturalH = 0) {
@@ -429,64 +357,4 @@
       elRasio.disabled = locked;
       btnKunci.disabled = locked;
       btnBuka.hidden = !locked;
-      statusLabel.textContent = locked ? 'Rasio terkunci' : 'Belum dikunci';
-    }
-
-    img.addEventListener('load', () => {
-      setRatio(elRasio.value, img.naturalWidth, img.naturalHeight);
-    });
-
-    elFoto.addEventListener('change', () => {
-      const file = elFoto.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        fotoDataUrl = String(reader.result || '');
-        img.src = fotoDataUrl;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    elRasio.addEventListener('change', () => {
-      if (kartu.dataset.locked === 'true') return;
-      setRatio(elRasio.value, img.naturalWidth, img.naturalHeight);
-    });
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const jabatan = elJabatan.value.trim();
-      const nama = elNama.value.trim();
-      const rasio = elRasio.value;
-      const src = fotoDataUrl || img.getAttribute('src') || '';
-      if (!jabatan || !nama || !src) return;
-
-      document.getElementById('outJabatan').textContent = jabatan.toUpperCase();
-      document.getElementById('outNama').textContent = nama.toUpperCase();
-      img.src = src;
-      setRatio(rasio, img.naturalWidth, img.naturalHeight);
-      setLocked(true);
-
-      try {
-        localStorage.setItem(KEY, JSON.stringify({ jabatan, nama, rasio, src, locked: true }));
-      } catch (_) {}
-    });
-
-    btnBuka.addEventListener('click', () => setLocked(false));
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (saved) {
-        elJabatan.value = saved.jabatan || '';
-        elNama.value = saved.nama || '';
-        elRasio.value = saved.rasio || '3 / 4';
-        fotoDataUrl = saved.src || '';
-        document.getElementById('outJabatan').textContent = (saved.jabatan || 'KEPALA DESA DESA KONOHA').toUpperCase();
-        document.getElementById('outNama').textContent = (saved.nama || 'ERWIN KOSASIH').toUpperCase();
-        if (saved.src) img.src = saved.src;
-        setRatio(saved.rasio || '3 / 4');
-        if (saved.locked) setLocked(true);
-      }
-    } catch (_) {}
-  </script>
-</body>
-</html>
+      statusLabel.textContent = locked ? 'Rasio terkunci' : 'Belum dikunci
