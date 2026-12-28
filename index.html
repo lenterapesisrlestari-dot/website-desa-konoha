@@ -300,8 +300,8 @@ function panelAdmin() {
       '<label>Foto latar header<input id="adm_hf" type="file" accept="image/*"></label><button data-a="adm_hf">Pasang foto header</button><button class="sec" data-a="adm_hh">Reset header</button>' +
       '<label>Warna header siap pilih</label>' + swatches +
       `<label for="adm_warna_bebas">Atau warna bebas</label><input id="adm_warna_bebas" type="color" value="${e(aktifWarna)}" style="height:44px;padding:4px"><button data-a="adm_warna_bebas">Pakai warna bebas</button>` +
-      inp('adm_maps', 'Link / Embed Google Maps Desa Konoha', 'text', d.Maps || D.maps || DEFAULT_MAP_SRC) + '<button data-a="adm_maps">Simpan peta</button>' +
-      inp('adm_kontak', 'Info kontak pemesanan (contoh: WA 08xx / email)', 'text', d.Kontak || D.kontak || '') + '<button data-a="adm_kontak">Simpan kontak</button>');
+      inp('adm_maps', 'Link / Embed Google Maps Kecamatan Muaragembong', 'text', d.Maps || D.maps || DEFAULT_MAP_SRC) + '<button data-a="adm_maps">Simpan peta</button>' +
+      inp('adm_kontak', 'Info kontak pemesanan (contoh: WA 082122935162 / lenterapesisrlestari@gmail.com)', 'text', d.Kontak || D.kontak || '') + '<button data-a="adm_kontak">Simpan kontak</button>');
   } else if (ADM_TAB === 'profil') {
     const pr = d.Profil || D.profil;
     const kp = d.Kependudukan || D.kependudukan;
@@ -382,8 +382,8 @@ function terapkanTampilan() {
 }
 
 function renderFooter() {
-  const kontak = D.kontak ? `<div style="margin-top:6px">Pemesanan &amp; Info Kontak: <b>${e(D.kontak)}</b></div>` : '<div style="margin-top:6px">Pemesanan &amp; Info Kontak: Hubungi Admin / Pengembang</div>';
-  $('#footer-info').innerHTML = `<div>© 2026 Hak Cipta Pemerintah Desa Konoha · Kecamatan Uciha · Kabupaten Hasirama</div>${kontak}`;
+  const kontak = D.kontak ? `<div style="margin-top:6px">Pemesanan &amp; Info Kontak: <b>${e(D.kontak)}</b></div>` : '<div style="margin-top:6px">Pemesanan &amp; Info Kontak: Hubungi Admin / 082122935162</div>';
+  $('#footer-info').innerHTML = `<div>© 2026 Hak Cipta Erwin Kosasih · Yayasan Lentera Pesisir Lestari · </div>${kontak}`;
 }
 
 function draw() {
