@@ -3,183 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Website Desa Konoha - Sistem Administrasi &amp; Pemerintahan</title>
+  <title>Website Desa Konoha</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-2: #eef2f6;
+      --navy: #1e3a5f;
+      --navy-dark: #152a46;
+      --navy-active: #b45309;
+      --accent: #b45309;
+      --bg: #f1f5f9;
+      --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --accent: #b45309;
       --border: #cbd5e1;
-      --radius: 10px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --frame-bg: #e2e8f0;
     }
 
     body.dark {
+      --navy: #0f172a;
+      --navy-dark: #090d16;
+      --navy-active: #d97706;
+      --accent: #b45309;
       --bg: #0b1220;
-      --surface: #111827;
-      --surface-2: #1e293b;
+      --card: #111827;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --accent: #d97706;
       --border: #334155;
-      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+      --frame-bg: #1e293b;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
     }
 
-    .app {
+    .layout {
       display: flex;
       min-height: 100vh;
     }
 
-    /* Sidebar */
+    /* Sidebar seperti awal */
     .sidebar {
-      width: 240px;
+      width: 220px;
       flex-shrink: 0;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 16px 12px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
+      gap: 4px;
     }
 
-    .brand-mini {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 4px 10px 8px;
-    }
-
-    .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .nav-item {
       width: 100%;
       border: 0;
       background: transparent;
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 500;
+      color: #e2e8f0;
       text-align: left;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
       cursor: pointer;
     }
 
-    .nav-btn:hover { background: var(--surface-2); }
-    .nav-btn.active {
-      background: var(--primary);
+    .nav-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .nav-item.active {
+      background: var(--navy-active);
       color: #fff;
+      font-weight: 600;
     }
 
-    /* Main */
-    .main {
+    .main-wrap {
       flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
     }
 
-    header.topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+    /* Header gelap seperti awal */
+    .topbar {
+      background: var(--navy-dark);
+      color: #fff;
+      padding: 10px 18px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-    }
-
-    .desa-head {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .desa-logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 10px;
-      object-fit: contain;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 4px;
-    }
-
-    .desa-title { margin: 0; font-size: 18px; font-weight: 700; }
-    .desa-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .date-badge {
-      font-size: 12.5px;
-      color: var(--muted);
-      background: var(--surface-2);
-      padding: 6px 10px;
-      border-radius: 8px;
-      white-space: nowrap;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
+    .brand img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .brand-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand-sub { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
       cursor: pointer;
     }
 
-    .btn:hover { background: var(--surface-2); }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-warning {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+    .chip-admin {
+      background: #d97706;
+      border-color: #d97706;
+      font-weight: 600;
     }
 
-    .accent-bar {
-      height: 5px;
+    .date-strip {
       background: var(--accent);
-      width: 100%;
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 18px;
+      text-align: right;
+      white-space: nowrap;
     }
 
     .content {
-      padding: 22px;
+      padding: 18px;
       flex: 1;
     }
 
@@ -187,75 +154,73 @@
     .section.active { display: block; }
 
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
 
-    .card h2, .card h3 { margin-top: 0; }
-
-    /* Form Pejabat */
-    .form-grid {
+    .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     label {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
+      gap: 4px;
+      font-size: 12.5px;
       font-weight: 600;
     }
 
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
+    input, select {
+      padding: 8px 10px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      border-radius: 6px;
+      background: var(--card);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     input:disabled, select:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      background: var(--surface-2);
+      background: var(--frame-bg);
+      opacity: 0.8;
     }
 
-    .form-actions {
+    .btn {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    /* Bingkai foto presisi & terkunci (contain = 100% foto terlihat) */
+    .pejabat-box {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .lock-status {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    /* Kartu Pejabat & Kunci Rasio */
-    .pejabat-card {
-      display: flex;
-      flex-wrap: wrap;
       gap: 18px;
       align-items: flex-start;
+      flex-wrap: wrap;
     }
 
-    /* Rasio terkunci setelah input jabatan, nama & foto */
     .photo-frame {
-      width: 220px;
-      aspect-ratio: 3 / 4; /* default sebelum dikunci */
-      background: var(--surface-2);
+      width: 240px;
+      aspect-ratio: 3 / 4;
+      background: var(--frame-bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 8px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -266,147 +231,94 @@
     .photo-frame img {
       width: 100%;
       height: 100%;
-      object-fit: contain; /* seluruh foto terlihat utuh di dalam rasio */
+      object-fit: contain;
+      object-position: center;
       display: block;
     }
 
-    .pejabat-meta h3 {
-      margin: 0 0 4px;
-      font-size: 15px;
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
+    .pejabat-info h3 { margin: 0 0 4px; font-size: 15px; text-transform: uppercase; }
+    .pejabat-info p { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
 
-    .pejabat-meta .nama {
-      margin: 0 0 8px;
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .pejabat-meta .info {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    /* Tabel */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
-
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 8px;
-      text-align: left;
-    }
-
-    th { background: var(--surface-2); font-weight: 700; }
-
-    /* Footer */
-    footer.site-footer {
-      background: var(--surface);
+    footer {
+      background: var(--card);
       border-top: 1px solid var(--border);
-      padding: 16px 20px;
-      font-size: 13px;
+      padding: 12px 18px;
+      font-size: 12.5px;
       color: var(--muted);
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    footer a { color: var(--primary); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    footer a { color: inherit; }
 
     @media (max-width: 768px) {
-      .app { flex-direction: column; }
-      .sidebar {
-        width: 100%;
-        height: auto;
-        position: static;
-        flex-direction: row;
-        flex-wrap: wrap;
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
-      }
-      .brand-mini { display: none; }
-      .nav-btn { width: auto; }
-      .photo-frame { width: 180px; }
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .nav-item { width: auto; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar" aria-label="Menu Navigasi">
-      <div class="brand-mini">Menu Desa</div>
-      <button class="nav-btn active" data-target="Beranda">Beranda</button>
-      <button class="nav-btn" data-target="Profil">Profil</button>
-      <button class="nav-btn" data-target="Pemerintahan">Pemerintahan</button>
-      <button class="nav-btn" data-target="Kegiatan">Kegiatan</button>
-      <button class="nav-btn" data-target="Galeri">Galeri</button>
-      <button class="nav-btn" data-target="Surat">Surat</button>
-      <button class="nav-btn" data-target="CekSurat">Cek Surat</button>
-      <button class="nav-btn" data-target="Pengaduan">Pengaduan</button>
-      <button class="nav-btn" data-target="Kependudukan">Kependudukan</button>
-      <button class="nav-btn" data-target="Anggaran">Anggaran</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav-item" data-tab="Beranda">Beranda</button>
+      <button class="nav-item" data-tab="Profil">Profil</button>
+      <button class="nav-item active" data-tab="Pemerintahan">Pemerintahan</button>
+      <button class="nav-item" data-tab="Kegiatan">Kegiatan</button>
+      <button class="nav-item" data-tab="Galeri">Galeri</button>
+      <button class="nav-item" data-tab="Surat">Surat</button>
+      <button class="nav-item" data-tab="Cek-Surat">Cek Surat</button>
+      <button class="nav-item" data-tab="Pengaduan">Pengaduan</button>
+      <button class="nav-item" data-tab="Usulan-Warga">Usulan Warga</button>
+      <button class="nav-item" data-tab="Kependudukan">Kependudukan</button>
+      <button class="nav-item" data-tab="Anggaran">Anggaran</button>
+      <button class="nav-item" data-tab="Perpustakaan">Perpustakaan</button>
     </aside>
 
-    <div class="main">
+    <div class="main-wrap">
       <header class="topbar">
-        <div class="desa-head">
-          <svg class="desa-logo" viewBox="0 0 64 64" aria-label="Logo Desa">
-            <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4" />
-            <path d="M18 42 L32 16 L46 42 Z" fill="currentColor" opacity="0.85" />
-          </svg>
+        <div class="brand">
+          <!-- Ganti src dengan path logo Konoha kamu jika perlu -->
+          <img src="assets/logo-konoha.png" alt="Logo Desa Konoha" onerror="this.style.display='none'" />
           <div>
-            <h1 class="desa-title">DESA KONOHA</h1>
-            <p class="desa-sub">Kecamatan Uciha · Kabupaten Hasirama</p>
+            <h1 class="brand-title">DESA KONOHA</h1>
+            <p class="brand-sub">Kecamatan Uciha · Kabupaten Hasirama</p>
           </div>
         </div>
-        <div class="topbar-right">
-          <span class="date-badge" id="tanggalHariIni">Memuat tanggal...</span>
-          <button class="btn" id="btnModeMalam" type="button">Mode Malam</button>
+        <div class="topbar-actions">
+          <button class="chip" id="btnTheme" type="button">Mode Malam</button>
+          <span class="chip chip-admin">Admin Aktif</span>
         </div>
       </header>
-      <div class="accent-bar"></div>
+      <div class="date-strip" id="tanggalBar">Hari ini, Selasa, 29 Desember 2026</div>
 
       <main class="content">
-        <!-- BERANDA -->
-        <section id="Beranda" class="section active">
-          <div class="card">
-            <h2>Selamat Datang di Portal Desa Konoha</h2>
-            <p>Layanan informasi publik, profil aparatur pemerintahan, serta administrasi surat menyurat desa.</p>
-          </div>
+        <section id="Beranda" class="section">
+          <div class="card"><h2>Beranda Desa Konoha</h2><p>Ringkasan informasi desa.</p></div>
         </section>
 
-        <!-- PROFIL -->
         <section id="Profil" class="section">
-          <div class="card">
-            <h2>Profil Desa</h2>
-            <p>Visi: Mewujudkan tata kelola pemerintahan desa yang transparan, adaptif, dan berorientasi pada pelayanan warga.</p>
-          </div>
+          <div class="card"><h2>Profil Desa</h2><p>Informasi umum desa.</p></div>
         </section>
 
-        <!-- PEMERINTAHAN -->
-        <section id="Pemerintahan" class="section">
+        <section id="Pemerintahan" class="section active">
           <div class="card">
-            <h2>Input &amp; Kunci Rasio Foto Pejabat</h2>
+            <h2 style="margin-top:0;">Pemerintahan Desa Konoha</h2>
             <form id="formPejabat">
-              <div class="form-grid">
+              <div class="grid-form">
                 <label>
                   Jabatan
-                  <input id="inputJabatan" type="text" placeholder="Contoh: Kepala Desa" required />
+                  <input id="jabatan" type="text" placeholder="Kepala Desa" required />
                 </label>
                 <label>
-                  Nama Lengkap
-                  <input id="inputNama" type="text" placeholder="Contoh: Erwin Kosasih" required />
+                  Nama
+                  <input id="nama" type="text" placeholder="Erwin Kosasih" required />
                 </label>
                 <label>
-                  Rasio Bingkai Foto
-                  <select id="selectRasio">
+                  Rasio Foto (Terkunci Saat Simpan)
+                  <select id="rasio">
                     <option value="3 / 4" selected>3 : 4 (Potret)</option>
                     <option value="4 / 5">4 : 5 (Potret)</option>
                     <option value="1 / 1">1 : 1 (Kotak)</option>
@@ -416,103 +328,46 @@
                 </label>
                 <label>
                   Upload Foto
-                  <input id="inputFoto" type="file" accept="image/*" required />
+                  <input id="foto" type="file" accept="image/*" required />
                 </label>
               </div>
-              <div class="form-actions">
-                <button class="btn btn-primary" type="submit" id="btnSimpanKunci">Simpan &amp; Kunci Rasio</button>
-                <button class="btn btn-warning" type="button" id="btnBukaKunci" hidden>Buka Kunci untuk Edit</button>
-                <span class="lock-status" id="statusKunci">Status: Belum dikunci</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-primary" id="btnKunci" type="submit">Simpan &amp; Kunci Rasio</button>
+                <button class="btn" id="btnBuka" type="button" hidden>Buka Kunci</button>
+                <span id="statusLabel" style="font-size:12.5px; color:var(--muted);">Belum dikunci</span>
               </div>
             </form>
           </div>
 
           <div class="card">
-            <h3>Struktur Pemerintahan Desa</h3>
-            <div class="pejabat-card" id="kartuPejabat" data-locked="false" data-ratio="3 / 4">
-              <div class="photo-frame" id="frameFotoPejabat">
-                <img id="imgPejabat" alt="Foto Pejabat Desa" />
+            <div class="pejabat-box" id="kartuPejabat" data-locked="false">
+              <div class="photo-frame" id="framePejabat">
+                <img id="imgPejabat" alt="Foto Pejabat" />
               </div>
-              <div class="pejabat-meta">
+              <div class="pejabat-info">
                 <h3 id="outJabatan">KEPALA DESA DESA KONOHA</h3>
-                <p class="nama" id="outNama">ERWIN KOSASIH</p>
-                <p class="info" id="outRasioInfo">Rasio terkunci: 3 : 4 (mode tampil utuh / contain)</p>
+                <p id="outNama" style="font-size:16px; font-weight:700; color:var(--text);">ERWIN KOSASIH</p>
+                <p id="outMeta">Rasio bingkai: 3 : 4 (presisi penuh / contain)</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- KEGIATAN -->
-        <section id="Kegiatan" class="section">
-          <div class="card">
-            <h2>Kegiatan Desa</h2>
-            <p>Agenda pembangunan, posyandu, dan musyawarah desa.</p>
-          </div>
-        </section>
-
-        <!-- GALERI -->
-        <section id="Galeri" class="section">
-          <div class="card">
-            <h2>Galeri Dokumentasi</h2>
-            <p>Dokumentasi kegiatan masyarakat dan infrastruktur desa.</p>
-          </div>
-        </section>
-
-        <!-- SURAT -->
-        <section id="Surat" class="section">
-          <div class="card">
-            <h2>Pengajuan Surat Desa</h2>
-            <p>Jenis surat: Pengantar RT, Penghasilan Orang Tua, Pernyataan Perkawinan, dan Surat Keterangan (Suket) Desa.</p>
-          </div>
-        </section>
-
-        <!-- CEK SURAT -->
-        <section id="CekSurat" class="section">
-          <div class="card">
-            <h2>Verifikasi &amp; Cek Surat</h2>
-            <p>Masukkan nomor surat atau kode verifikasi QR untuk memeriksa status dokumen.</p>
-          </div>
-        </section>
-
-        <!-- PENGADUAN -->
-        <section id="Pengaduan" class="section">
-          <div class="card">
-            <h2>Layanan Pengaduan Warga</h2>
-            <p>Sampaikan laporan fasilitas umum atau kendala pelayanan publik.</p>
-          </div>
-        </section>
-
-        <!-- KEPENDUDUKAN -->
-        <section id="Kependudukan" class="section">
-          <div class="card">
-            <h2>Data Kependudukan</h2>
-            <table>
-              <thead>
-                <tr><th>Kategori</th><th>Keterangan</th><th>Status</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Kepala Keluarga</td><td>Rekapitulasi per RT/RW</td><td>Aktif</td></tr>
-                <tr><td>Wajib KTP</td><td>Sinkronisasi data dasar</td><td>Aktif</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- ANGGARAN -->
-        <section id="Anggaran" class="section">
-          <div class="card">
-            <h2>Transparansi Anggaran</h2>
-            <p>Ringkasan APBDes dan realisasi program tahun berjalan.</p>
-          </div>
-        </section>
+        <section id="Kegiatan" class="section"><div class="card"><h2>Kegiatan</h2></div></section>
+        <section id="Galeri" class="section"><div class="card"><h2>Galeri</h2></div></section>
+        <section id="Surat" class="section"><div class="card"><h2>Surat</h2></div></section>
+        <section id="Cek-Surat" class="section"><div class="card"><h2>Cek Surat</h2></div></section>
+        <section id="Pengaduan" class="section"><div class="card"><h2>Pengaduan</h2></div></section>
+        <section id="Usulan-Warga" class="section"><div class="card"><h2>Usulan Warga</h2></div></section>
+        <section id="Kependudukan" class="section"><div class="card"><h2>Kependudukan</h2></div></section>
+        <section id="Anggaran" class="section"><div class="card"><h2>Anggaran</h2></div></section>
+        <section id="Perpustakaan" class="section"><div class="card"><h2>Perpustakaan</h2></div></section>
       </main>
 
-      <footer class="site-footer">
+      <footer>
+        <div>Hak Cipta &copy; 2026 Erwin Kosasih - Yayasan Lentera Pesisir Lestari</div>
         <div>
-          <strong>Hak Cipta &copy; 2026 Erwin Kosasih - Yayasan Lentera Pesisir Lestari</strong>
-        </div>
-        <div>
-          WhatsApp: <a href="https://wa.me/6282122935162" target="_blank" rel="noopener">+6282122935162</a> ·
+          WhatsApp: <a href="https://wa.me/6282122935162">+6282122935162</a> ·
           Email: <a href="mailto:lenterapesisrlestari@gmail.com">lenterapesisrlestari@gmail.com</a>
         </div>
       </footer>
@@ -520,133 +375,118 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'desa_konoha_pejabat_v1';
+    const KEY = 'desa_konoha_pejabat_lock_v2';
 
-    // Tanggal hari ini
-    const elTanggal = document.getElementById('tanggalHariIni');
-    elTanggal.textContent = 'Hari ini, ' + new Intl.DateTimeFormat('id-ID', {
+    // Navigasi & hash URL (#Pemerintahan, dll.)
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = document.querySelectorAll('.section');
+    function openTab(tabName) {
+      navItems.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      sections.forEach((s) => s.classList.toggle('active', s.id === tabName));
+      history.replaceState(null, '', '#' + tabName);
+    }
+    navItems.forEach((btn) => btn.addEventListener('click', () => openTab(btn.dataset.tab)));
+
+    const initialHash = decodeURIComponent(location.hash.replace('#', ''));
+    if (document.getElementById(initialHash)) openTab(initialHash);
+
+    // Tanggal
+    document.getElementById('tanggalBar').textContent = 'Hari ini, ' + new Intl.DateTimeFormat('id-ID', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }).format(new Date());
 
     // Mode malam
-    const btnModeMalam = document.getElementById('btnModeMalam');
-    btnModeMalam.addEventListener('click', () => {
+    const btnTheme = document.getElementById('btnTheme');
+    btnTheme.addEventListener('click', () => {
       document.body.classList.toggle('dark');
-      btnModeMalam.textContent = document.body.classList.contains('dark') ? 'Mode Terang' : 'Mode Malam';
+      btnTheme.textContent = document.body.classList.contains('dark') ? 'Mode Terang' : 'Mode Malam';
     });
 
-    // Navigasi tab
-    const navButtons = document.querySelectorAll('.nav-btn');
-    const sections = document.querySelectorAll('.section');
-    navButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.target;
-        navButtons.forEach((b) => b.classList.toggle('active', b === btn));
-        sections.forEach((s) => s.classList.toggle('active', s.id === target));
-      });
+    // Kunci rasio foto setelah input jabatan, nama & foto
+    const form = document.getElementById('formPejabat');
+    const elJabatan = document.getElementById('jabatan');
+    const elNama = document.getElementById('nama');
+    const elRasio = document.getElementById('rasio');
+    const elFoto = document.getElementById('foto');
+    const btnKunci = document.getElementById('btnKunci');
+    const btnBuka = document.getElementById('btnBuka');
+    const statusLabel = document.getElementById('statusLabel');
+    const frame = document.getElementById('framePejabat');
+    const img = document.getElementById('imgPejabat');
+    const kartu = document.getElementById('kartuPejabat');
+
+    let fotoDataUrl = '';
+
+    function setRatio(ratio, naturalW = 0, naturalH = 0) {
+      frame.style.aspectRatio = ratio;
+      const label = ratio.replace(' / ', ' : ');
+      const dim = naturalW && naturalH ? ` · Asli ${naturalW}×${naturalH}px` : '';
+      document.getElementById('outMeta').textContent = `Rasio terkunci: ${label} (contain)${dim}`;
+    }
+
+    function setLocked(locked) {
+      kartu.dataset.locked = String(locked);
+      elRasio.disabled = locked;
+      btnKunci.disabled = locked;
+      btnBuka.hidden = !locked;
+      statusLabel.textContent = locked ? 'Rasio terkunci' : 'Belum dikunci';
+    }
+
+    img.addEventListener('load', () => {
+      setRatio(elRasio.value, img.naturalWidth, img.naturalHeight);
     });
 
-    // Form Pejabat + Kunci Rasio
-    const formPejabat = document.getElementById('formPejabat');
-    const inputJabatan = document.getElementById('inputJabatan');
-    const inputNama = document.getElementById('inputNama');
-    const selectRasio = document.getElementById('selectRasio');
-    const inputFoto = document.getElementById('inputFoto');
-    const btnSimpanKunci = document.getElementById('btnSimpanKunci');
-    const btnBukaKunci = document.getElementById('btnBukaKunci');
-    const statusKunci = document.getElementById('statusKunci');
-
-    const kartuPejabat = document.getElementById('kartuPejabat');
-    const frameFotoPejabat = document.getElementById('frameFotoPejabat');
-    const imgPejabat = document.getElementById('imgPejabat');
-    const outJabatan = document.getElementById('outJabatan');
-    const outNama = document.getElementById('outNama');
-    const outRasioInfo = document.getElementById('outRasioInfo');
-
-    let tempPhotoDataUrl = '';
-
-    function applyRatio(ratio) {
-      frameFotoPejabat.style.aspectRatio = ratio;
-      kartuPejabat.dataset.ratio = ratio;
-      outRasioInfo.textContent = `Rasio terkunci: ${ratio.replace(' / ', ' : ')} (mode tampil utuh / contain)`;
-    }
-
-    function setLockedState(locked) {
-      kartuPejabat.dataset.locked = String(locked);
-      selectRasio.disabled = locked;
-      btnSimpanKunci.disabled = locked;
-      btnBukaKunci.hidden = !locked;
-      statusKunci.textContent = locked
-        ? 'Status: Rasio terkunci (klik "Buka Kunci untuk Edit" jika ingin ubah)'
-        : 'Status: Belum dikunci';
-    }
-
-    // Muat data tersimpan jika ada
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved) {
-        inputJabatan.value = saved.jabatan || '';
-        inputNama.value = saved.nama || '';
-        selectRasio.value = saved.ratio || '3 / 4';
-        tempPhotoDataUrl = saved.photo || '';
-        outJabatan.textContent = (saved.jabatan || 'KEPALA DESA DESA KONOHA').toUpperCase();
-        outNama.textContent = saved.nama || 'ERWIN KOSASIH';
-        if (saved.photo) imgPejabat.src = saved.photo;
-        applyRatio(saved.ratio || '3 / 4');
-        if (saved.locked) setLockedState(true);
-      } else {
-        applyRatio(selectRasio.value);
-      }
-    } catch (_) {
-      applyRatio(selectRasio.value);
-    }
-
-    // Preview saat pilih file
-    inputFoto.addEventListener('change', () => {
-      const file = inputFoto.files?.[0];
+    elFoto.addEventListener('change', () => {
+      const file = elFoto.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        tempPhotoDataUrl = String(reader.result || '');
-        imgPejabat.src = tempPhotoDataUrl;
+        fotoDataUrl = String(reader.result || '');
+        img.src = fotoDataUrl;
       };
       reader.readAsDataURL(file);
     });
 
-    // Ubah rasio selama belum dikunci
-    selectRasio.addEventListener('change', () => {
-      if (kartuPejabat.dataset.locked === 'true') return;
-      applyRatio(selectRasio.value);
+    elRasio.addEventListener('change', () => {
+      if (kartu.dataset.locked === 'true') return;
+      setRatio(elRasio.value, img.naturalWidth, img.naturalHeight);
     });
 
-    // Simpan & kunci rasio setelah jabatan, nama, dan foto terisi
-    formPejabat.addEventListener('submit', (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const jabatan = inputJabatan.value.trim();
-      const nama = inputNama.value.trim();
-      const ratio = selectRasio.value;
-      const photo = tempPhotoDataUrl || imgPejabat.getAttribute('src') || '';
+      const jabatan = elJabatan.value.trim();
+      const nama = elNama.value.trim();
+      const rasio = elRasio.value;
+      const src = fotoDataUrl || img.getAttribute('src') || '';
+      if (!jabatan || !nama || !src) return;
 
-      if (!jabatan || !nama || !photo) return;
-
-      outJabatan.textContent = jabatan.toUpperCase();
-      outNama.textContent = nama;
-      imgPejabat.src = photo;
-      applyRatio(ratio);
-      setLockedState(true);
+      document.getElementById('outJabatan').textContent = jabatan.toUpperCase();
+      document.getElementById('outNama').textContent = nama.toUpperCase();
+      img.src = src;
+      setRatio(rasio, img.naturalWidth, img.naturalHeight);
+      setLocked(true);
 
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          jabatan, nama, ratio, photo, locked: true
-        }));
-      } catch (_) {
-        // Abaikan jika ukuran foto melebihi kuota localStorage
-      }
+        localStorage.setItem(KEY, JSON.stringify({ jabatan, nama, rasio, src, locked: true }));
+      } catch (_) {}
     });
 
-    btnBukaKunci.addEventListener('click', () => {
-      setLockedState(false);
-    });
+    btnBuka.addEventListener('click', () => setLocked(false));
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved) {
+        elJabatan.value = saved.jabatan || '';
+        elNama.value = saved.nama || '';
+        elRasio.value = saved.rasio || '3 / 4';
+        fotoDataUrl = saved.src || '';
+        document.getElementById('outJabatan').textContent = (saved.jabatan || 'KEPALA DESA DESA KONOHA').toUpperCase();
+        document.getElementById('outNama').textContent = (saved.nama || 'ERWIN KOSASIH').toUpperCase();
+        if (saved.src) img.src = saved.src;
+        setRatio(saved.rasio || '3 / 4');
+        if (saved.locked) setLocked(true);
+      }
+    } catch (_) {}
   </script>
 </body>
 </html>
