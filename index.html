@@ -121,7 +121,7 @@ th{background:var(--surface-2);font-weight:700;font-size:12px;color:var(--muted)
 .donut{width:140px;height:140px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 18px var(--surface)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
 .map-frame{width:100%;height:430px;border:0;border-radius:14px;background:var(--surface-2)}
-.qr-box{width:116px;height:116px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px;display:flex;align-items:center;justify-content:center}
+.qr-box{width:112px;height:112px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 
 .footer{background:var(--surface);border-top:1px solid var(--line);padding:18px 26px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .footer a{color:var(--gold);font-weight:600;text-decoration:none}
@@ -136,11 +136,30 @@ th{background:var(--surface-2);font-weight:700;font-size:12px;color:var(--muted)
   .backdrop.open{display:block;position:fixed;inset:0;background:rgba(4,9,18,.55);backdrop-filter:blur(2px);z-index:70}
 }
 
-#cetak:not(:empty){background:#fff;color:#0f172a;max-width:820px;margin:20px auto;padding:34px;border-radius:14px}
+#cetak:not(:empty){
+  background:#fff;color:#0f172a;max-width:800px;margin:24px auto;padding:40px 44px;
+  border-radius:8px;border:1px solid #cbd5e1;font-family:"Times New Roman",Georgia,serif;
+}
+.kop-surat{display:flex;align-items:center;gap:18px;padding-bottom:12px;border-bottom:3px double #0f172a;margin-bottom:22px}
+.kop-surat img{width:68px;height:68px;object-fit:contain;flex-shrink:0}
+.kop-teks{text-align:center;flex:1}
+.kop-teks .instansi{font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.kop-teks .desa{font-size:21px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:2px 0}
+.kop-teks .alamat{font-size:12px;color:#334155}
+.judul-surat{text-align:center;margin:18px 0 20px}
+.judul-surat h3{margin:0;font-size:17px;text-decoration:underline;text-transform:uppercase;letter-spacing:.04em}
+.judul-surat .nomor{font-size:13px;margin-top:4px}
+.tabel-data{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14px}
+.tabel-data td{border:none;padding:4px 6px;vertical-align:top}
+.tabel-data td:first-child{width:195px}
+.blok-ttd{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px;text-align:center;font-size:12.5px}
+.ttd-ruang{height:68px;display:flex;align-items:center;justify-content:center;font-style:italic;color:#475569}
+.ttd-nama{font-weight:700;text-decoration:underline}
+.footer-qr{margin-top:26px;padding-top:14px;border-top:1px dashed #94a3b8;display:flex;align-items:center;gap:16px;font-size:12px;color:#334155}
 @media print{
   .sidebar,.topbar,.ticker,.footer,.no-print,.backdrop,.main{display:none!important}
   body{background:#fff}
-  #cetak{margin:0 auto;padding:0}
+  #cetak{margin:0 auto;padding:12px 18px;border:none;border-radius:0}
 }
 </style>
 </head>
@@ -193,7 +212,7 @@ th{background:var(--surface-2);font-weight:700;font-size:12px;color:var(--muted)
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwDEAJ8H2D0T6QgorYD2cp2Ws4zg754Y8FTnMaZZCrZe_h_1B9ZwvbA6LwGJOGzVYVa/exec';
 const DEFAULT_MAP = 'https://www.google.com/maps?q=Desa+Konoha&output=embed';
-const STORAGE_KEY = 'desakonoha_pro_v7';
+const STORAGE_KEY = 'desakonoha_pro_v9';
 const JENIS_SURAT = [
   'Surat Pengantar RT',
   'Surat Keterangan Penghasilan Orang Tua',
@@ -313,6 +332,101 @@ function makeQr(text) {
   return `<small style="word-break:break-all">${esc(text)}</small>`;
 }
 
+function isiSuratByJenis(s) {
+  const kep = s.keperluan || 'keperluan administrasi kependudukan';
+  const penghasilan = s.penghasilan ? ` dengan nominal penghasilan rata-rata ${s.penghasilan}` : '';
+  if (s.jenis === 'Surat Pengantar RT') {
+    return `Yang bertanda tangan di bawah ini menerangkan bahwa warga tersebut di atas benar berdomisili di Desa Konoha dan diberikan surat pengantar untuk ${kep}.`;
+  }
+  if (s.jenis === 'Surat Keterangan Penghasilan Orang Tua') {
+    return `Menerangkan bahwa data pemohon/wali di atas tercatat sebagai warga Desa Konoha${penghasilan} dan surat keterangan ini diterbitkan untuk ${kep}.`;
+  }
+  if (s.jenis === 'Surat Pernyataan Perkawinan') {
+    return `Menerangkan bahwa ${s.nama} telah mengajukan administrasi pernyataan perkawinan di Pemerintah Desa Konoha untuk ${kep} sesuai ketentuan yang berlaku.`;
+  }
+  return `Menerangkan bahwa nama tersebut di atas benar terdaftar sebagai penduduk Desa Konoha dan surat keterangan ini diterbitkan untuk ${kep}.`;
+}
+
+function buildSuratCetakHtml(s) {
+  const logoSrc = $('#logo')?.src || '';
+  const kades = (state.pejabatLock?.nama) || (state.perangkat?.[0]?.nama) || 'Kepala Desa Konoha';
+  const sekdes = (state.perangkat?.find(x => /sekretaris|sekdes/i.test(x.jab))?.nama) || 'Sekretaris Desa';
+  const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const url = `${location.origin}${location.pathname}#Cek-Surat?no=${encodeURIComponent(s.no)}`;
+  const isi = isiSuratByJenis(s);
+
+  return `
+    <div class="kop-surat">
+      <img src="${esc(logoSrc)}" alt="Logo Desa">
+      <div class="kop-teks">
+        <div class="instansi">Pemerintah Kabupaten ${esc(state.profil.kabupaten)}</div>
+        <div class="instansi">Kecamatan ${esc(state.profil.kecamatan)}</div>
+        <div class="desa">Pemerintah Desa Konoha</div>
+        <div class="alamat">Tipologi: ${esc(state.profil.tipologi)} · Layanan E-Surat Terverifikasi Digital</div>
+      </div>
+    </div>
+
+    <div class="judul-surat">
+      <h3>${esc(s.jenis)}</h3>
+      <div class="nomor">Nomor: <b>${esc(s.no)}</b></div>
+    </div>
+
+    <p>Yang bertanda tangan di bawah ini, Pemerintah Desa Konoha, Kecamatan ${esc(state.profil.kecamatan)}, Kabupaten ${esc(state.profil.kabupaten)}, menerangkan bahwa:</p>
+
+    <table class="tabel-data">
+      <tr><td>Nama Lengkap</td><td>: <b>${esc(s.nama)}</b></td></tr>
+      <tr><td>NIK</td><td>: ${esc(s.nik || '-')}</td></tr>
+      <tr><td>RT / RW</td><td>: ${esc(s.rtrw || '-')}</td></tr>
+      <tr><td>Alamat</td><td>: ${esc(s.alamat || '-')}</td></tr>
+      ${s.penghasilan ? `<tr><td>Nominal Penghasilan</td><td>: <b>${esc(s.penghasilan)}</b></td></tr>` : ''}
+      <tr><td>Keperluan</td><td>: ${esc(s.keperluan || '-')}</td></tr>
+      <tr><td>Status Dokumen</td><td>: <b>${esc(TAHAP[Number(s.tahap) || 0])}</b></td></tr>
+    </table>
+
+    <p>${esc(isi)}</p>
+    <p>Demikian surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
+
+    <div style="text-align:right;margin-top:18px;font-size:13.5px">
+      Desa Konoha, ${esc(tglCetak)}
+    </div>
+
+    <div class="blok-ttd">
+      <div>
+        <div>Diperiksa Oleh</div>
+        <div><b>Admin Desa</b></div>
+        <div class="ttd-ruang">Terverifikasi</div>
+        <div class="ttd-nama">Petugas Tahap 1</div>
+      </div>
+      <div>
+        <div>Diverifikasi Oleh</div>
+        <div><b>Sekretaris Desa</b></div>
+        <div class="ttd-ruang">Terverifikasi</div>
+        <div class="ttd-nama">${esc(sekdes)}</div>
+      </div>
+      <div>
+        <div>Disahkan Oleh</div>
+        <div><b>Kepala Desa Konoha</b></div>
+        <div class="ttd-ruang">QR Sah</div>
+        <div class="ttd-nama">${esc(kades)}</div>
+      </div>
+    </div>
+
+    <div class="footer-qr">
+      <div class="qr-box">${makeQr(url)}</div>
+      <div>
+        <div><b>Dokumen E-Surat Terverifikasi QR</b></div>
+        <div>Jejak persetujuan: ${esc(s.log || 'TERBIT')}</div>
+        <div style="word-break:break-all;margin-top:4px">${esc(url)}</div>
+      </div>
+    </div>
+
+    <div class="no-print" style="margin-top:20px;display:flex;gap:10px">
+      <button class="btn" onclick="print()">Cetak / Simpan PDF</button>
+      <button class="btn btn-ghost" onclick="$('#cetak').innerHTML=''">Tutup Pratinjau</button>
+    </div>
+  `;
+}
+
 function normalizeMap(raw) {
   const s = String(raw || '').trim();
   if (!s) return DEFAULT_MAP;
@@ -382,6 +496,9 @@ function renderSurat() {
         <div><label for="s_jenis">Jenis Surat (Arsip)</label><select id="s_jenis">${opts}</select></div>
         <div><label for="s_nama">Nama Pemohon</label><input id="s_nama" placeholder="Nama lengkap"></div>
         <div><label for="s_nik">NIK Pemohon</label><input id="s_nik" value="${esc(warga?.nik||'')}" placeholder="16 digit NIK"></div>
+        <div><label for="s_rtrw">RT / RW</label><input id="s_rtrw" placeholder="Contoh: 002 / 004"></div>
+        <div><label for="s_alamat">Alamat</label><input id="s_alamat" placeholder="Dusun / Jalan / Blok"></div>
+        <div><label for="s_penghasilan">Nominal Penghasilan (Opsional)</label><input id="s_penghasilan" placeholder="Contoh: Rp 3.500.000 / bulan"></div>
         <div><label for="s_keperluan">Keperluan</label><input id="s_keperluan" placeholder="Keperluan administrasi"></div>
       </div>
       <button class="btn" style="margin-top:14px" data-a="surat_kirim">Kirim ke Tahap 1 (Admin)</button>
@@ -399,7 +516,8 @@ function renderSurat() {
       act = `<small style="color:var(--muted)">Menunggu ${esc(neededRole)}</small>`;
     }
     const log = s.log ? `<br><small style="color:var(--muted)">${esc(s.log)}</small>` : '';
-    return `<tr><td><b>${esc(s.no)}</b></td><td>${esc(s.jenis)}</td><td>${esc(s.nama)}</td><td><span class="badge ${st===3?'badge-ok':''}">${esc(TAHAP[st])}</span>${log}</td><td>${act}</td></tr>`;
+    const sub = [s.rtrw ? 'RT/RW '+s.rtrw : '', s.penghasilan || ''].filter(Boolean).join(' · ');
+    return `<tr><td><b>${esc(s.no)}</b></td><td>${esc(s.jenis)}</td><td>${esc(s.nama)}${sub?`<br><small style="color:var(--muted)">${esc(sub)}</small>`:''}</td><td><span class="badge ${st===3?'badge-ok':''}">${esc(TAHAP[st])}</span>${log}</td><td>${act}</td></tr>`;
   }).join('');
 
   return head('Pelayanan Terpadu', 'Layanan Surat Desa') + form + `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><h3 style="margin:0">Antrean Persetujuan</h3><a class="btn btn-ghost btn-sm" href="#Petugas">${petugasSession.role ? 'Petugas: '+esc(petugasSession.role) : 'Login Petugas (3 Akun)'}</a></div><div style="overflow-x:auto"><table><thead><tr><th>Nomor</th><th>Jenis</th><th>Pemohon</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Belum ada surat diajukan.</td></tr>'}</tbody></table></div></div>`;
@@ -527,7 +645,18 @@ document.addEventListener('click', async ev => {
   if (a === 'warga_out') { warga = null; render(); return; }
   if (a === 'surat_kirim') {
     const nama = val('s_nama'); if (!nama) { toastMsg = 'Nama pemohon wajib diisi.'; render(); return; }
-    const item = { no: 'SRT-' + Date.now(), jenis: val('s_jenis'), nama, nik: val('s_nik'), keperluan: val('s_keperluan'), tahap: 0, log: '' };
+    const item = {
+      no: 'SRT-' + Date.now(),
+      jenis: val('s_jenis'),
+      nama,
+      nik: val('s_nik'),
+      rtrw: val('s_rtrw'),
+      alamat: val('s_alamat'),
+      penghasilan: val('s_penghasilan'),
+      keperluan: val('s_keperluan'),
+      tahap: 0,
+      log: ''
+    };
     state.surat.unshift(item); saveState();
     try { await api('kirim', ['Surat', item]); } catch (_) {}
     toastMsg = 'Surat masuk ke Tahap 1 (Admin).'; render(); return;
@@ -549,9 +678,9 @@ document.addEventListener('click', async ev => {
   }
   if (a === 'surat_qr') {
     const s = state.surat[Number(btn.dataset.idx)]; if (!s) return;
-    const url = `${location.origin}${location.pathname}#Cek-Surat?no=${encodeURIComponent(s.no)}`;
-    $('#cetak').innerHTML = `<h2 class="font-serif" style="margin-top:0">PEMERINTAH DESA KONOHA</h2><p><b>${esc(s.jenis)}</b> · No: ${esc(s.no)}</p><p>Pemohon: ${esc(s.nama)} · NIK: ${esc(s.nik||'-')}</p><p>Keperluan: ${esc(s.keperluan||'-')}</p><p>Pengesahan: ${esc(s.log||'TERBIT')}</p><div style="display:flex;gap:14px;align-items:center;margin-top:14px"><div class="qr-box">${makeQr(url)}</div><small>${esc(url)}</small></div><button class="btn no-print" style="margin-top:16px" onclick="print()">Cetak / PDF</button>`;
-    print(); return;
+    $('#cetak').innerHTML = buildSuratCetakHtml(s);
+    $('#cetak').scrollIntoView({ behavior: 'smooth' });
+    return;
   }
   if (a === 'cek_surat') {
     const q = val('cek_no').toLowerCase();
