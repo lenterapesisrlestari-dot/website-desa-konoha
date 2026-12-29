@@ -216,7 +216,7 @@ th{background:var(--surface-2);font-weight:700;font-size:12px;color:var(--muted)
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwDEAJ8H2D0T6QgorYD2cp2Ws4zg754Y8FTnMaZZCrZe_h_1B9ZwvbA6LwGJOGzVYVa/exec';
 const DEFAULT_MAP = 'https://www.google.com/maps?q=Desa+Konoha&output=embed';
-const STORAGE_KEY = 'desakonoha_pro_v10';
+const STORAGE_KEY = 'desakonoha_pro_v11';
 const JENIS_SURAT = [
   'Surat Pengantar RT',
   'Surat Keterangan Penghasilan Orang Tua',
@@ -281,7 +281,7 @@ let state = {
   produkHukum: [{ nomor: 'Perdes No. 1/2026', tentang: 'APBDes Tahun Anggaran 2026', link: '' }]
 };
 
-let warga = null, admToken = '', admTab = 'profil', toastMsg = '', pendingFoto = '';
+let admToken = '', admTab = 'profil', toastMsg = '', pendingFoto = '', lastCreatedTicket = '';
 let petugasSession = { role: '', token: '' };
 
 try {
@@ -300,6 +300,7 @@ const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify
 const head = (kicker, title) => `<div class="page-head"><div><div class="kicker">${esc(kicker)}</div><h2>${esc(title)}</h2></div></div>`;
 const kpiCard = (label, num) => `<div class="card kpi-card"><div style="font-size:12px;color:var(--muted);font-weight:600">${esc(label)}</div><div class="kpi">${esc(num)}</div></div>`;
 const delRowBtn = (listKey, idx) => `<button class="btn btn-danger btn-sm" data-a="list_del" data-list="${esc(listKey)}" data-idx="${idx}">Hapus</button>`;
+const canAccessQueue = () => Boolean(admToken) || Boolean(petugasSession.role);
 
 function requireAdmin() {
   if (!admToken) {
@@ -461,13 +462,20 @@ function renderPemerintahan() {
 
 function renderSurat() {
   const opts = JENIS_SURAT.map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join('');
+  const ticketBanner = lastCreatedTicket
+    ? `<div class="card" style="border-left:4px solid var(--ok)">
+        <b>Nomor Tiket Pengajuan Anda: ${esc(lastCreatedTicket)}</b>
+        <div style="color:var(--muted);font-size:13px;margin-top:4px">Simpan nomor ini untuk memantau status verifikasi dan alasan keputusan di menu <b>Cek Surat</b>.</div>
+        <div style="margin-top:10px"><a class="btn btn-sm" href="#Cek-Surat?no=${encodeURIComponent(lastCreatedTicket)}">Cek Status Sekarang</a></div>
+      </div>` : '';
+
   const form = `
     <div class="card">
       <h3>Pengajuan E-Surat (Wajib Upload KTP &amp; KK)</h3>
       <div class="form-row">
         <div><label for="s_jenis">Jenis Surat (Arsip)</label><select id="s_jenis">${opts}</select></div>
         <div><label for="s_nama">Nama Pemohon</label><input id="s_nama" placeholder="Nama lengkap"></div>
-        <div><label for="s_nik">NIK Pemohon</label><input id="s_nik" value="${esc(warga?.nik||'')}" placeholder="16 digit NIK"></div>
+        <div><label for="s_nik">NIK Pemohon</label><input id="s_nik" placeholder="16 digit NIK"></div>
         <div><label for="s_rtrw">RT / RW</label><input id="s_rtrw" placeholder="Contoh: 002 / 004"></div>
         <div><label for="s_alamat">Alamat</label><input id="s_alamat" placeholder="Dusun / Jalan / Blok"></div>
         <div><label for="s_penghasilan">Nominal Penghasilan (Opsional)</label><input id="s_penghasilan" placeholder="Contoh: Rp 3.500.000 / bulan"></div>
@@ -477,6 +485,20 @@ function renderSurat() {
       </div>
       <button class="btn" style="margin-top:14px" data-a="surat_kirim">Kirim ke Tahap 1 (Admin Cek KTP &amp; KK)</button>
     </div>`;
+
+  if (!canAccessQueue()) {
+    return head('Pelayanan Terpadu', 'Layanan Surat Desa') + ticketBanner + form +
+      `<div class="card">
+        <span class="badge">PRIVASI BERKAS</span>
+        <h3 style="margin-top:8px">Antrean Verifikasi KTP/KK Khusus Petugas &amp; Admin</h3>
+        <p style="color:var(--muted);margin:0 0 12px">Demi keamanan data kependudukan, daftar antrean dan berkas KTP/KK tidak ditampilkan ke publik. Pemohon dapat memantau status surat melalui <b>Cek Surat</b>.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-sm" href="#Cek-Surat">Buka Cek Surat</a>
+          <a class="btn btn-navy btn-sm" href="#Petugas">Login Petugas</a>
+          <a class="btn btn-ghost btn-sm" href="#Masuk-Admin">Masuk Admin</a>
+        </div>
+      </div>`;
+  }
 
   const rows = (state.surat || []).map((s, i) => {
     const st = Number(s.tahap) || 0;
@@ -513,7 +535,8 @@ function renderSurat() {
     </tr>`;
   }).join('');
 
-  return head('Pelayanan Terpadu', 'Layanan Surat Desa') + form + `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><h3 style="margin:0">Antrean Verifikasi KTP/KK &amp; Persetujuan</h3><a class="btn btn-ghost btn-sm" href="#Petugas">${petugasSession.role ? 'Petugas: '+esc(petugasSession.role) : 'Login Petugas (3 Akun)'}</a></div><div style="overflow-x:auto"><table><thead><tr><th>Nomor &amp; Jenis</th><th>Pemohon</th><th>KTP &amp; KK</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Belum ada surat diajukan.</td></tr>'}</tbody></table></div></div>`;
+  return head('Pelayanan Terpadu', 'Layanan Surat Desa') + ticketBanner + form +
+    `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><h3 style="margin:0">Antrean Verifikasi KTP/KK &amp; Persetujuan</h3><span class="badge badge-ok">${esc(admToken ? 'ADMIN' : petugasSession.role)}</span></div><div style="overflow-x:auto"><table><thead><tr><th>Nomor &amp; Jenis</th><th>Pemohon</th><th>KTP &amp; KK</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Belum ada surat diajukan.</td></tr>'}</tbody></table></div></div>`;
 }
 
 function renderAdmin() {
@@ -543,7 +566,7 @@ function renderAdmin() {
 }
 
 const PAGES = {
-  Beranda: () => `<div class="hero"><div class="hero-tag">Portal Resmi · Kec. Uciha · Kab. Hasirama</div><h2>Tata Kelola Desa Konoha yang Transparan</h2><p>${esc(state.profil.deskripsi)}</p><div class="hero-actions"><a class="btn" href="#Surat">Ajukan E-Surat</a><a class="btn btn-ghost" href="#Petugas">Login Petugas</a></div></div><div class="grid">${kpiCard('Total Penduduk',state.kependudukan.total)}${kpiCard('Kepala Keluarga',state.kependudukan.kk)}${kpiCard('Surat Diajukan',state.surat.length)}${kpiCard('Surat Terbit (QR)',state.surat.filter(s=>s.tahap===3).length)}</div>`,
+  Beranda: () => `<div class="hero"><div class="hero-tag">Portal Resmi · Kec. Uciha · Kab. Hasirama</div><h2>Tata Kelola Desa Konoha yang Transparan</h2><p>${esc(state.profil.deskripsi)}</p><div class="hero-actions"><a class="btn" href="#Surat">Ajukan E-Surat</a><a class="btn btn-ghost" href="#Cek-Surat">Cek Surat</a></div></div><div class="grid">${kpiCard('Total Penduduk',state.kependudukan.total)}${kpiCard('Kepala Keluarga',state.kependudukan.kk)}${kpiCard('Surat Diajukan',state.surat.length)}${kpiCard('Surat Terbit (QR)',state.surat.filter(s=>s.tahap===3).length)}</div>`,
   Profil: () => head('Identitas Wilayah', 'Profil Desa Konoha') + `<div class="card"><table><tr><th>Kecamatan</th><td>${esc(state.profil.kecamatan)}</td></tr><tr><th>Kabupaten</th><td>${esc(state.profil.kabupaten)}</td></tr><tr><th>Tipologi</th><td>${esc(state.profil.tipologi)}</td></tr></table></div>`,
   Pemerintahan: renderPemerintahan,
   Kegiatan: () => head('Agenda & Berita', 'Kegiatan Desa') + `<div class="grid">${state.kegiatan.map(k=>`<div class="card">${k.foto?`<img class="thumb" src="${esc(k.foto)}" alt="${esc(k.judul)}">`:''}<h4 class="font-serif" style="margin-top:12px;font-size:18px">${esc(k.judul)}</h4><p style="color:var(--muted)">${esc(k.isi)}</p></div>`).join('')}</div>`,
@@ -567,7 +590,9 @@ const PAGES = {
 };
 
 function render() {
-  const slug = decodeURIComponent(location.hash.slice(1)).replaceAll('-', ' ') || 'Beranda';
+  const hashRaw = decodeURIComponent(location.hash.slice(1));
+  const [routePart, queryPart] = hashRaw.split('?');
+  const slug = (routePart || 'Beranda').replaceAll('-', ' ');
   const active = PAGES[slug] ? slug : 'Beranda';
   let navHtml = '<div class="nav-label">Menu Utama</div>';
   MENU.forEach((name, i) => {
@@ -582,6 +607,15 @@ function render() {
   $('#view').innerHTML = (toastMsg ? `<div class="toast">${esc(toastMsg)}</div>` : '') + PAGES[active]();
   toastMsg = '';
   applyTheme(); applyHeader();
+
+  if (active === 'Cek Surat' && queryPart) {
+    const params = new URLSearchParams(queryPart);
+    const no = params.get('no');
+    if (no && $('#cek_no')) {
+      $('#cek_no').value = no;
+      $('[data-a="cek_surat"]')?.click();
+    }
+  }
 }
 
 async function muatPublik() {
@@ -615,6 +649,7 @@ document.addEventListener('click', async ev => {
   if (a === 'menu') { const open = $('#sidebar').classList.toggle('open'); $('#backdrop').classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); return; }
   if (a === 'tema') { state.tema = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); return; }
   if (a === 'lihat_doc') {
+    if (!canAccessQueue()) { toastMsg = 'Akses berkas ditolak.'; render(); return; }
     const src = btn.dataset.src;
     if (src) { $('#cetak').innerHTML = `<h3 style="margin-top:0">Pratinjau Dokumen Verifikasi</h3><img src="${esc(src)}" style="max-width:100%;border-radius:8px"><div class="no-print" style="margin-top:14px"><button class="btn btn-ghost" onclick="$('#cetak').innerHTML=''">Tutup</button></div>`; $('#cetak').scrollIntoView({ behavior: 'smooth' }); }
     return;
@@ -642,15 +677,17 @@ document.addEventListener('click', async ev => {
     btn.disabled = true;
     const ktp = await resizeImage(ktpFile, 900);
     const kk = await resizeImage(kkFile, 900);
+    const no = 'SRT-' + Date.now();
     const item = {
-      no: 'SRT-' + Date.now(), jenis: val('s_jenis'), nama, nik: val('s_nik'),
+      no, jenis: val('s_jenis'), nama, nik: val('s_nik'),
       rtrw: val('s_rtrw'), alamat: val('s_alamat'), penghasilan: val('s_penghasilan'),
       keperluan: val('s_keperluan'), ktp, kk, tahap: 0, alasan: '', log: ''
     };
     state.surat.unshift(item); saveState();
     try { await api('kirim', ['Surat', { ...item, ktp: '', kk: '', ktpBase64: ktp, kkBase64: kk }]); } catch (_) {}
+    lastCreatedTicket = no;
     btn.disabled = false;
-    toastMsg = 'Surat + KTP/KK terkirim ke Admin (Tahap 1).'; render(); return;
+    toastMsg = 'Surat terkirim. Pantau status di Cek Surat dengan nomor ' + no + '.'; render(); return;
   }
   if (a === 'surat_setuju' || a === 'surat_tolak') {
     const idx = Number(btn.dataset.idx);
@@ -680,16 +717,24 @@ document.addEventListener('click', async ev => {
     saveState(); toastMsg = 'Status: ' + (TAHAP[s.tahap] || 'DIPROSES'); render(); return;
   }
   if (a === 'surat_qr') {
+    if (!canAccessQueue()) { toastMsg = 'Akses ditolak.'; render(); return; }
     const s = state.surat[Number(btn.dataset.idx)]; if (!s) return;
     $('#cetak').innerHTML = buildSuratCetakHtml(s);
     $('#cetak').scrollIntoView({ behavior: 'smooth' });
     return;
   }
   if (a === 'cek_surat') {
-    const q = val('cek_no').toLowerCase();
-    const found = state.surat.find(s => s.no.toLowerCase() === q);
-    if (found) { $('#cek_hasil').textContent = `${found.jenis} — ${found.nama} (${TAHAP[found.tahap]})${found.alasan ? ' · Alasan: ' + found.alasan : ''}`; return; }
-    try { $('#cek_hasil').textContent = await api('cek', val('cek_no')); } catch (err) { $('#cek_hasil').textContent = err.message; }
+    const rawNo = val('cek_no');
+    if (!rawNo) { $('#cek_hasil').textContent = 'Masukkan nomor surat.'; return; }
+    try {
+      $('#cek_hasil').textContent = await api('cek', rawNo);
+    } catch (err) {
+      const q = rawNo.toLowerCase();
+      const found = state.surat.find(s => s.no.toLowerCase() === q);
+      $('#cek_hasil').textContent = found
+        ? `${found.jenis} — ${found.nama} | Status: ${TAHAP[found.tahap]}${found.alasan ? ' | Alasan: ' + found.alasan : ''}`
+        : (err?.message || 'Nomor surat tidak ditemukan.');
+    }
     return;
   }
   if (a === 'adu_kirim') { const item = { lok: val('adu_lok'), isi: val('adu_isi') }; state.pengaduan.push(item); saveState(); try { await api('kirim', ['Pengaduan', item]); } catch (_) {} toastMsg = 'Pengaduan tersimpan.'; render(); return; }
