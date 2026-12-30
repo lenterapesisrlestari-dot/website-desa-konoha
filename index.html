@@ -79,6 +79,20 @@
   <!-- Toast -->
   <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-sm shadow-lg"></div>
 
+  <!-- Modal Baca PDF -->
+  <div id="pdfModal" class="no-print fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-theme text-white flex items-center justify-between gap-2">
+        <div id="pdfModalTitle" class="font-bold text-sm truncate">Dokumen PDF</div>
+        <div class="flex items-center gap-2">
+          <a id="pdfModalExternal" href="#" target="_blank" rel="noopener" class="px-3 py-1 rounded bg-white/15 text-xs font-semibold">Buka Tab Baru</a>
+          <button type="button" onclick="closePdfModal()" class="px-2.5 py-1 rounded bg-white/15 text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+      <iframe id="pdfModalFrame" src="" class="w-full flex-1 bg-slate-100"></iframe>
+    </div>
+  </div>
+
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
     <!-- Hero Background Foto -->
     <section class="no-print relative overflow-hidden rounded-2xl bg-theme text-white min-h-[220px] flex items-end shadow">
@@ -389,28 +403,120 @@
           <div id="adminBantuanList" class="divide-y border rounded-xl bg-slate-50"></div>
         </div>
 
-        <!-- 6. Modul Terpisah -->
-        <div data-panel="modul_khusus" class="admin-p hidden space-y-4">
-          <div class="flex flex-wrap gap-2 items-center">
-            <h3 class="font-bold">Form Modul Terpisah:</h3>
-            <select id="adminModulKey" class="border rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="perpustakaan">Perpustakaan</option>
-              <option value="lembaga">Lembaga</option>
-              <option value="lapak">Lapak</option>
-              <option value="produk_hukum">Produk Hukum</option>
-              <option value="idm_sdgs">IDM &amp; SDGs</option>
-            </select>
+        <!-- Modul 1: Perpustakaan -->
+        <div data-panel="perpustakaan" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Perpustakaan (Judul, Sampul, Keterangan Isi &amp; PDF)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="perpusId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="perpusJudul" placeholder="Judul Buku" class="border rounded-xl px-3 py-2 text-sm" />
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50">
+              Foto Sampul Buku
+              <input id="perpusSampul" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50">
+              Upload Buku PDF
+              <input id="perpusPdf" type="file" accept="application/pdf" class="block mt-1 w-full" />
+            </label>
+            <textarea id="perpusKeterangan" placeholder="Keterangan isi buku" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
           </div>
-          <input id="adminModulId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm w-full sm:w-72" />
-          <div id="adminModulFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           <div class="flex gap-2">
-            <button id="btnSaveModulKhusus" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Data Modul</button>
-            <button id="btnResetModulKhusus" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
+            <button id="btnSavePerpus" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Buku</button>
+            <button id="btnResetPerpus" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
           </div>
-          <div id="adminModulList" class="divide-y border rounded-xl bg-slate-50"></div>
+          <div id="adminPerpusList" class="divide-y border rounded-xl bg-slate-50"></div>
         </div>
 
-        <!-- 7. Verifikasi Surat (Sekdes & Kepala Desa) -->
+        <!-- Modul 2: Lembaga -->
+        <div data-panel="lembaga" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Lembaga (Nama, Periode, Kegiatan &amp; Foto)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="lembId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="lembNama" placeholder="Nama Lembaga" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="lembPeriode" placeholder="Periode (contoh: 2025-2030)" class="border rounded-xl px-3 py-2 text-sm" />
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50">
+              Upload Foto Lembaga
+              <input id="lembFoto" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
+            <textarea id="lembKegiatan" placeholder="Keterangan kegiatan lembaga" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSaveLembaga" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Lembaga</button>
+            <button id="btnResetLembaga" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
+          </div>
+          <div id="adminLembagaList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
+        <!-- Modul 3: Lapak -->
+        <div data-panel="lapak" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Lapak (Nama Produk, Deskripsi, 3 Foto Produk &amp; Harga)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="lapakId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="lapakNama" placeholder="Nama Produk" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="lapakHarga" placeholder="Harga (contoh: Rp 25.000)" class="border rounded-xl px-3 py-2 text-sm" />
+            <select id="lapakRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="4/3">Kunci Rasio 4:3</option>
+              <option value="1/1">Kunci Rasio 1:1</option>
+              <option value="16/9">Kunci Rasio 16:9</option>
+            </select>
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50">
+              Foto Produk 1
+              <input id="lapakFoto1" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50">
+              Foto Produk 2
+              <input id="lapakFoto2" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50 sm:col-span-2">
+              Foto Produk 3
+              <input id="lapakFoto3" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
+            <textarea id="lapakDeskripsi" placeholder="Deskripsi produk" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSaveLapak" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Produk</button>
+            <button id="btnResetLapak" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
+          </div>
+          <div id="adminLapakList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
+        <!-- Modul 4: Produk Hukum -->
+        <div data-panel="produk_hukum" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Produk Hukum (Nama Produk, Nomor Surat, Rangkuman Isi &amp; PDF)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="hukumId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="hukumNama" placeholder="Nama Produk Hukum" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="hukumNomor" placeholder="Nomor Surat" class="border rounded-xl px-3 py-2 text-sm" />
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50">
+              Upload PDF Produk Hukum
+              <input id="hukumPdf" type="file" accept="application/pdf" class="block mt-1 w-full" />
+            </label>
+            <textarea id="hukumRangkuman" placeholder="Rangkuman isi" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSaveHukum" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Produk Hukum</button>
+            <button id="btnResetHukum" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
+          </div>
+          <div id="adminHukumList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
+        <!-- Modul 5: IDM & SDGs -->
+        <div data-panel="idm_sdgs" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">IDM &amp; SDGs (Keterangan &amp; Kesimpulan)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="idmId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
+            <textarea id="idmKet" placeholder="Keterangan IDM" class="border rounded-xl px-3 py-2 text-sm"></textarea>
+            <textarea id="idmSimpul" placeholder="Kesimpulan IDM" class="border rounded-xl px-3 py-2 text-sm"></textarea>
+            <textarea id="sdgsKet" placeholder="Keterangan SDGs" class="border rounded-xl px-3 py-2 text-sm"></textarea>
+            <textarea id="sdgsSimpul" placeholder="Kesimpulan SDGs" class="border rounded-xl px-3 py-2 text-sm"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSaveIdm" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan IDM &amp; SDGs</button>
+            <button id="btnResetIdm" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
+          </div>
+          <div id="adminIdmList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
+        <!-- Verifikasi Surat (Sekdes & Kepala Desa) -->
         <div data-panel="surat" class="admin-p hidden space-y-3">
           <h3 class="font-bold">Verifikasi &amp; Penandatanganan Surat (Sekdes → Kepala Desa)</h3>
           <div id="adminSuratQueue" class="space-y-3"></div>
@@ -420,7 +526,7 @@
   </main>
 
   <script>
-    const API = 'https://script.google.com/macros/s/AKfycbxJoJdq_0MgmKzLdp-3ZBGzXfKggV9NfXjSy4iGP3zB9vpYNbHJgNn5k9fbIgO9pO3W/exec';
+    const API = 'https://script.google.com/macros/s/AKfycbxpwZH1GzEEU_hxN85cnUalDYVYjAJOjRD9ukMX8_6A0J3p1nSgX6zTxU6YP3bkIDiH/exec';
     const THEMES = {
       emerald: { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b' },
       ocean:   { primary: '#075985', dark: '#0c4a6e', accent: '#38bdf8' },
@@ -435,14 +541,8 @@
       ['produk_hukum', 'Produk Hukum'], ['idm_sdgs', 'IDM & SDGs'],
       ['surat', 'Pembuatan Surat'], ['cek_surat', 'Cek Surat'], ['admin', 'Admin Desa']
     ];
-    const MODUL_FORMS = {
-      perpustakaan: ['judul', 'penulis', 'kategori', 'stok'],
-      lembaga: ['nama', 'ketua', 'periode', 'deskripsi'],
-      lapak: ['nama_produk', 'penjual', 'harga', 'kontak'],
-      produk_hukum: ['nomor', 'tahun', 'jenis', 'judul'],
-      idm_sdgs: ['tahun', 'indikator', 'skor', 'status']
-    };
-    const S = { data: {}, pin: '', role: 'sekdes', arsip: [], modulRows: [] };
+    const MODUL_CACHE = { perpustakaan: [], lembaga: [], lapak: [], produk_hukum: [], idm_sdgs: [] };
+    const S = { data: {}, pin: '', role: 'sekdes', arsip: [] };
 
     const toast = (m) => {
       const el = document.getElementById('toast');
@@ -681,13 +781,140 @@
       `).join('');
     }
 
+    function openPdfModal(title, url) {
+      if (!url) return toast('File PDF belum tersedia.');
+      document.getElementById('pdfModalTitle').textContent = title || 'Dokumen PDF';
+      document.getElementById('pdfModalExternal').href = url;
+      document.getElementById('pdfModalFrame').src = url;
+      const m = document.getElementById('pdfModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closePdfModal() {
+      const m = document.getElementById('pdfModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      document.getElementById('pdfModalFrame').src = '';
+    }
+
+    function slideLapak(id, dir) {
+      const el = document.getElementById('lapak-track-' + id);
+      if (!el) return;
+      const total = Number(el.dataset.total || 1);
+      let idx = Number(el.dataset.idx || 0) + dir;
+      if (idx < 0) idx = total - 1;
+      if (idx >= total) idx = 0;
+      el.dataset.idx = idx;
+      el.style.transform = `translateX(-${idx * 100}%)`;
+    }
+
     async function renderModul(key) {
-      document.getElementById('modulHeading').textContent = key.replace('_', ' ').toUpperCase();
+      const titles = {
+        perpustakaan: 'Perpustakaan Desa',
+        lembaga: 'Lembaga Desa',
+        lapak: 'Lapak Desa',
+        produk_hukum: 'Produk Hukum Desa',
+        idm_sdgs: 'IDM & SDGs Desa'
+      };
+      document.getElementById('modulHeading').textContent = titles[key] || key.toUpperCase();
       let rows = [];
       try { rows = await getApi(`action=listMenuItems&menu=${encodeURIComponent(key)}`); } catch (e) { rows = []; }
-      document.getElementById('modulGrid').innerHTML = rows.length
-        ? rows.map((r) => `<div class="p-4 rounded-xl border bg-slate-50 text-xs space-y-1">${Object.entries(r).filter(([k]) => k !== 'id').map(([k,v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('')}</div>`).join('')
-        : `<div class="text-sm text-slate-500">Belum ada data.</div>`;
+      MODUL_CACHE[key] = rows;
+      const box = document.getElementById('modulGrid');
+
+      if (!rows.length) {
+        box.innerHTML = `<div class="text-sm text-slate-500 col-span-full">Belum ada data.</div>`;
+        return;
+      }
+
+      if (key === 'perpustakaan') {
+        box.innerHTML = rows.map((r) => {
+          const pdf = r.pdf_url || r.pdf_view_url || '';
+          const clickAttr = pdf ? `onclick="openPdfModal('${String(r.judul || 'Buku').replace(/'/g, '')}','${pdf}')"` : '';
+          return `
+            <article ${clickAttr} class="p-4 rounded-xl border bg-slate-50 space-y-2 ${pdf ? 'cursor-pointer hover:border-theme' : ''}">
+              <div style="${ratioStyle(r.aspect_ratio || '3/4')}" class="w-full rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
+                ${r.sampul_url ? imgTag(r.sampul_url, 'w-full h-full object-cover', r.judul || '', r.aspect_ratio || '3/4') : ''}
+                <span class="${r.sampul_url ? 'hidden' : ''} text-xs text-slate-500">Tanpa sampul</span>
+              </div>
+              <div class="font-bold text-sm">${r.judul || '-'}</div>
+              <p class="text-xs text-slate-600 line-clamp-3">${r.keterangan || ''}</p>
+              ${pdf ? `<div class="text-xs font-semibold text-theme underline">Klik untuk baca PDF</div>` : ''}
+            </article>`;
+        }).join('');
+        return;
+      }
+
+      if (key === 'lembaga') {
+        box.innerHTML = rows.map((r) => `
+          <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
+            <div style="${ratioStyle(r.aspect_ratio || '4/3')}" class="w-full rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
+              ${r.foto_url ? imgTag(r.foto_url, 'w-full h-full object-cover', r.nama || '', r.aspect_ratio || '4/3') : ''}
+              <span class="${r.foto_url ? 'hidden' : ''} text-xs text-slate-500">Tanpa foto</span>
+            </div>
+            <div class="font-bold text-sm">${r.nama || '-'}</div>
+            <div class="text-xs font-semibold text-theme">Periode: ${r.periode || '-'}</div>
+            <p class="text-xs text-slate-600 whitespace-pre-line">${r.kegiatan || ''}</p>
+          </article>
+        `).join('');
+        return;
+      }
+
+      if (key === 'lapak') {
+        box.innerHTML = rows.map((r, i) => {
+          let imgs = [];
+          try { imgs = JSON.parse(r.foto_urls_json || '[]'); } catch (e) {}
+          if (!imgs.length) imgs = [r.foto_1_url, r.foto_2_url, r.foto_3_url].filter(Boolean);
+          const ratio = r.aspect_ratio || '4/3';
+          const sid = (r.id || i).toString().replace(/[^a-zA-Z0-9_-]/g, '');
+          return `
+            <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
+              <div style="${ratioStyle(ratio)}" class="relative w-full rounded-lg overflow-hidden bg-slate-200">
+                <div id="lapak-track-${sid}" data-idx="0" data-total="${Math.max(1, imgs.length)}" class="flex h-full transition-transform duration-200">
+                  ${(imgs.length ? imgs : ['']).map((u) => `
+                    <div class="min-w-full h-full flex items-center justify-center">
+                      ${u ? imgTag(u, 'w-full h-full object-cover', r.nama_produk || '', ratio) : '<span class="text-xs text-slate-500">Tanpa foto</span>'}
+                    </div>
+                  `).join('')}
+                </div>
+                ${imgs.length > 1 ? `
+                  <button type="button" onclick="slideLapak('${sid}',-1)" class="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded bg-black/60 text-white text-xs cursor-pointer">‹</button>
+                  <button type="button" onclick="slideLapak('${sid}',1)" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded bg-black/60 text-white text-xs cursor-pointer">›</button>
+                ` : ''}
+              </div>
+              <div class="font-bold text-sm">${r.nama_produk || '-'}</div>
+              <div class="text-xs font-bold text-theme">${r.harga || '-'}</div>
+              <p class="text-xs text-slate-600 whitespace-pre-line">${r.deskripsi || ''}</p>
+            </article>`;
+        }).join('');
+        return;
+      }
+
+      if (key === 'produk_hukum') {
+        box.innerHTML = rows.map((r) => {
+          const pdf = r.pdf_url || r.pdf_view_url || '';
+          const clickAttr = pdf ? `onclick="openPdfModal('${String(r.nama_produk || 'Produk Hukum').replace(/'/g, '')}','${pdf}')"` : '';
+          return `
+            <article ${clickAttr} class="p-4 rounded-xl border bg-slate-50 space-y-1.5 ${pdf ? 'cursor-pointer hover:border-theme' : ''}">
+              <div class="font-bold text-sm">${r.nama_produk || '-'}</div>
+              <div class="text-xs font-semibold text-theme">Nomor: ${r.nomor_surat || '-'}</div>
+              <p class="text-xs text-slate-600 whitespace-pre-line">${r.rangkuman || ''}</p>
+              ${pdf ? `<div class="text-xs font-semibold text-theme underline">Klik untuk buka PDF</div>` : ''}
+            </article>`;
+        }).join('');
+        return;
+      }
+
+      if (key === 'idm_sdgs') {
+        box.innerHTML = rows.map((r) => `
+          <article class="p-4 rounded-xl border bg-slate-50 space-y-2 text-xs">
+            <div class="font-bold text-sm text-theme">IDM</div>
+            <div><strong>Keterangan:</strong> ${r.idm_keterangan || '-'}</div>
+            <div><strong>Kesimpulan:</strong> ${r.idm_kesimpulan || '-'}</div>
+            <div class="font-bold text-sm text-theme pt-2">SDGs</div>
+            <div><strong>Keterangan:</strong> ${r.sdgs_keterangan || '-'}</div>
+            <div><strong>Kesimpulan:</strong> ${r.sdgs_kesimpulan || '-'}</div>
+          </article>
+        `).join('');
+      }
     }
 
     function initSurat() {
@@ -749,7 +976,9 @@
 
     const ADMIN_TABS = [
       ['bg','Background'],['pemerintahan','Pemerintahan'],['kegiatan','Kegiatan & Galeri'],
-      ['anggaran','Anggaran'],['bantuan','Bantuan'],['modul_khusus','Modul Terpisah'],['surat','Verifikasi Surat']
+      ['anggaran','Anggaran'],['bantuan','Bantuan'],
+      ['perpustakaan','Perpustakaan'],['lembaga','Lembaga'],['lapak','Lapak'],
+      ['produk_hukum','Produk Hukum'],['idm_sdgs','IDM & SDGs'],['surat','Verifikasi Surat']
     ];
     document.getElementById('adminTabs').innerHTML = ADMIN_TABS.map(([k,l],i) =>
       `<button type="button" data-at="${k}" class="px-3 py-1.5 rounded-xl cursor-pointer ${i===0?'bg-theme text-white font-semibold':'bg-slate-100'}">${l}</button>`
@@ -760,15 +989,6 @@
       document.querySelectorAll('.admin-p').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== b.dataset.at));
     });
 
-    function drawAdminModulForm() {
-      const key = document.getElementById('adminModulKey').value;
-      document.getElementById('adminModulFields').innerHTML = (MODUL_FORMS[key] || []).map((f) =>
-        `<input data-mf="${f}" placeholder="${f}" class="border rounded-xl px-3 py-2 text-sm" />`
-      ).join('');
-      if (S.pin) loadAdminModulList();
-    }
-    document.getElementById('adminModulKey').onchange = drawAdminModulForm; drawAdminModulForm();
-
     document.getElementById('btnMasukAdmin').onclick = async () => {
       try {
         S.role = document.getElementById('adminRole').value;
@@ -777,7 +997,7 @@
         document.getElementById('adminBody').classList.remove('hidden');
         renderQueue();
         renderAdminLists();
-        await loadAdminModulList();
+        await loadAllModulAdmin();
         toast('Masuk admin.');
       } catch (e) { toast(e.message); }
     };
@@ -862,35 +1082,74 @@
       } catch (e) { toast(e.message); }
     }
 
-    async function loadAdminModulList() {
-      const menu = document.getElementById('adminModulKey').value;
-      try { S.modulRows = await getApi(`action=listMenuItems&menu=${encodeURIComponent(menu)}`); } catch (e) { S.modulRows = []; }
-      document.getElementById('adminModulList').innerHTML = S.modulRows.map((r, i) => `
-        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div><strong>${r.judul || r.nama || r.nama_produk || r.indikator || r.id}</strong></div>
+    async function loadAllModulAdmin() {
+      const keys = Object.keys(MODUL_CACHE);
+      await Promise.all(keys.map(async (k) => {
+        try { MODUL_CACHE[k] = await getApi(`action=listMenuItems&menu=${encodeURIComponent(k)}`); }
+        catch (e) { MODUL_CACHE[k] = []; }
+      }));
+
+      adminPerpusList.innerHTML = MODUL_CACHE.perpustakaan.map((r) => `
+        <div class="p-3 flex justify-between items-center text-xs">
+          <div><strong>${r.judul || '-'}</strong></div>
           <div class="flex gap-2">
-            <button type="button" onclick="editModulRow(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
-            <button type="button" onclick="delModulRow('${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
+            <button type="button" onclick="perpusId.value='${r.id||''}';perpusJudul.value='${(r.judul||'').replace(/'/g,'')}';perpusKeterangan.value='${(r.keterangan||'').replace(/'/g,'')}';" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delModulItem('perpustakaan','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
+
+      adminLembagaList.innerHTML = MODUL_CACHE.lembaga.map((r) => `
+        <div class="p-3 flex justify-between items-center text-xs">
+          <div><strong>${r.nama || '-'}</strong> • ${r.periode || ''}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="lembId.value='${r.id||''}';lembNama.value='${(r.nama||'').replace(/'/g,'')}';lembPeriode.value='${(r.periode||'').replace(/'/g,'')}';lembKegiatan.value='${(r.kegiatan||'').replace(/'/g,'')}';" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delModulItem('lembaga','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
+          </div>
+        </div>`).join('');
+
+      adminLapakList.innerHTML = MODUL_CACHE.lapak.map((r) => `
+        <div class="p-3 flex justify-between items-center text-xs">
+          <div><strong>${r.nama_produk || '-'}</strong> • ${r.harga || ''}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="lapakId.value='${r.id||''}';lapakNama.value='${(r.nama_produk||'').replace(/'/g,'')}';lapakHarga.value='${(r.harga||'').replace(/'/g,'')}';lapakDeskripsi.value='${(r.deskripsi||'').replace(/'/g,'')}';" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delModulItem('lapak','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
+          </div>
+        </div>`).join('');
+
+      adminHukumList.innerHTML = MODUL_CACHE.produk_hukum.map((r) => `
+        <div class="p-3 flex justify-between items-center text-xs">
+          <div><strong>${r.nama_produk || '-'}</strong> • ${r.nomor_surat || ''}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="hukumId.value='${r.id||''}';hukumNama.value='${(r.nama_produk||'').replace(/'/g,'')}';hukumNomor.value='${(r.nomor_surat||'').replace(/'/g,'')}';hukumRangkuman.value='${(r.rangkuman||'').replace(/'/g,'')}';" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delModulItem('produk_hukum','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
+          </div>
+        </div>`).join('');
+
+      adminIdmList.innerHTML = MODUL_CACHE.idm_sdgs.map((r) => `
+        <div class="p-3 flex justify-between items-center text-xs">
+          <div><strong>IDM &amp; SDGs</strong> • ${(r.idm_kesimpulan || r.sdgs_kesimpulan || r.id || '').slice(0, 60)}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="idmId.value='${r.id||''}';idmKet.value='${(r.idm_keterangan||'').replace(/'/g,'')}';idmSimpul.value='${(r.idm_kesimpulan||'').replace(/'/g,'')}';sdgsKet.value='${(r.sdgs_keterangan||'').replace(/'/g,'')}';sdgsSimpul.value='${(r.sdgs_kesimpulan||'').replace(/'/g,'')}';" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delModulItem('idm_sdgs','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
+          </div>
+        </div>`).join('');
     }
-    function editModulRow(i) {
-      const r = S.modulRows[i]; if (!r) return;
-      adminModulId.value = r.id || '';
-      document.querySelectorAll('#adminModulFields [data-mf]').forEach((inp) => inp.value = r[inp.dataset.mf] || '');
-    }
-    async function delModulRow(id) {
-      const menu = document.getElementById('adminModulKey').value;
+
+    async function delModulItem(menu, id) {
       await delItem(menu, id);
-      await loadAdminModulList();
+      await loadAllModulAdmin();
     }
 
     btnResetPegawai.onclick = () => [pegId,pegNama,pegJabatan,pegNip,pegTtl,pegFoto].forEach((x) => x.value = '');
     btnResetKegiatan.onclick = () => [kegId,kegJudul,kegTanggal,kegIsi,kegFoto].forEach((x) => x.value = '');
     btnResetAnggaran.onclick = () => [angId,angUraian,angTahun,angTotal,angRealisasi,angFoto].forEach((x) => x.value = '');
     btnResetBantuan.onclick = () => [banId,banJudul,banKuota,banSyarat,banKategori,banDeskripsi].forEach((x) => x.value = '');
-    btnResetModulKhusus.onclick = () => { adminModulId.value = ''; document.querySelectorAll('#adminModulFields [data-mf]').forEach((x) => x.value = ''); };
+
+    btnResetPerpus.onclick = () => [perpusId,perpusJudul,perpusKeterangan,perpusSampul,perpusPdf].forEach((x) => x.value = '');
+    btnResetLembaga.onclick = () => [lembId,lembNama,lembPeriode,lembKegiatan,lembFoto].forEach((x) => x.value = '');
+    btnResetLapak.onclick = () => [lapakId,lapakNama,lapakHarga,lapakDeskripsi,lapakFoto1,lapakFoto2,lapakFoto3].forEach((x) => x.value = '');
+    btnResetHukum.onclick = () => [hukumId,hukumNama,hukumNomor,hukumRangkuman,hukumPdf].forEach((x) => x.value = '');
+    btnResetIdm.onclick = () => [idmId,idmKet,idmSimpul,sdgsKet,sdgsSimpul].forEach((x) => x.value = '');
 
     document.getElementById('btnSaveBg').onclick = async () => {
       try {
@@ -931,13 +1190,64 @@
         btnResetBantuan.click(); await loadAll(); toast('Bantuan tersimpan.');
       } catch (e) { toast(e.message); }
     };
-    document.getElementById('btnSaveModulKhusus').onclick = async () => {
+
+    btnSavePerpus.onclick = async () => {
       try {
-        const menu = document.getElementById('adminModulKey').value;
-        const payload = { id: adminModulId.value.trim() };
-        document.querySelectorAll('#adminModulFields [data-mf]').forEach((i) => payload[i.dataset.mf] = i.value.trim());
-        await postApi({ action: 'saveMenuItem', menu, role: S.role, pin: S.pin, payload });
-        btnResetModulKhusus.click(); await loadAdminModulList(); toast('Data modul tersimpan.');
+        await postApi({
+          action: 'saveMenuItem', menu: 'perpustakaan', role: S.role, pin: S.pin,
+          payload: { id: perpusId.value.trim(), judul: perpusJudul.value.trim(), keterangan: perpusKeterangan.value.trim() },
+          files: { sampul_base64: await toBase64(perpusSampul.files[0]), pdf_base64: await toBase64(perpusPdf.files[0]) }
+        });
+        btnResetPerpus.click(); await loadAllModulAdmin(); toast('Buku perpustakaan tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    btnSaveLembaga.onclick = async () => {
+      try {
+        await postApi({
+          action: 'saveMenuItem', menu: 'lembaga', role: S.role, pin: S.pin,
+          payload: { id: lembId.value.trim(), nama: lembNama.value.trim(), periode: lembPeriode.value.trim(), kegiatan: lembKegiatan.value.trim() },
+          files: { foto_base64: await toBase64(lembFoto.files[0]) }
+        });
+        btnResetLembaga.click(); await loadAllModulAdmin(); toast('Lembaga tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    btnSaveLapak.onclick = async () => {
+      try {
+        await postApi({
+          action: 'saveMenuItem', menu: 'lapak', role: S.role, pin: S.pin,
+          payload: { id: lapakId.value.trim(), nama_produk: lapakNama.value.trim(), harga: lapakHarga.value.trim(), deskripsi: lapakDeskripsi.value.trim(), aspect_ratio: lapakRatio.value },
+          files: {
+            foto_1_base64: await toBase64(lapakFoto1.files[0]),
+            foto_2_base64: await toBase64(lapakFoto2.files[0]),
+            foto_3_base64: await toBase64(lapakFoto3.files[0])
+          }
+        });
+        btnResetLapak.click(); await loadAllModulAdmin(); toast('Produk lapak tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    btnSaveHukum.onclick = async () => {
+      try {
+        await postApi({
+          action: 'saveMenuItem', menu: 'produk_hukum', role: S.role, pin: S.pin,
+          payload: { id: hukumId.value.trim(), nama_produk: hukumNama.value.trim(), nomor_surat: hukumNomor.value.trim(), rangkuman: hukumRangkuman.value.trim() },
+          files: { pdf_base64: await toBase64(hukumPdf.files[0]) }
+        });
+        btnResetHukum.click(); await loadAllModulAdmin(); toast('Produk hukum tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    btnSaveIdm.onclick = async () => {
+      try {
+        await postApi({
+          action: 'saveMenuItem', menu: 'idm_sdgs', role: S.role, pin: S.pin,
+          payload: {
+            id: idmId.value.trim(),
+            idm_keterangan: idmKet.value.trim(),
+            idm_kesimpulan: idmSimpul.value.trim(),
+            sdgs_keterangan: sdgsKet.value.trim(),
+            sdgs_kesimpulan: sdgsSimpul.value.trim()
+          }
+        });
+        btnResetIdm.click(); await loadAllModulAdmin(); toast('IDM & SDGs tersimpan.');
       } catch (e) { toast(e.message); }
     };
 
