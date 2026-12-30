@@ -24,577 +24,376 @@
       overflow: hidden;
     }
 
-    /* Drawer selalu tersembunyi di desktop & HP sampai dibuka */
-    #sideDrawer {
-      transform: translateX(-100%);
-      transition: transform 0.2s ease;
-    }
-    #sideDrawer.is-open {
-      transform: translateX(0);
-    }
+    #sideDrawer { transform: translateX(-100%); transition: transform .2s ease; }
+    #sideDrawer.is-open { transform: translateX(0); }
 
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
-      #printArea {
-        box-shadow: none !important;
-        border: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-      }
+      #suratDownloadCard { box-shadow: none !important; border: none !important; padding: 0 !important; }
     }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- Topbar -->
-  <header class="no-print sticky top-0 z-30 bg-theme text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+  <!-- Header -->
+  <header class="no-print sticky top-0 z-30 bg-theme text-white shadow">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <button id="btnToggleMenu" type="button" aria-label="Buka Menu"
-          class="p-2 rounded-lg bg-white/15 hover:bg-white/25 transition cursor-pointer">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
-        </button>
-        <img id="headerLogo" src="" alt="" class="w-9 h-9 rounded-full object-cover bg-white/10 hidden" />
+        <button id="btnMenu" type="button" aria-label="Buka Menu" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer">☰</button>
+        <img id="headerLogo" src="" alt="" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full object-cover bg-white/10 hidden" />
         <div class="truncate">
-          <div id="headerTitle" class="font-bold text-base sm:text-lg tracking-wide truncate">DESA KONOHA</div>
-          <div class="text-xs text-white/80 truncate">Sistem Informasi & Layanan Desa</div>
+          <div id="headerTitle" class="font-bold truncate">DESA KONOHA</div>
+          <div class="text-[11px] text-white/80 truncate">Pemerintahan Kabupaten Konoha</div>
         </div>
       </div>
-
       <div class="flex items-center gap-2">
-        <select id="themeSwitcher" aria-label="Pilih Warna Tema"
-          class="rounded-lg bg-white/15 text-white text-xs sm:text-sm px-2.5 py-1.5 border border-white/20 focus:outline-none cursor-pointer">
+        <select id="themeSwitcher" aria-label="Tema Warna"
+          class="hidden sm:block rounded-lg bg-white/15 text-white text-xs px-2.5 py-1.5 border border-white/20 cursor-pointer">
           <option value="emerald" class="text-slate-900">Hijau Desa</option>
           <option value="ocean" class="text-slate-900">Biru Pesisir</option>
           <option value="royal" class="text-slate-900">Biru Tua</option>
           <option value="sunset" class="text-slate-900">Senja Hangat</option>
           <option value="slate" class="text-slate-900">Abu Modern</option>
         </select>
-        <button id="btnQuickSurat" type="button"
-          class="px-3 py-1.5 rounded-lg bg-theme-accent text-slate-950 font-semibold text-xs sm:text-sm hover:opacity-90 transition cursor-pointer">
-          Buat Surat
-        </button>
-        <button id="btnOpenAdmin" type="button"
-          class="px-3 py-1.5 rounded-lg bg-white/15 text-white font-medium text-xs sm:text-sm hover:bg-white/25 transition cursor-pointer">
-          Admin
-        </button>
+        <button type="button" onclick="nav('cek_surat')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-semibold cursor-pointer">Cek Surat</button>
+        <button type="button" onclick="nav('surat')" class="px-3 py-1.5 rounded-lg bg-theme-accent text-slate-950 text-xs sm:text-sm font-bold cursor-pointer">Buat Surat</button>
+        <button type="button" onclick="nav('admin')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-semibold cursor-pointer">Admin</button>
       </div>
     </div>
   </header>
 
-  <!-- Backdrop Drawer -->
-  <div id="drawerBackdrop" class="no-print fixed inset-0 z-40 bg-slate-950/50 hidden"></div>
-
-  <!-- Drawer Sidebar (Tersembunyi di Desktop & HP) -->
-  <aside id="sideDrawer"
-    class="no-print fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
-    <div class="p-4 bg-theme text-white flex items-center justify-between">
+  <!-- Drawer Tersembunyi (Desktop & HP) -->
+  <div id="drawerBg" class="no-print fixed inset-0 z-40 bg-black/50 hidden"></div>
+  <aside id="sideDrawer" class="no-print fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
+    <div class="p-4 bg-theme text-white flex justify-between items-center">
       <div>
-        <div class="font-bold text-base">Menu Desa Konoha</div>
-        <div class="text-xs text-white/80">Pilih menu, otomatis tertutup</div>
+        <div class="font-bold">Menu Desa Konoha</div>
+        <div class="text-xs text-white/80">Otomatis tertutup saat dipilih</div>
       </div>
-      <button id="btnCloseMenu" type="button" aria-label="Tutup Menu"
-        class="p-1.5 rounded-lg hover:bg-white/15 cursor-pointer">✕</button>
+      <button id="btnCloseMenu" type="button" class="px-2 py-1 rounded bg-white/15 cursor-pointer">✕</button>
     </div>
-    <nav id="drawerNav" class="p-3 overflow-y-auto flex-1 space-y-1 text-sm"></nav>
+    <nav id="drawerList" class="p-3 space-y-1 text-sm overflow-y-auto flex-1"></nav>
   </aside>
 
   <!-- Toast -->
-  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-900"></div>
+  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-sm shadow-lg"></div>
 
-  <!-- Konten Utama -->
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-8">
-
-    <!-- Banner Dinamis -->
-    <section id="heroBanner" class="no-print relative overflow-hidden rounded-2xl bg-theme text-white shadow-sm min-h-[210px] flex items-end">
-      <img id="bannerImg" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 hidden" />
-      <div class="relative z-10 w-full p-6 sm:p-8 bg-gradient-to-t from-slate-950/75 via-slate-950/35 to-transparent flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div class="max-w-2xl">
-          <span class="inline-block text-xs uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
-            Pemerintah Kabupaten Konoha
-          </span>
-          <h1 id="bannerJudul" class="text-2xl sm:text-3xl font-bold">Portal Layanan & Kegiatan Desa Konoha</h1>
-          <p id="bannerSubjudul" class="text-white/90 text-sm mt-1">
-            Administrasi surat bertahap, bantuan dinamis, dan transparansi desa.
-          </p>
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Hero Background Foto -->
+    <section class="no-print relative overflow-hidden rounded-2xl bg-theme text-white min-h-[220px] flex items-end shadow">
+      <img id="heroBgImg" src="" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-40 hidden" />
+      <div class="relative z-10 w-full p-6 sm:p-8 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <div class="text-xs uppercase tracking-wider bg-white/15 inline-block px-3 py-1 rounded-full mb-2">
+            Pemerintahan Kabupaten Konoha
+          </div>
+          <h1 id="heroTitle" class="text-2xl sm:text-3xl font-bold">Portal Layanan &amp; Kegiatan Desa Konoha</h1>
+          <p id="heroSub" class="text-xs sm:text-sm text-white/90 mt-1">Administrasi surat, bantuan dinamis, dan transparansi desa.</p>
         </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-          <button type="button" onclick="navigateTo('surat')"
-            class="px-4 py-2 rounded-xl bg-theme-accent text-slate-950 font-semibold text-sm hover:opacity-90 cursor-pointer">
-            Ajukan Surat
-          </button>
-          <button type="button" onclick="navigateTo('kegiatan')"
-            class="px-4 py-2 rounded-xl bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 cursor-pointer">
-            Kegiatan Desa
-          </button>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" onclick="nav('surat')" class="px-4 py-2 rounded-xl bg-theme-accent text-slate-950 font-semibold text-sm cursor-pointer">Ajukan Surat</button>
+          <button type="button" onclick="nav('kegiatan')" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-semibold text-sm cursor-pointer">Kegiatan</button>
         </div>
       </div>
     </section>
 
     <!-- Teks Berjalan -->
-    <div id="runningTextBar" class="no-print bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-700 shadow-sm flex items-center gap-3">
+    <div class="no-print bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-700 shadow-sm flex items-center gap-3">
       <span class="px-2 py-0.5 rounded bg-theme text-white text-[11px] font-bold shrink-0">INFO</span>
-      <marquee id="runningTextMarquee" behavior="scroll" direction="left" scrollamount="4" class="font-medium">
+      <marquee id="runningText" behavior="scroll" direction="left" scrollamount="4" class="font-medium">
         Selamat datang di Portal Layanan Desa Konoha.
       </marquee>
     </div>
 
-    <!-- VIEW: BERANDA -->
-    <section id="view-beranda" class="space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <button type="button" onclick="navigateTo('surat')" class="bg-white p-5 rounded-2xl border border-slate-200 text-left hover:border-theme transition cursor-pointer">
-          <div class="text-xs font-semibold text-theme">Layanan Mandiri</div>
-          <div class="text-lg font-bold text-slate-900 mt-1">Pembuatan Surat</div>
-          <div class="text-xs text-slate-500 mt-1">19 jenis surat + lampiran KTP & KK</div>
-        </button>
-        <button type="button" onclick="navigateTo('bantuan')" class="bg-white p-5 rounded-2xl border border-slate-200 text-left hover:border-theme transition cursor-pointer">
-          <div class="text-xs font-semibold text-theme">Program Warga</div>
-          <div class="text-lg font-bold text-slate-900 mt-1">Bantuan Desa</div>
-          <div class="text-xs text-slate-500 mt-1">Daftar bantuan dinamis dari Admin</div>
-        </button>
-        <button type="button" onclick="navigateTo('pemerintahan')" class="bg-white p-5 rounded-2xl border border-slate-200 text-left hover:border-theme transition cursor-pointer">
-          <div class="text-xs font-semibold text-theme">Struktur Desa</div>
-          <div class="text-lg font-bold text-slate-900 mt-1">Pemerintahan</div>
-          <div class="text-xs text-slate-500 mt-1">Biodata Kepala Desa & Perangkat</div>
-        </button>
-        <button type="button" onclick="navigateTo('admin')" class="bg-white p-5 rounded-2xl border border-slate-200 text-left hover:border-theme transition cursor-pointer">
-          <div class="text-xs font-semibold text-theme">Alur 3 Tahap</div>
-          <div class="text-lg font-bold text-slate-900 mt-1">Verifikasi & Persetujuan</div>
-          <div class="text-xs text-slate-500 mt-1">Admin → Sekdes → Kepala Desa</div>
-        </button>
-      </div>
-
-      <!-- Cek Status Surat -->
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
-        <h2 class="text-lg font-bold text-slate-900">Cek Status / Verifikasi Surat</h2>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="cekSuratId" type="text" placeholder="Masukkan ID Surat (contoh: SRT-A1B2C3D4)"
-            class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
-          <button id="btnCekSurat" type="button"
-            class="px-5 py-2 rounded-xl bg-theme text-white font-semibold text-sm hover:opacity-95 cursor-pointer">
-            Cek Status
-          </button>
+    <!-- BERANDA -->
+    <section id="view-beranda" class="space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border shadow-sm">
+          <div class="text-xs text-theme font-bold">Layanan Warga</div>
+          <div class="text-lg font-bold mt-1">Pembuatan Surat</div>
+          <button type="button" onclick="nav('surat')" class="mt-3 text-xs font-semibold text-theme underline cursor-pointer">Ajukan sekarang →</button>
         </div>
-        <div id="hasilCekSurat" class="text-sm text-slate-600"></div>
+        <div class="bg-white p-5 rounded-2xl border shadow-sm">
+          <div class="text-xs text-theme font-bold">Cek Real-Time</div>
+          <div class="text-lg font-bold mt-1">Cek Surat (Nomor + NIK)</div>
+          <button type="button" onclick="nav('cek_surat')" class="mt-3 text-xs font-semibold text-theme underline cursor-pointer">Cek status →</button>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border shadow-sm">
+          <div class="text-xs text-theme font-bold">Dokumentasi</div>
+          <div class="text-lg font-bold mt-1">Galeri Desa Konoha</div>
+          <button type="button" onclick="nav('galeri')" class="mt-3 text-xs font-semibold text-theme underline cursor-pointer">Lihat galeri →</button>
+        </div>
       </div>
 
-      <!-- Cuplikan Kegiatan -->
       <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-bold text-slate-900">Kegiatan Terbaru</h2>
-          <button type="button" onclick="navigateTo('kegiatan')" class="text-sm font-semibold text-theme hover:underline cursor-pointer">
-            Lihat semua
+          <h2 class="text-lg font-bold text-slate-900">Kegiatan Terbaru</h2>
+          <button type="button" onclick="nav('kegiatan')" class="text-xs font-semibold text-theme underline cursor-pointer">Lihat semua</button>
+        </div>
+        <div id="berandaKegiatanGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start"></div>
+      </div>
+    </section>
+
+    <!-- PEMERINTAHAN -->
+    <section id="view-pemerintahan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+      <h2 class="text-xl font-bold">Pemerintahan Desa Konoha</h2>
+      <p class="text-xs text-slate-500">Kepala Desa, Sekdes, hingga Kepala Dusun.</p>
+      <div id="pegawaiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- KEGIATAN -->
+    <section id="view-kegiatan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+      <h2 class="text-xl font-bold">Kegiatan Desa Konoha</h2>
+      <div id="kegiatanGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start"></div>
+    </section>
+
+    <!-- GALERI -->
+    <section id="view-galeri" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+      <h2 class="text-xl font-bold">Galeri Desa Konoha</h2>
+      <div id="galeriGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ANGGARAN + REALISASI + PEMBANGUNAN + PERSENTASE OTOMATIS -->
+    <section id="view-anggaran" class="hidden space-y-5">
+      <div class="relative overflow-hidden rounded-2xl bg-theme text-white min-h-[175px] flex items-end shadow">
+        <img id="angBannerImg" src="" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-40 hidden" />
+        <div class="relative z-10 p-6 bg-gradient-to-t from-slate-950/80 to-transparent w-full">
+          <h2 id="angBannerTitle" class="text-2xl font-bold">APBDes, Realisasi &amp; Pembangunan Desa Konoha</h2>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+        <h3 class="text-lg font-bold">Anggaran &amp; Realisasi</h3>
+        <div id="anggaranGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+        <h3 class="text-lg font-bold">Pembangunan Desa</h3>
+        <div id="pembangunanGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- BANTUAN -->
+    <section id="view-bantuan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+      <h2 class="text-xl font-bold">Program Bantuan Desa</h2>
+      <div id="bantuanGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- MODUL TERPISAH -->
+    <section id="view-modul" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+      <h2 id="modulHeading" class="text-xl font-bold">Modul</h2>
+      <div id="modulGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- PEMBUATAN SURAT -->
+    <section id="view-surat" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+      <h2 class="text-xl font-bold">Pembuatan Surat (Wajib KTP &amp; KK)</h2>
+      <select id="suratJenis" class="border rounded-xl px-3 py-2 text-sm bg-white w-full sm:w-auto"></select>
+      <div id="suratFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="text-xs font-semibold p-3 rounded-xl border bg-slate-50">
+          Foto KTP (Wajib)
+          <input id="ktpFile" type="file" accept="image/*" class="block mt-1 w-full" />
+        </label>
+        <label class="text-xs font-semibold p-3 rounded-xl border bg-slate-50">
+          Foto KK (Wajib)
+          <input id="kkFile" type="file" accept="image/*" class="block mt-1 w-full" />
+        </label>
+      </div>
+      <button id="btnKirimSurat" type="button" class="px-5 py-2.5 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">
+        Kirim Permohonan Surat
+      </button>
+      <div id="suratHasilSubmit" class="text-sm font-semibold text-emerald-800"></div>
+    </section>
+
+    <!-- CEK SURAT (HANYA NOMOR SURAT + NIK + CARI) -->
+    <section id="view-cek_surat" class="hidden space-y-4">
+      <div class="no-print bg-white p-6 rounded-2xl border shadow-sm space-y-3">
+        <h2 class="text-xl font-bold">Cek Surat</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="cekNomor" placeholder="Nomor Surat" class="border rounded-xl px-3 py-2 text-sm" />
+          <input id="cekNik" placeholder="NIK (16 digit)" class="border rounded-xl px-3 py-2 text-sm" />
+          <button id="btnCariSurat" type="button" class="rounded-xl bg-theme text-white font-semibold text-sm py-2 cursor-pointer">Cari</button>
+        </div>
+        <div id="cekKeterangan" class="text-sm text-slate-700"></div>
+      </div>
+
+      <div id="suratDownloadCard" class="hidden bg-white p-8 rounded-2xl border shadow-sm max-w-3xl mx-auto space-y-5">
+        <div class="flex justify-between items-center border-b pb-3 no-print">
+          <span class="font-bold text-emerald-800">Surat Selesai &amp; Siap Diunduh</span>
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+            Download / Cetak Surat
           </button>
         </div>
-        <div id="berandaKegiatanGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
-      </div>
-    </section>
-
-    <!-- VIEW: PROFIL DESA -->
-    <section id="view-profil" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <h2 class="text-2xl font-bold text-slate-900">Profil Desa Konoha</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div class="p-4 rounded-xl bg-slate-50 border">
-            <div class="font-bold text-slate-900 mb-1">Visi</div>
-            <p id="profilVisi" class="text-slate-600"></p>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border">
-            <div class="font-bold text-slate-900 mb-1">Misi</div>
-            <p id="profilMisi" class="text-slate-600"></p>
-          </div>
+        <div class="text-center border-b-4 border-double border-slate-900 pb-3">
+          <div class="text-xs font-bold">PEMERINTAH KABUPATEN KONOHA</div>
+          <div class="text-sm font-bold">KECAMATAN KONOHA</div>
+          <div class="text-xl font-extrabold">DESA KONOHA</div>
         </div>
-        <div class="text-sm text-slate-600 space-y-1">
-          <div><strong>Alamat:</strong> <span id="profilAlamat"></span></div>
-          <div><strong>Email:</strong> <span id="profilEmail"></span></div>
-        </div>
-        <div id="profilMapsWrap" class="hidden pt-2">
-          <iframe id="profilMapsFrame" class="w-full h-72 rounded-xl border" loading="lazy"></iframe>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW: PEMERINTAHAN -->
-    <section id="view-pemerintahan" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
-        <div>
-          <h2 class="text-2xl font-bold text-slate-900">Pemerintahan Desa Konoha</h2>
-          <p class="text-sm text-slate-500">Biodata lengkap Kepala Desa dan jajaran perangkat desa.</p>
-        </div>
-
-        <div class="p-5 rounded-2xl bg-slate-50 border flex flex-col md:flex-row items-center md:items-start gap-5">
-          <img id="pemerintahanFotoKades" src="" alt="Kepala Desa" class="w-32 h-40 object-cover rounded-xl border bg-white hidden shrink-0" />
-          <div class="space-y-2 text-sm flex-1">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Kepala Desa</span>
-            <h3 id="pemerintahanNamaKades" class="text-xl font-bold text-slate-900">Kepala Desa Konoha</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600">
-              <div><strong>Jabatan:</strong> <span id="kadesJabatan">Kepala Desa Konoha</span></div>
-              <div><strong>NIP:</strong> <span id="pemerintahanNipKades">-</span></div>
-              <div><strong>TTL:</strong> <span id="kadesTtl">-</span></div>
-              <div><strong>Telepon:</strong> <span id="kadesTelp">-</span></div>
-              <div class="sm:col-span-2"><strong>Alamat:</strong> <span id="kadesAlamat">-</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-3">
-          <h3 class="text-lg font-bold text-slate-900">Perangkat Desa</h3>
-          <div id="perangkatGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW: KEGIATAN -->
-    <section id="view-kegiatan" class="hidden space-y-4">
-      <div>
-        <h2 class="text-xl font-bold text-slate-900">Kegiatan Desa Konoha</h2>
-        <p class="text-sm text-slate-500">Kartu disamakan tingginya; klik "Baca lebih lanjut" untuk membuka seluruh isi.</p>
-      </div>
-      <div id="kegiatanGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
-    </section>
-
-    <!-- VIEW: BANTUAN -->
-    <section id="view-bantuan" class="hidden space-y-4">
-      <div>
-        <h2 class="text-xl font-bold text-slate-900">Program Bantuan Desa</h2>
-        <p class="text-sm text-slate-500">Menu bantuan dikelola langsung oleh Admin di Panel Admin.</p>
-      </div>
-      <div id="bantuanGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
-    </section>
-
-    <!-- VIEW: MODUL LAINNYA (Termasuk Banner Foto Anggaran) -->
-    <section id="view-modul" class="hidden space-y-4">
-      <div id="anggaranBannerWrap" class="hidden relative overflow-hidden rounded-2xl bg-theme text-white shadow-sm min-h-[175px] flex items-end">
-        <img id="anggaranBannerImg" src="" alt="Banner Anggaran Desa" class="absolute inset-0 w-full h-full object-cover opacity-35 hidden" />
-        <div class="relative z-10 w-full p-5 sm:p-6 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent">
-          <span class="inline-block text-[11px] font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full mb-1.5">
-            Transparansi Anggaran
-          </span>
-          <h3 id="anggaranBannerJudul" class="text-xl sm:text-2xl font-bold">APBDes & Anggaran Desa Konoha</h3>
-          <p class="text-xs sm:text-sm text-white/90 mt-0.5">Ringkasan pendapatan, belanja, dan realisasi anggaran desa.</p>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span id="modulBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">Modul</span>
-            <h2 id="modulTitle" class="text-2xl font-bold text-slate-900 mt-2">Judul Modul</h2>
-          </div>
-          <button type="button" onclick="navigateTo('surat')"
-            class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold hover:opacity-95 cursor-pointer">
-            Ajukan Surat
-          </button>
-        </div>
-        <p id="modulDesc" class="text-sm text-slate-600"></p>
-        <div id="modulCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
-
-    <!-- VIEW: PEMBUATAN SURAT (3 TAHAP + LAMPIRAN KTP & KK) -->
-    <section id="view-surat" class="hidden space-y-6">
-      <div class="no-print bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">Pembuatan Surat Desa Konoha</h2>
-            <p class="text-sm text-slate-500">Tahapan: 1. Isi Data → 2. Lampiran KTP & KK → 3. Kirim (Admin → Sekdes → Kepala Desa)</p>
-          </div>
-          <select id="selectJenisSurat"
-            class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
-          </select>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
-          <div id="stepBadge1" class="p-2.5 rounded-xl bg-theme text-white text-center">1. Data Surat</div>
-          <div id="stepBadge2" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 text-center">2. Lampiran KTP & KK</div>
-          <div id="stepBadge3" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 text-center">3. Pratinjau & Kirim</div>
-        </div>
-
-        <form id="formSurat" class="space-y-5">
-          <div id="suratStep1" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Surat</label>
-                <input type="date" id="tanggalSurat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-              </div>
-            </div>
-            <div id="dynamicFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-            <div class="flex justify-end">
-              <button type="button" onclick="setSuratStep(2)"
-                class="px-5 py-2.5 rounded-xl bg-theme text-white font-semibold text-sm hover:opacity-95 cursor-pointer">
-                Lanjut: Lampiran KTP & KK →
-              </button>
-            </div>
-          </div>
-
-          <div id="suratStep2" class="hidden space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-2">
-                <label class="block text-xs font-bold text-slate-700">Foto KTP (Wajib)</label>
-                <input type="file" id="fileKtp" accept="image/*" required class="text-xs w-full" />
-                <img id="previewKtp" src="" alt="Preview KTP" class="w-full h-36 object-cover rounded-lg hidden border" />
-              </div>
-              <div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-2">
-                <label class="block text-xs font-bold text-slate-700">Foto Kartu Keluarga / KK (Wajib)</label>
-                <input type="file" id="fileKk" accept="image/*" required class="text-xs w-full" />
-                <img id="previewKk" src="" alt="Preview KK" class="w-full h-36 object-cover rounded-lg hidden border" />
-              </div>
-            </div>
-            <div class="flex justify-between">
-              <button type="button" onclick="setSuratStep(1)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-sm cursor-pointer">
-                ← Kembali
-              </button>
-              <button type="button" onclick="setSuratStep(3)" class="px-5 py-2.5 rounded-xl bg-theme text-white font-semibold text-sm cursor-pointer">
-                Lanjut: Pratinjau & Kirim →
-              </button>
-            </div>
-          </div>
-
-          <div id="suratStep3" class="hidden space-y-4">
-            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-              Pengajuan akan masuk ke antrean <strong>MENUNGGU_ADMIN</strong>. Setelah lolos Admin → Sekdes → Kepala Desa, surat berstatus <strong>DISETUJUI</strong> dan siap dicetak dengan QR Kepala Desa.
-            </div>
-            <div class="flex flex-wrap justify-between gap-3">
-              <button type="button" onclick="setSuratStep(2)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-sm cursor-pointer">
-                ← Kembali
-              </button>
-              <div class="flex flex-wrap gap-2">
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-theme text-white font-semibold text-sm hover:opacity-95 cursor-pointer">
-                  Kirim Pengajuan Surat
-                </button>
-                <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm cursor-pointer">
-                  Cetak / Print A4
-                </button>
-              </div>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <!-- Pratinjau / Cetak Surat -->
-      <div id="printArea" class="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm max-w-4xl mx-auto">
-        <div id="kopSuratPreview" class="border-b-4 border-double border-slate-900 pb-4 mb-6 text-center">
-          <div class="text-xs font-bold tracking-widest uppercase">PEMERINTAH KABUPATEN KONOHA</div>
-          <div class="text-sm font-bold uppercase">KECAMATAN KONOHA</div>
-          <div class="text-xl font-extrabold uppercase text-slate-950">DESA KONOHA</div>
-          <div class="text-xs text-slate-600">Jl. Raya Desa Konoha No. 01, Kode Pos 17000</div>
-        </div>
-
-        <div class="text-center mb-6">
-          <h3 id="previewJudul" class="text-lg font-bold underline uppercase">SURAT KETERANGAN USAHA</h3>
-          <div id="previewNomor" class="text-sm text-slate-700 mt-1">Nomor: -</div>
-          <div id="previewStatus" class="text-xs font-semibold text-amber-700 mt-1">Status: Draft</div>
-        </div>
-
-        <div id="previewIsi" class="text-sm leading-relaxed space-y-3 text-slate-800"></div>
-
-        <!-- TTD: Hanya Kepala Desa + QR Kepala Desa -->
-        <div class="mt-10 flex justify-end">
+        <div id="suratCetakIsi" class="text-sm space-y-2"></div>
+        <div class="pt-6 flex justify-end">
           <div class="w-64 text-center text-sm space-y-2">
-            <div id="previewTempatTanggal">Konoha, -</div>
-            <div class="font-semibold" id="previewJabatanKades">Kepala Desa Konoha</div>
-            <div class="h-28 flex items-center justify-center">
-              <img id="previewQrImg" src="" alt="QR Kepala Desa" class="w-24 h-24 object-contain hidden border p-1 rounded" />
-              <div id="previewQrBox" class="w-24 h-24 border-2 border-dashed border-slate-400 rounded flex flex-col items-center justify-center text-[10px] text-slate-500 px-1">
-                <span>QR KADES</span>
-                <span id="previewQrCodeText" class="truncate w-full text-center mt-1">-</span>
-              </div>
+            <div>Kepala Desa Konoha</div>
+            <div class="h-24 flex items-center justify-center">
+              <img id="suratQrImg" src="" alt="QR Kepala Desa" referrerpolicy="no-referrer" class="w-24 h-24 object-contain border rounded p-1 hidden" />
+              <div id="suratQrFallback" class="w-24 h-24 border-2 border-dashed border-slate-400 rounded flex items-center justify-center text-[10px] text-slate-500">QR KADES</div>
             </div>
-            <div class="font-bold underline" id="previewNamaKades">Kepala Desa Konoha</div>
+            <div id="suratTtdNama" class="font-bold underline">Kepala Desa Konoha</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW: ADMIN (6 TAB AWAL + PENAMBAHAN) -->
-    <section id="view-admin" class="no-print hidden space-y-6">
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">Panel Admin Desa Konoha</h2>
-            <p class="text-sm text-slate-500">6 tab awal dipertahankan + penambahan banner Anggaran, Menu Bantuan, CRUD multi-menu, dan persetujuan 3 tahap.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="reviewRoleSelect" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="admin">Role: Admin</option>
-              <option value="sekdes">Role: Sekdes</option>
-              <option value="kades">Role: Kepala Desa</option>
+    <!-- ADMIN DESA (TAB TERPISAH + CRUD EDIT/HAPUS + ROLE SEKDES & KEPALA DESA) -->
+    <section id="view-admin" class="no-print hidden bg-white p-6 rounded-2xl border shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-4">
+        <h2 class="text-xl font-bold">Admin Desa Konoha</h2>
+        <div class="flex flex-wrap gap-2">
+          <select id="adminRole" class="border rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="sekdes">Sekdes (Verifikasi KTP &amp; KK)</option>
+            <option value="kades">Kepala Desa (Tanda Tangan)</option>
+          </select>
+          <input id="adminPin" type="password" placeholder="PIN" class="border rounded-xl px-3 py-2 text-sm w-32" />
+          <button id="btnMasukAdmin" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Masuk</button>
+        </div>
+      </div>
+
+      <div id="adminBody" class="hidden space-y-5">
+        <div id="adminTabs" class="flex flex-wrap gap-2 border-b pb-3 text-xs sm:text-sm"></div>
+
+        <!-- 1. Background & Teks Berjalan -->
+        <div data-panel="bg" class="admin-p space-y-3">
+          <h3 class="font-bold">Background Portal, Teks Berjalan &amp; Tema</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="bgJudul" placeholder="Judul Portal" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="bgTeks" placeholder="Teks Berjalan" class="border rounded-xl px-3 py-2 text-sm" />
+            <select id="bgTema" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="emerald">Hijau Desa</option>
+              <option value="ocean">Biru Pesisir</option>
+              <option value="royal">Biru Tua</option>
+              <option value="sunset">Senja Hangat</option>
+              <option value="slate">Abu Modern</option>
             </select>
-            <input id="adminPinInput" type="password" placeholder="PIN"
-              class="border border-slate-300 rounded-xl px-3 py-2 text-sm w-32" />
-            <button id="btnLoadAdminData" type="button"
-              class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">
-              Masuk
-            </button>
+            <input id="bgFile" type="file" accept="image/*" class="text-xs self-center" />
           </div>
+          <img id="bgPreview" src="" alt="" class="w-full h-36 object-cover rounded-xl border hidden" />
+          <button id="btnSaveBg" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Background &amp; Tema</button>
         </div>
 
-        <div id="adminWorkspace" class="hidden space-y-6">
-          <!-- Tab Navigasi Admin -->
-          <div class="flex flex-wrap gap-2 border-b pb-3">
-            <button type="button" data-admin-tab="logo_peta" class="admin-tab px-3.5 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Logo & Peta</button>
-            <button type="button" data-admin-tab="profil_warga" class="admin-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Profil & Warga</button>
-            <button type="button" data-admin-tab="kegiatan_galeri" class="admin-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Kegiatan & Galeri</button>
-            <button type="button" data-admin-tab="pemerintahan" class="admin-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Pemerintahan</button>
-            <button type="button" data-admin-tab="anggaran_foto" class="admin-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Anggaran & Foto</button>
-            <button type="button" data-admin-tab="pustaka_hukum" class="admin-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Perpustakaan, Lembaga, Lapak, Hukum</button>
-            <button type="button" data-admin-tab="surat_workflow" class="admin-tab px-3.5 py-2 rounded-xl bg-amber-100 text-amber-900 text-sm font-semibold cursor-pointer">Persetujuan Surat (3 Tahap)</button>
+        <!-- 2. Pemerintahan -->
+        <div data-panel="pemerintahan" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Pemerintahan (Nama, Jabatan, NIP, TTL, Upload Foto)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="pegId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="pegNama" placeholder="Nama" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="pegJabatan" placeholder="Jabatan (Kepala Desa / Sekdes / Kadus)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="pegNip" placeholder="NIP" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="pegTtl" placeholder="TTL" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="pegFoto" type="file" accept="image/*" class="text-xs self-center" />
           </div>
-
-          <!-- TAB 1: Logo & Peta -->
-          <div id="admin-tab-logo_peta" class="admin-panel space-y-4">
-            <h3 class="text-lg font-bold text-slate-900">Tampilan Website, Logo & Peta Google Maps</h3>
-            <div class="space-y-2">
-              <label class="block text-xs font-bold text-slate-700">Teks berjalan</label>
-              <input id="cfgTeksBerjalan" class="w-full border rounded-xl px-3 py-2 text-sm" />
-              <button id="btnSimpanTeks" type="button" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-sm font-semibold cursor-pointer">Simpan teks</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
-                <label class="block text-xs font-bold text-slate-700">Logo desa</label>
-                <input id="fileLogoDesa" type="file" accept="image/*" class="text-xs w-full" />
-                <button id="btnPasangLogo" type="button" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-sm font-semibold cursor-pointer">Pasang logo</button>
-              </div>
-              <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
-                <label class="block text-xs font-bold text-slate-700">Foto latar header & Tema Warna</label>
-                <input id="cfgBannerJudul" placeholder="Judul Banner" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
-                <input id="cfgBannerUrl" placeholder="URL Foto Latar Header" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
-                <select id="cfgTemaWarna" class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
-                  <option value="emerald">Tema: Hijau Desa</option>
-                  <option value="ocean">Tema: Biru Pesisir</option>
-                  <option value="royal">Tema: Biru Tua</option>
-                  <option value="sunset">Tema: Senja Hangat</option>
-                  <option value="slate">Tema: Abu Modern</option>
-                </select>
-                <input id="cfgMapsUrl" placeholder="URL Embed Google Maps" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
-                <button id="btnSaveProfil" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold cursor-pointer">Simpan Tampilan & Peta</button>
-              </div>
-            </div>
+          <div class="flex gap-2">
+            <button id="btnSavePegawai" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Pegawai</button>
+            <button id="btnResetPegawai" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
           </div>
+          <div id="adminPegawaiList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
 
-          <!-- TAB 2: Profil & Warga (+ Kelola Menu Bantuan) -->
-          <div id="admin-tab-profil_warga" class="admin-panel hidden space-y-5">
-            <h3 class="text-lg font-bold text-slate-900">Profil Desa, Warga & Menu Bantuan</h3>
-            <div class="p-4 rounded-2xl border bg-slate-50 space-y-3">
-              <h4 class="font-bold text-slate-900 text-sm">Kelola Menu Bantuan (Tambah / Edit / Hapus)</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <input id="banId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-                <input id="banJudul" placeholder="Judul Program Bantuan" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-                <input id="banKategori" placeholder="Kategori (Tunai/Pangan/Pendidikan)" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-                <input id="banKuota" placeholder="Kuota (contoh: 50 KPM)" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-                <input id="banSyarat" placeholder="Syarat penerima" class="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2" />
-                <input id="banUrutan" type="number" min="1" value="1" placeholder="Urutan" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-                <button id="btnSaveBantuanKhusus" type="button" class="rounded-xl bg-theme text-white font-semibold text-sm py-2 cursor-pointer">Simpan Bantuan</button>
-                <textarea id="banDeskripsi" placeholder="Deskripsi program bantuan" class="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2 lg:col-span-4"></textarea>
-              </div>
-              <div id="adminBantuanKhususList" class="divide-y border rounded-xl bg-white"></div>
-            </div>
+        <!-- 3. Kegiatan & Galeri -->
+        <div data-panel="kegiatan" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Kegiatan (Foto Otomatis Terbit ke Galeri)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="kegId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="kegJudul" placeholder="Judul Kegiatan" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="kegTanggal" type="date" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="kegFoto" type="file" accept="image/*" class="text-xs self-center" />
+            <textarea id="kegIsi" placeholder="Isi Kegiatan" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
           </div>
-
-          <!-- TAB 3: Kegiatan & Galeri -->
-          <div id="admin-tab-kegiatan_galeri" class="admin-panel hidden space-y-4">
-            <h3 class="text-lg font-bold text-slate-900">Kegiatan & Galeri Desa</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <input id="kegJudul" placeholder="Judul Kegiatan" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="kegTanggal" type="date" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="kegLokasi" placeholder="Lokasi" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="kegRingkasan" placeholder="Ringkasan" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
-              <button id="btnSaveKegiatan" type="button" class="rounded-xl bg-slate-800 text-white font-semibold text-sm py-2 cursor-pointer">Simpan Kegiatan</button>
-              <textarea id="kegIsi" placeholder="Isi lengkap kegiatan" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2 lg:col-span-3"></textarea>
-            </div>
+          <div class="flex gap-2">
+            <button id="btnSaveKegiatan" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan &amp; Post ke Galeri</button>
+            <button id="btnResetKegiatan" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
           </div>
+          <div id="adminKegiatanList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
 
-          <!-- TAB 4: Pemerintahan -->
-          <div id="admin-tab-pemerintahan" class="admin-panel hidden space-y-4">
-            <h3 class="text-lg font-bold text-slate-900">Kepala Desa & Perangkat Desa</h3>
+        <!-- 4. Anggaran & Pembangunan -->
+        <div data-panel="anggaran" class="admin-p hidden space-y-4">
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-3">
+            <h4 class="font-bold text-sm">Banner Foto Menu Anggaran</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="cfgNamaKades" placeholder="Nama Kepala Desa" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="cfgQrUrl" placeholder="URL QR Kepala Desa" class="border rounded-xl px-3 py-2 text-sm" />
-              <button id="btnSaveKadesCfg" type="button" class="sm:col-span-2 rounded-xl bg-theme text-white font-semibold text-sm py-2.5 cursor-pointer">Simpan Info & QR Kepala Desa</button>
+              <input id="angBannerJudul" placeholder="Judul Banner Anggaran" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+              <input id="angBannerFile" type="file" accept="image/*" class="text-xs self-center" />
             </div>
+            <img id="angBannerPreview" src="" alt="" class="w-full h-32 object-cover rounded-xl border hidden" />
+            <button id="btnSaveAngBanner" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">Upload &amp; Pasang Banner Anggaran</button>
           </div>
 
-          <!-- TAB 5: Anggaran & Foto (+ Upload Banner Foto Anggaran) -->
-          <div id="admin-tab-anggaran_foto" class="admin-panel hidden space-y-4">
-            <h3 class="text-lg font-bold text-slate-900">Anggaran & Banner Foto Anggaran</h3>
-            <div class="p-4 rounded-2xl border bg-slate-50 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="font-bold text-slate-900 text-sm">Upload & Pasang Banner Foto Anggaran</h4>
-                <span class="text-xs text-slate-500">Tampil di menu Anggaran</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input id="angBannerJudulInput" placeholder="Judul Banner Anggaran" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-                <input id="angBannerUrlInput" placeholder="URL Foto Banner (opsional jika upload file)" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-                <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-3">
-                  <input id="angBannerFile" type="file" accept="image/*" class="text-xs flex-1" />
-                  <button id="btnUploadBannerAnggaran" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer shrink-0">
-                    Upload & Pasang Banner Anggaran
-                  </button>
-                </div>
-                <img id="angBannerPreview" src="" alt="Preview Banner Anggaran" class="sm:col-span-2 w-full h-36 object-cover rounded-xl border hidden bg-white" />
-              </div>
-            </div>
+          <h3 class="font-bold">Anggaran, Realisasi &amp; Pembangunan</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="angId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angUraian" placeholder="Uraian / Proyek Pembangunan" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angTahun" placeholder="Tahun (2026)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angTotal" type="number" placeholder="Anggaran (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angRealisasi" type="number" placeholder="Realisasi (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angFoto" type="file" accept="image/*" class="text-xs self-center" />
           </div>
-
-          <!-- TAB 6: Perpustakaan, Lembaga, Lapak, Hukum -->
-          <div id="admin-tab-pustaka_hukum" class="admin-panel hidden space-y-4">
-            <h3 class="text-lg font-bold text-slate-900">Perpustakaan, Lembaga, Lapak, Hukum & Menu Lainnya</h3>
-            <p class="text-xs text-slate-500">Gunakan CRUD generik di bawah untuk menambah, mengedit, atau menghapus data di tiap tab.</p>
+          <div class="flex gap-2">
+            <button id="btnSaveAnggaran" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Anggaran</button>
+            <button id="btnResetAnggaran" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
           </div>
+          <div id="adminAnggaranList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
 
-          <!-- TAB 7 (TAMBAHAN): Persetujuan Surat 3 Tahap -->
-          <div id="admin-tab-surat_workflow" class="admin-panel hidden space-y-3">
-            <h3 class="text-lg font-bold text-slate-900">Antrean Persetujuan Surat (Admin → Sekdes → Kepala Desa)</h3>
-            <div id="adminSuratList" class="space-y-3"></div>
+        <!-- 5. Bantuan -->
+        <div data-panel="bantuan" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Kelola Menu Bantuan</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="banId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="banJudul" placeholder="Nama Bantuan" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="banKuota" placeholder="Kuota" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="banSyarat" placeholder="Syarat" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="banKategori" placeholder="Kategori" class="border rounded-xl px-3 py-2 text-sm" />
+            <textarea id="banDeskripsi" placeholder="Deskripsi bantuan" class="border rounded-xl px-3 py-2 text-sm sm:col-span-3"></textarea>
           </div>
-
-          <!-- CRUD Generik Multi-Menu (Tersedia untuk semua tab konten) -->
-          <div class="space-y-3 border-t pt-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-slate-900">CRUD Multi-Menu (Tambah / Edit / Hapus)</h3>
-              <select id="adminMenuSelect" class="border rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="perangkat">Perangkat Desa</option>
-                <option value="kegiatan">Kegiatan</option>
-                <option value="bantuan">Menu Bantuan</option>
-                <option value="anggaran">Anggaran</option>
-                <option value="perpustakaan">Perpustakaan</option>
-                <option value="lembaga">Lembaga</option>
-                <option value="lapak">Lapak</option>
-                <option value="pembangunan">Pembangunan</option>
-                <option value="produk_hukum">Produk Hukum</option>
-                <option value="idm_sdgs">IDM & SDGs</option>
-                <option value="usulan">Usulan</option>
-              </select>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <input id="crudId" placeholder="ID (kosongkan untuk tambah baru)" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="crudJudul" placeholder="Judul / Nama / Nama Produk" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="crudSub" placeholder="Jabatan / Kategori / Tahun" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="crudMeta" placeholder="NIP / Kuota / Anggaran / Harga" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="crudFoto" placeholder="URL Foto / Link Dokumen" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="crudKontak" placeholder="Alamat / Lokasi / TTL / Kontak" class="border rounded-xl px-3 py-2 text-sm" />
-              <textarea id="crudDeskripsi" placeholder="Keterangan / Isi / Syarat" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2 lg:col-span-3"></textarea>
-              <div class="flex gap-2 sm:col-span-2 lg:col-span-3">
-                <button id="btnSaveCrudItem" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Item</button>
-                <button id="btnResetCrudItem" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset Form</button>
-              </div>
-            </div>
-
-            <div id="adminCrudList" class="divide-y border rounded-xl bg-slate-50"></div>
+          <div class="flex gap-2">
+            <button id="btnSaveBantuan" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Bantuan</button>
+            <button id="btnResetBantuan" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
           </div>
+          <div id="adminBantuanList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
+        <!-- 6. Modul Terpisah -->
+        <div data-panel="modul_khusus" class="admin-p hidden space-y-4">
+          <div class="flex flex-wrap gap-2 items-center">
+            <h3 class="font-bold">Form Modul Terpisah:</h3>
+            <select id="adminModulKey" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="perpustakaan">Perpustakaan</option>
+              <option value="lembaga">Lembaga</option>
+              <option value="lapak">Lapak</option>
+              <option value="produk_hukum">Produk Hukum</option>
+              <option value="idm_sdgs">IDM &amp; SDGs</option>
+            </select>
+          </div>
+          <input id="adminModulId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm w-full sm:w-72" />
+          <div id="adminModulFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div class="flex gap-2">
+            <button id="btnSaveModulKhusus" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Data Modul</button>
+            <button id="btnResetModulKhusus" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
+          </div>
+          <div id="adminModulList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
+        <!-- 7. Verifikasi Surat (Sekdes & Kepala Desa) -->
+        <div data-panel="surat" class="admin-p hidden space-y-3">
+          <h3 class="font-bold">Verifikasi &amp; Penandatanganan Surat (Sekdes → Kepala Desa)</h3>
+          <div id="adminSuratQueue" class="space-y-3"></div>
         </div>
       </div>
     </section>
   </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyjkryoftaUvt7zMEN-4VbyQuUfml06mtsV9gvcHxS_AShKSkfJDb_rQiZYSXcDj2Q/exec';
-
+    const API = 'https://script.google.com/macros/s/AKfycbyVq5L_lNSsHafx99ud8Q6yHjRs5cLU2vE_6lV5nhULw9G568wgh19h2_pzZSlsqn_b/exec';
     const THEMES = {
       emerald: { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b' },
       ocean:   { primary: '#075985', dark: '#0c4a6e', accent: '#38bdf8' },
@@ -602,866 +401,444 @@
       sunset:  { primary: '#9a3412', dark: '#7c2d12', accent: '#fbbf24' },
       slate:   { primary: '#1e293b', dark: '#0f172a', accent: '#10b981' }
     };
-
-    const MODUL_META = {
-      usulan: { badge: 'Partisipasi', title: 'Usulan Warga', desc: 'Aspirasi dan usulan pembangunan dari tiap RT/RW Desa Konoha.' },
-      kependudukan: { badge: 'Layanan', title: 'Data Kependudukan', desc: 'Rekapitulasi penduduk, KK, jenis kelamin, dan mutasi warga.' },
-      anggaran: { badge: 'Transparansi', title: 'APBDes & Anggaran', desc: 'Ringkasan pendapatan, belanja, dan pembiayaan Desa Konoha.' },
-      perpustakaan: { badge: 'Layanan', title: 'Perpustakaan Desa', desc: 'Koleksi buku bacaan, literasi digital, dan pojok baca warga.' },
-      lembaga: { badge: 'Kelembagaan', title: 'Lembaga Desa', desc: 'BPD, LPM, Karang Taruna, PKK, dan kelompok tani/nelayan.' },
-      lapak: { badge: 'Ekonomi', title: 'Lapak BUMDes & UMKM', desc: 'Produk unggulan warga Desa Konoha.' },
-      pembangunan: { badge: 'Transparansi', title: 'Pembangunan Desa', desc: 'Proyek fisik, lokasi, anggaran, dan progres pekerjaan.' },
-      produk_hukum: { badge: 'Transparansi', title: 'Produk Hukum', desc: 'Peraturan Desa (Perdes), Peraturan Kepala Desa, dan SK.' },
-      idm_sdgs: { badge: 'Indikator', title: 'IDM & SDGs Desa', desc: 'Capaian Indeks Desa Membangun dan SDGs Desa Konoha.' }
+    const MENUS = [
+      ['beranda', 'Beranda'], ['pemerintahan', 'Pemerintahan'], ['kegiatan', 'Kegiatan'],
+      ['galeri', 'Galeri'], ['anggaran', 'Anggaran'], ['bantuan', 'Bantuan'],
+      ['perpustakaan', 'Perpustakaan'], ['lembaga', 'Lembaga'], ['lapak', 'Lapak'],
+      ['produk_hukum', 'Produk Hukum'], ['idm_sdgs', 'IDM & SDGs'],
+      ['surat', 'Pembuatan Surat'], ['cek_surat', 'Cek Surat'], ['admin', 'Admin Desa']
+    ];
+    const MODUL_FORMS = {
+      perpustakaan: ['judul', 'penulis', 'kategori', 'stok'],
+      lembaga: ['nama', 'ketua', 'periode', 'deskripsi'],
+      lapak: ['nama_produk', 'penjual', 'harga', 'kontak'],
+      produk_hukum: ['nomor', 'tahun', 'jenis', 'judul'],
+      idm_sdgs: ['tahun', 'indikator', 'skor', 'status']
     };
+    const S = { data: {}, pin: '', role: 'sekdes', arsip: [], modulRows: [] };
 
-    const STATE = {
-      profil: {},
-      kegiatan: [],
-      menuBantuan: [],
-      perangkat: [],
-      menus: [],
-      suratSchemas: {},
-      modulData: [],
-      expandedKegiatan: {},
-      fotoKtpBase64: '',
-      fotoKkBase64: '',
-      logoDesaBase64: '',
-      anggaranBannerBase64: '',
-      currentSurat: null,
-      adminPin: '',
-      adminRole: 'admin',
-      arsip: [],
-      crudItems: []
+    const toast = (m) => {
+      const el = document.getElementById('toast');
+      el.textContent = m; el.classList.remove('hidden');
+      clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.add('hidden'), 3500);
     };
-
-    function normalizeDriveImg(url) {
-      const s = String(url || '').trim();
+    const normImg = (u) => {
+      const s = String(u || '').trim();
       const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       return m ? `https://lh3.googleusercontent.com/d/${m[1]}` : s;
-    }
+    };
+    const toBase64 = (file) => new Promise((res, rej) => {
+      if (!file) return res('');
+      const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
+    });
+    const postApi = async (body) => {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.message || 'Gagal'); return j.data;
+    };
+    const getApi = async (qs) => {
+      const r = await fetch(`${API}?${qs}`);
+      const j = await r.json(); if (!j.ok) throw new Error(j.message || 'Gagal'); return j.data;
+    };
 
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = `no-print fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${isError ? 'bg-rose-700' : 'bg-slate-900'}`;
-      el.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
-    }
-
-    function applyTheme(themeKey) {
-      const t = THEMES[themeKey] || THEMES.emerald;
+    function applyTheme(key) {
+      const t = THEMES[key] || THEMES.emerald;
       document.documentElement.style.setProperty('--theme-primary', t.primary);
       document.documentElement.style.setProperty('--theme-primary-dark', t.dark);
       document.documentElement.style.setProperty('--theme-accent', t.accent);
-      document.getElementById('themeSwitcher').value = THEMES[themeKey] ? themeKey : 'emerald';
+      document.getElementById('themeSwitcher').value = THEMES[key] ? key : 'emerald';
+      document.getElementById('bgTema').value = THEMES[key] ? key : 'emerald';
     }
 
-    function openDrawer() {
-      document.getElementById('sideDrawer').classList.add('is-open');
-      document.getElementById('drawerBackdrop').classList.remove('hidden');
-    }
+    function openMenu() { document.getElementById('sideDrawer').classList.add('is-open'); document.getElementById('drawerBg').classList.remove('hidden'); }
+    function closeMenu() { document.getElementById('sideDrawer').classList.remove('is-open'); document.getElementById('drawerBg').classList.add('hidden'); }
 
-    function closeDrawer() {
-      document.getElementById('sideDrawer').classList.remove('is-open');
-      document.getElementById('drawerBackdrop').classList.add('hidden');
-    }
-
-    function navigateTo(key) {
-      closeDrawer();
-      ['beranda', 'profil', 'pemerintahan', 'kegiatan', 'bantuan', 'modul', 'surat', 'admin'].forEach((v) => {
-        document.getElementById('view-' + v).classList.add('hidden');
-      });
-
-      if (['beranda', 'profil', 'pemerintahan', 'kegiatan', 'bantuan', 'surat', 'admin'].includes(key)) {
-        document.getElementById('view-' + key).classList.remove('hidden');
-      } else {
+    function nav(key) {
+      closeMenu();
+      ['beranda','pemerintahan','kegiatan','galeri','anggaran','bantuan','modul','surat','cek_surat','admin']
+        .forEach((v) => document.getElementById('view-' + v).classList.add('hidden'));
+      if (['perpustakaan','lembaga','lapak','produk_hukum','idm_sdgs'].includes(key)) {
         document.getElementById('view-modul').classList.remove('hidden');
         renderModul(key);
+      } else {
+        document.getElementById('view-' + key).classList.remove('hidden');
       }
-
-      if (key === 'pemerintahan') renderPemerintahan();
-      if (key === 'kegiatan') renderKegiatan('kegiatanGrid');
-      if (key === 'bantuan') renderBantuan();
-      if (key === 'surat') renderSuratPreview();
-
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function apiGet(action, extra = '') {
-      const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}${extra}`);
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.message || 'Gagal memuat data.');
-      return json.data;
-    }
-
-    async function apiPost(bodyObj) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(bodyObj)
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.message || 'Operasi gagal.');
-      return json.data;
-    }
-
-    async function bootstrap() {
-      try {
-        const data = await apiGet('bootstrap');
-        STATE.profil = data.profil || {};
-        STATE.kegiatan = data.kegiatan || [];
-        STATE.menuBantuan = data.menuBantuan || [];
-        STATE.perangkat = data.perangkat || [];
-        STATE.menus = data.menus || [];
-        STATE.suratSchemas = data.suratSchemas || {};
-        STATE.modulData = data.modulData || [];
-
-        applyProfilUI();
-        renderDrawerNav();
-        renderPemerintahan();
-        renderKegiatan('berandaKegiatanGrid', 3);
-        renderKegiatan('kegiatanGrid');
-        renderBantuan();
-        initSuratForm();
-        fillAdminInputs();
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    }
-
-    function applyProfilUI() {
-      const p = STATE.profil;
+    async function loadAll() {
+      const boot = await getApi('action=bootstrap');
+      S.data = boot;
+      const p = boot.profil || {};
       applyTheme(p.tema_warna || 'emerald');
 
       document.getElementById('headerTitle').textContent = `DESA ${p.nama_desa || 'KONOHA'}`;
-      if (p.logo_url) {
-        const logo = document.getElementById('headerLogo');
-        logo.referrerPolicy = 'no-referrer';
-        logo.onerror = () => logo.classList.add('hidden');
-        logo.src = normalizeDriveImg(p.logo_url);
-        logo.classList.remove('hidden');
-      }
+      document.getElementById('heroTitle').textContent = p.banner_judul || 'Portal Layanan & Kegiatan Desa Konoha';
+      document.getElementById('heroSub').textContent = p.banner_subjudul || 'Pemerintahan Kabupaten Konoha';
+      document.getElementById('runningText').textContent = p.banner_subjudul || 'Selamat datang di Portal Layanan Desa Konoha.';
+      document.getElementById('bgJudul').value = p.banner_judul || '';
+      document.getElementById('bgTeks').value = p.banner_subjudul || '';
+      document.getElementById('angBannerJudul').value = p.anggaran_banner_judul || '';
 
-      document.getElementById('bannerJudul').textContent = p.banner_judul || 'Portal Layanan & Kegiatan Desa Konoha';
-      document.getElementById('bannerSubjudul').textContent = p.banner_subjudul || 'Administrasi surat bertahap, bantuan dinamis, dan transparansi desa.';
-      document.getElementById('runningTextMarquee').textContent = p.banner_subjudul || 'Selamat datang di Portal Layanan Desa Konoha.';
-
-      const bImg = document.getElementById('bannerImg');
+      if (p.logo_url) { const l = document.getElementById('headerLogo'); l.src = normImg(p.logo_url); l.classList.remove('hidden'); }
       if (p.banner_url) {
-        bImg.referrerPolicy = 'no-referrer';
-        bImg.onerror = () => bImg.classList.add('hidden');
-        bImg.src = normalizeDriveImg(p.banner_url);
-        bImg.classList.remove('hidden');
-      } else {
-        bImg.classList.add('hidden');
+        const i = document.getElementById('heroBgImg'); i.src = normImg(p.banner_url); i.classList.remove('hidden');
+        const bp = document.getElementById('bgPreview'); bp.src = normImg(p.banner_url); bp.classList.remove('hidden');
       }
-
-      document.getElementById('profilVisi').textContent = p.visi || '-';
-      document.getElementById('profilMisi').textContent = p.misi || '-';
-      document.getElementById('profilAlamat').textContent = p.alamat || '-';
-      document.getElementById('profilEmail').textContent = p.email || '-';
-      if (p.maps_url) {
-        document.getElementById('profilMapsWrap').classList.remove('hidden');
-        document.getElementById('profilMapsFrame').src = p.maps_url;
+      if (p.anggaran_banner_url) {
+        const i = document.getElementById('angBannerImg'); i.src = normImg(p.anggaran_banner_url); i.classList.remove('hidden');
+        const ap = document.getElementById('angBannerPreview'); ap.src = normImg(p.anggaran_banner_url); ap.classList.remove('hidden');
       }
+      document.getElementById('angBannerTitle').textContent = p.anggaran_banner_judul || 'APBDes, Realisasi & Pembangunan Desa Konoha';
 
-      document.getElementById('kopSuratPreview').innerHTML = `
-        <div class="text-xs font-bold tracking-widest uppercase">PEMERINTAH ${p.kabupaten || 'KABUPATEN KONOHA'}</div>
-        <div class="text-sm font-bold uppercase">KECAMATAN ${p.kecamatan || 'KONOHA'}</div>
-        <div class="text-xl font-extrabold uppercase text-slate-950">DESA ${p.nama_desa || 'KONOHA'}</div>
-        <div class="text-xs text-slate-600">${p.alamat || 'Jl. Raya Desa Konoha No. 01, Kode Pos 17000'} • Email: ${p.email || 'admin@desakonoha.go.id'}</div>
-      `;
-      document.getElementById('previewJabatanKades').textContent = p.jabatan_ttd || 'Kepala Desa Konoha';
-      document.getElementById('previewNamaKades').textContent = p.nama_kades || 'Kepala Desa Konoha';
+      document.getElementById('drawerList').innerHTML = MENUS.map(([k, l]) =>
+        `<button type="button" onclick="nav('${k}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 font-medium cursor-pointer">${l}</button>`
+      ).join('');
+
+      renderPegawai(); renderKegiatan(); renderGaleri(); renderAnggaran(); renderPembangunan(); renderBantuan(); initSurat();
+      if (S.pin) renderAdminLists();
     }
 
-    function renderDrawerNav() {
-      const list = STATE.menus.length ? STATE.menus : [
-        { key: 'beranda', label: 'Beranda', group: 'Utama' },
-        { key: 'profil', label: 'Profil Desa', group: 'Utama' },
-        { key: 'pemerintahan', label: 'Pemerintahan', group: 'Utama' },
-        { key: 'kegiatan', label: 'Kegiatan', group: 'Utama' },
-        { key: 'surat', label: 'Pembuatan Surat', group: 'Layanan' },
-        { key: 'bantuan', label: 'Bantuan', group: 'Program' },
-        { key: 'usulan', label: 'Usulan', group: 'Partisipasi' },
-        { key: 'kependudukan', label: 'Kependudukan', group: 'Layanan' },
-        { key: 'anggaran', label: 'Anggaran', group: 'Transparansi' },
-        { key: 'perpustakaan', label: 'Perpustakaan', group: 'Layanan' },
-        { key: 'lembaga', label: 'Lembaga', group: 'Kelembagaan' },
-        { key: 'lapak', label: 'Lapak', group: 'Ekonomi' },
-        { key: 'pembangunan', label: 'Pembangunan', group: 'Transparansi' },
-        { key: 'produk_hukum', label: 'Produk Hukum', group: 'Transparansi' },
-        { key: 'idm_sdgs', label: 'IDM & SDGs', group: 'Indikator' }
-      ];
-
-      document.getElementById('drawerNav').innerHTML = list.map((m) => `
-        <button type="button" onclick="navigateTo('${m.key}')"
-          class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 font-medium flex items-center justify-between cursor-pointer">
-          <span>${m.label}</span>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${m.group || ''}</span>
-        </button>
+    function renderPegawai() {
+      const rows = S.data.perangkat || [];
+      document.getElementById('pegawaiGrid').innerHTML = rows.map((r) => `
+        <div class="p-4 rounded-xl border bg-slate-50 flex gap-3 items-start">
+          ${r.foto_url ? `<img src="${normImg(r.foto_url)}" referrerpolicy="no-referrer" onerror="this.classList.add('hidden')" class="w-16 h-20 object-cover rounded-lg border bg-white shrink-0" />` : ''}
+          <div class="text-xs space-y-0.5">
+            <div class="font-bold text-sm text-slate-900">${r.nama || '-'}</div>
+            <div class="font-semibold text-theme">${r.jabatan || '-'}</div>
+            <div>NIP: ${r.nip || '-'}</div>
+            <div>TTL: ${r.ttl || '-'}</div>
+          </div>
+        </div>
       `).join('');
     }
 
-    function renderPemerintahan() {
-      const p = STATE.profil || {};
-      const list = STATE.perangkat || [];
-      const kadesRow = list.find((r) => /kepala desa/i.test(String(r.jabatan || '')));
-
-      const nama = (kadesRow && kadesRow.nama) || p.nama_kades || 'Kepala Desa Konoha';
-      const foto = (kadesRow && kadesRow.foto_url) || p.foto_kades_url || p.qr_kades_url || '';
-
-      document.getElementById('pemerintahanNamaKades').textContent = nama;
-      document.getElementById('kadesJabatan').textContent = (kadesRow && kadesRow.jabatan) || 'Kepala Desa Konoha';
-      document.getElementById('pemerintahanNipKades').textContent = (kadesRow && kadesRow.nip) || p.nip_kades || '-';
-      document.getElementById('kadesTtl').textContent = (kadesRow && kadesRow.ttl) || '-';
-      document.getElementById('kadesTelp').textContent = (kadesRow && kadesRow.telepon) || '-';
-      document.getElementById('kadesAlamat').textContent = (kadesRow && kadesRow.alamat) || p.alamat || '-';
-
-      const img = document.getElementById('pemerintahanFotoKades');
-      const srcKades = normalizeDriveImg(foto);
-      if (srcKades) {
-        img.referrerPolicy = 'no-referrer';
-        img.onerror = () => img.classList.add('hidden');
-        img.src = srcKades;
-        img.classList.remove('hidden');
-      } else {
-        img.classList.add('hidden');
-      }
-
-      const perangkatLain = list.filter((r) => r !== kadesRow);
-      document.getElementById('perangkatGrid').innerHTML = perangkatLain.length
-        ? perangkatLain.map((r) => {
-            const fotoPerangkat = normalizeDriveImg(r.foto_url || '');
-            return `
-              <div class="p-4 rounded-xl border bg-slate-50 flex gap-3 items-start">
-                ${fotoPerangkat ? `<img src="${fotoPerangkat}" alt="${r.nama || ''}" referrerpolicy="no-referrer" onerror="this.classList.add('hidden')" class="w-16 h-20 object-cover rounded-lg border bg-white shrink-0" />` : ''}
-                <div class="text-sm space-y-0.5 min-w-0">
-                  <div class="font-bold text-slate-900 truncate">${r.nama || '-'}</div>
-                  <div class="text-xs font-semibold text-theme">${r.jabatan || '-'}</div>
-                  <div class="text-xs text-slate-500">NIP: ${r.nip || '-'}</div>
-                  <div class="text-xs text-slate-500">TTL: ${r.ttl || '-'}</div>
-                  <div class="text-xs text-slate-600">${r.alamat || ''}</div>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : `<div class="col-span-full p-4 rounded-xl border bg-slate-50 text-sm text-slate-500">Belum ada data perangkat desa di tab <code>Perangkat</code>.</div>`;
+    function renderKegiatan() {
+      const rows = S.data.kegiatan || [];
+      const card = (k) => `
+        <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
+          ${k.gambar_url ? `<img src="${normImg(k.gambar_url)}" referrerpolicy="no-referrer" onerror="this.classList.add('hidden')" class="w-full h-36 object-cover rounded-lg" />` : ''}
+          <div class="font-bold">${k.judul || '-'}</div>
+          <p id="keg-txt-${k.id}" class="text-xs text-slate-600 line-clamp-3">${k.isi || k.ringkasan || ''}</p>
+          <button type="button" onclick="document.getElementById('keg-txt-${k.id}').classList.toggle('line-clamp-3')" class="text-xs font-semibold text-theme underline cursor-pointer">Baca lebih lanjut</button>
+        </article>`;
+      document.getElementById('kegiatanGrid').innerHTML = rows.map(card).join('');
+      document.getElementById('berandaKegiatanGrid').innerHTML = rows.slice(0, 3).map(card).join('');
     }
 
-    function renderKegiatan(targetId, limit = null) {
-      const grid = document.getElementById(targetId);
-      const items = limit ? STATE.kegiatan.slice(0, limit) : STATE.kegiatan;
-      grid.innerHTML = items.map((k) => {
-        const expanded = !!STATE.expandedKegiatan[k.id];
-        const teks = k.isi || k.ringkasan || '';
+    function renderGaleri() {
+      let rows = S.data.galeri || [];
+      if (!rows.length) rows = (S.data.kegiatan || []).filter((k) => k.gambar_url).map((k) => ({ judul: k.judul, foto_url: k.gambar_url }));
+      document.getElementById('galeriGrid').innerHTML = rows.map((g) => `
+        <figure class="rounded-xl overflow-hidden border bg-slate-50">
+          <img src="${normImg(g.foto_url || g.gambar_url || '')}" referrerpolicy="no-referrer" onerror="this.classList.add('hidden')" class="w-full h-36 object-cover" />
+          <figcaption class="p-2 text-xs font-medium truncate">${g.judul || 'Galeri'}</figcaption>
+        </figure>
+      `).join('');
+    }
+
+    function renderAnggaran() {
+      const rows = S.data.anggaran || [];
+      document.getElementById('anggaranGrid').innerHTML = rows.length ? rows.map((a) => {
+        const ang = Number(a.anggaran || 0), real = Number(a.realisasi || 0);
+        const pct = a.persentase !== undefined ? Number(a.persentase) : (ang > 0 ? Math.min(100, Math.round((real / ang) * 1000) / 10) : 0);
         return `
-          <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs text-slate-500">
-                <span class="font-semibold text-theme">${k.lokasi || 'Desa Konoha'}</span>
-                <span>${k.tanggal || ''}</span>
-              </div>
-              <h3 class="font-bold text-slate-900 text-base">${k.judul}</h3>
-              <p class="text-sm text-slate-600 leading-relaxed ${expanded ? '' : 'line-clamp-3'}">${teks}</p>
-            </div>
-            <button type="button" onclick="toggleKegiatan('${k.id}')"
-              class="self-start text-xs font-semibold text-theme hover:underline cursor-pointer">
-              ${expanded ? 'Tutup' : 'Baca lebih lanjut'}
-            </button>
-          </article>
-        `;
-      }).join('');
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+            <div class="font-bold">${a.uraian || '-'}</div>
+            <div class="text-xs text-slate-600">Anggaran: Rp ${ang.toLocaleString('id-ID')} • Realisasi: Rp ${real.toLocaleString('id-ID')}</div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-theme" style="width:${Math.min(100, pct)}%"></div></div>
+            <div class="text-xs font-bold text-theme">Persentase: ${pct}%</div>
+          </div>`;
+      }).join('') : `<div class="text-sm text-slate-500">Belum ada data anggaran.</div>`;
     }
 
-    function toggleKegiatan(id) {
-      STATE.expandedKegiatan[id] = !STATE.expandedKegiatan[id];
-      renderKegiatan('berandaKegiatanGrid', 3);
-      renderKegiatan('kegiatanGrid');
+    function renderPembangunan() {
+      const rows = S.data.pembangunan || [];
+      document.getElementById('pembangunanGrid').innerHTML = rows.length ? rows.map((p) => `
+        <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+          ${p.foto_url ? `<img src="${normImg(p.foto_url)}" referrerpolicy="no-referrer" onerror="this.classList.add('hidden')" class="w-full h-32 object-cover rounded-lg" />` : ''}
+          <div class="font-bold text-sm">${p.nama_proyek || '-'}</div>
+          <div class="text-xs text-slate-600">Lokasi: ${p.lokasi || '-'} • Status: ${p.status || '-'}</div>
+        </div>
+      `).join('') : `<div class="text-sm text-slate-500">Belum ada data pembangunan.</div>`;
     }
 
     function renderBantuan() {
-      const grid = document.getElementById('bantuanGrid');
-      if (!STATE.menuBantuan.length) {
-        grid.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-white border text-sm text-slate-500">Belum ada program bantuan aktif.</div>`;
-        return;
-      }
-      grid.innerHTML = STATE.menuBantuan.map((b) => `
-        <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4 hover:border-theme transition">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold px-3 py-1 rounded-full bg-theme text-white">${b.kategori || 'Bantuan'}</span>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Kuota: ${b.kuota || '-'}</span>
-            </div>
-            <h3 class="font-bold text-slate-900 text-lg">${b.judul}</h3>
-            <p class="text-sm text-slate-600 leading-relaxed">${b.deskripsi || ''}</p>
-          </div>
-          <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 flex items-center justify-between gap-2">
-            <span><strong>Syarat:</strong> ${b.syarat || '-'}</span>
-            <button type="button" onclick="navigateTo('surat')" class="font-semibold text-theme hover:underline shrink-0 cursor-pointer">Ajukan →</button>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function renderModul(key) {
-      const meta = MODUL_META[key] || { badge: 'Info', title: key, desc: '' };
-      document.getElementById('modulBadge').textContent = meta.badge;
-      document.getElementById('modulTitle').textContent = meta.title;
-      document.getElementById('modulDesc').textContent = meta.desc;
-
-      const angBanner = document.getElementById('anggaranBannerWrap');
-      if (key === 'anggaran') {
-        angBanner.classList.remove('hidden');
-        const url = normalizeDriveImg(STATE.profil.anggaran_banner_url || STATE.profil.banner_url || '');
-        const img = document.getElementById('anggaranBannerImg');
-        document.getElementById('anggaranBannerJudul').textContent = STATE.profil.anggaran_banner_judul || 'APBDes & Anggaran Desa Konoha';
-        if (url) {
-          img.referrerPolicy = 'no-referrer';
-          img.onerror = () => img.classList.add('hidden');
-          img.src = url;
-          img.classList.remove('hidden');
-        } else {
-          img.classList.add('hidden');
-        }
-      } else {
-        angBanner.classList.add('hidden');
-      }
-
-      const rows = STATE.modulData.filter((m) => String(m.modul) === key);
-      const cards = document.getElementById('modulCards');
-      if (!rows.length) {
-        cards.innerHTML = `<div class="col-span-full p-5 rounded-xl bg-slate-50 border text-sm text-slate-600">Belum ada data di sheet <code>MODUL_DATA</code> untuk modul <strong>${meta.title}</strong>.</div>`;
-        return;
-      }
-      cards.innerHTML = rows.map((m) => `
-        <div class="p-5 rounded-2xl bg-gradient-to-br from-white to-slate-50 border border-slate-200 shadow-sm space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-semibold">${meta.badge}</span>
-            <span class="text-slate-500 font-medium">${m.periode || '2026'}</span>
-          </div>
-          <div class="font-bold text-slate-900 text-base">${m.judul}</div>
-          <div class="text-2xl font-extrabold text-theme">${m.nilai || '-'}</div>
-          <div class="text-xs text-slate-600 leading-relaxed">${m.keterangan || ''}</div>
+      const rows = S.data.menuBantuan || [];
+      document.getElementById('bantuanGrid').innerHTML = rows.map((b) => `
+        <div class="p-4 rounded-xl border bg-slate-50 space-y-1">
+          <div class="font-bold">${b.judul}</div>
+          <div class="text-xs text-slate-600">${b.deskripsi || ''}</div>
+          <div class="text-xs font-semibold text-theme">Kuota: ${b.kuota || '-'} • Syarat: ${b.syarat || '-'}</div>
         </div>
       `).join('');
     }
 
-    function setSuratStep(step) {
-      [1, 2, 3].forEach((n) => {
-        document.getElementById('suratStep' + n).classList.toggle('hidden', n !== step);
-        document.getElementById('stepBadge' + n).className = n === step
-          ? 'p-2.5 rounded-xl bg-theme text-white text-center'
-          : 'p-2.5 rounded-xl bg-slate-100 text-slate-600 text-center';
-      });
+    async function renderModul(key) {
+      document.getElementById('modulHeading').textContent = key.replace('_', ' ').toUpperCase();
+      let rows = [];
+      try { rows = await getApi(`action=listMenuItems&menu=${encodeURIComponent(key)}`); } catch (e) { rows = []; }
+      document.getElementById('modulGrid').innerHTML = rows.length
+        ? rows.map((r) => `<div class="p-4 rounded-xl border bg-slate-50 text-xs space-y-1">${Object.entries(r).filter(([k]) => k !== 'id').map(([k,v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('')}</div>`).join('')
+        : `<div class="text-sm text-slate-500">Belum ada data.</div>`;
     }
 
-    function initSuratForm() {
-      const sel = document.getElementById('selectJenisSurat');
-      const keys = Object.keys(STATE.suratSchemas);
-      sel.innerHTML = keys.map((k) => `<option value="${k}">${k} — ${STATE.suratSchemas[k].judul}</option>`).join('');
-      document.getElementById('tanggalSurat').value = new Date().toISOString().slice(0, 10);
-      sel.onchange = () => renderDynamicFields();
-      renderDynamicFields();
+    function initSurat() {
+      const schemas = S.data.suratSchemas || {};
+      const sel = document.getElementById('suratJenis');
+      const prev = sel.value;
+      sel.innerHTML = Object.keys(schemas).map((k) => `<option value="${k}">${k} — ${schemas[k].judul}</option>`).join('');
+      if (prev && schemas[prev]) sel.value = prev;
+      const draw = () => {
+        const sc = schemas[sel.value]; if (!sc) return;
+        document.getElementById('suratFields').innerHTML = sc.fields.map((f) =>
+          `<input name="${f.name}" placeholder="${f.label}" class="border rounded-xl px-3 py-2 text-sm" />`
+        ).join('');
+      };
+      sel.onchange = draw; draw();
     }
 
-    function renderDynamicFields() {
-      const kode = document.getElementById('selectJenisSurat').value;
-      const schema = STATE.suratSchemas[kode];
-      if (!schema) return;
-
-      document.getElementById('dynamicFieldsGrid').innerHTML = schema.fields.map((f) => {
-        const req = f.required ? 'required' : '';
-        if (f.type === 'select') {
-          const opts = (f.options || []).map((o) => `<option value="${o}">${o}</option>`).join('');
-          return `<div><label class="block text-xs font-semibold text-slate-600 mb-1">${f.label}</label><select name="${f.name}" ${req} class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">${opts}</select></div>`;
-        }
-        if (f.type === 'textarea') {
-          return `<div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">${f.label}</label><textarea name="${f.name}" ${req} rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea></div>`;
-        }
-        const type = f.type === 'date' ? 'date' : 'text';
-        return `<div><label class="block text-xs font-semibold text-slate-600 mb-1">${f.label}</label><input type="${type}" name="${f.name}" ${req} class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>`;
-      }).join('');
-      renderSuratPreview();
-    }
-
-    function readFileAsDataUrl(file, cb) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => cb(reader.result);
-      reader.readAsDataURL(file);
-    }
-
-    document.getElementById('fileKtp').addEventListener('change', (e) => {
-      readFileAsDataUrl(e.target.files[0], (url) => {
-        STATE.fotoKtpBase64 = url;
-        const img = document.getElementById('previewKtp');
-        img.src = url;
-        img.classList.remove('hidden');
-      });
-    });
-
-    document.getElementById('fileKk').addEventListener('change', (e) => {
-      readFileAsDataUrl(e.target.files[0], (url) => {
-        STATE.fotoKkBase64 = url;
-        const img = document.getElementById('previewKk');
-        img.src = url;
-        img.classList.remove('hidden');
-      });
-    });
-
-    document.getElementById('fileLogoDesa').addEventListener('change', (e) => {
-      readFileAsDataUrl(e.target.files[0], (url) => { STATE.logoDesaBase64 = url; });
-    });
-
-    document.getElementById('angBannerFile').addEventListener('change', (e) => {
-      readFileAsDataUrl(e.target.files[0], (url) => {
-        STATE.anggaranBannerBase64 = url;
-        const prev = document.getElementById('angBannerPreview');
-        prev.src = url;
-        prev.classList.remove('hidden');
-      });
-    });
-
-    function collectSuratData() {
-      const data = {};
-      document.querySelectorAll('#dynamicFieldsGrid [name]').forEach((el) => {
-        data[el.name] = el.value.trim();
-      });
-      return data;
-    }
-
-    function renderSuratPreview() {
-      const kode = document.getElementById('selectJenisSurat').value;
-      const schema = STATE.suratSchemas[kode];
-      const data = collectSuratData();
-      const tgl = document.getElementById('tanggalSurat').value || '-';
-      const cur = STATE.currentSurat;
-
-      document.getElementById('previewJudul').textContent = (schema && schema.judul) || kode;
-      document.getElementById('previewNomor').textContent = `Nomor: ${(cur && cur.nomor_surat) || 'Terbit otomatis'}`;
-      document.getElementById('previewStatus').textContent = `Status: ${(cur && cur.status) || 'MENUNGGU_ADMIN'}`;
-      document.getElementById('previewTempatTanggal').textContent = `Konoha, ${tgl}`;
-
-      const rows = Object.entries(data)
-        .filter(([, v]) => v)
-        .map(([k, v]) => `<tr><td class="py-1 pr-4 font-semibold w-52 align-top">${k.replaceAll('_', ' ')}</td><td class="py-1 align-top">: ${v}</td></tr>`)
-        .join('');
-
-      document.getElementById('previewIsi').innerHTML = `
-        <p>Yang bertanda tangan di bawah ini <strong>Kepala Desa Konoha</strong>, menerangkan bahwa:</p>
-        <table class="w-full text-sm">${rows || '<tr><td class="text-slate-400">Belum ada data diisi.</td></tr>'}</table>
-        <p class="pt-2">Demikian surat ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>
-      `;
-
-      const img = document.getElementById('previewQrImg');
-      const box = document.getElementById('previewQrBox');
-      const qrUrl = normalizeDriveImg(STATE.profil.qr_kades_url || '');
-      const isApproved = cur && cur.status === 'DISETUJUI';
-
-      if (isApproved && qrUrl) {
-        img.referrerPolicy = 'no-referrer';
-        img.src = qrUrl;
-        img.classList.remove('hidden');
-        box.classList.add('hidden');
-      } else {
-        img.classList.add('hidden');
-        box.classList.remove('hidden');
-        document.getElementById('previewQrCodeText').textContent = isApproved ? (cur.id || 'QR-KADES') : 'Menunggu Kades';
-      }
-    }
-
-    document.getElementById('formSurat').addEventListener('input', renderSuratPreview);
-    document.getElementById('formSurat').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    document.getElementById('btnKirimSurat').onclick = async () => {
       try {
-        if (!STATE.fotoKtpBase64 || !STATE.fotoKkBase64) throw new Error('Wajib melampirkan foto KTP dan KK.');
-        const created = await apiPost({
-          action: 'createSurat',
-          payload: {
-            kode_surat: document.getElementById('selectJenisSurat').value,
-            tanggal_surat: document.getElementById('tanggalSurat').value,
-            data: collectSuratData(),
-            foto_ktp_base64: STATE.fotoKtpBase64,
-            foto_kk_base64: STATE.fotoKkBase64
-          }
-        });
-        STATE.currentSurat = created;
-        renderSuratPreview();
-        showToast(`Pengajuan terkirim (${created.id}) — Menunggu Admin.`);
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
+        const ktp = await toBase64(document.getElementById('ktpFile').files[0]);
+        const kk = await toBase64(document.getElementById('kkFile').files[0]);
+        if (!ktp || !kk) throw new Error('Foto KTP dan KK wajib diupload.');
+        const data = {};
+        document.querySelectorAll('#suratFields [name]').forEach((i) => data[i.name] = i.value.trim());
+        const res = await postApi({ action: 'createSurat', payload: { kode_surat: document.getElementById('suratJenis').value, data, foto_ktp_base64: ktp, foto_kk_base64: kk } });
+        document.getElementById('suratHasilSubmit').textContent = `Terkirim! Nomor Surat: ${res.nomor_surat} (Status: ${res.status})`;
+        toast('Permohonan surat terkirim.');
+      } catch (e) { toast(e.message); }
+    };
 
-    document.getElementById('btnCekSurat').addEventListener('click', async () => {
+    document.getElementById('btnCariSurat').onclick = async () => {
       try {
-        const id = document.getElementById('cekSuratId').value.trim();
-        if (!id) return;
-        const data = await apiGet('verifySurat', `&id=${encodeURIComponent(id)}`);
-        if (!data) {
-          document.getElementById('hasilCekSurat').innerHTML = `<span class="text-rose-700 font-medium">Surat tidak ditemukan.</span>`;
-          return;
-        }
-        document.getElementById('hasilCekSurat').innerHTML = `
-          <div class="p-3 rounded-xl bg-slate-50 border space-y-1">
-            <div><strong>${data.nomor_surat}</strong> — ${data.nama_pemohon}</div>
-            <div>Status: <span class="font-bold text-theme">${data.status}</span></div>
-            <div>Keterangan: ${data.catatan_terakhir || '-'}</div>
-          </div>
-        `;
-      } catch (err) {
-        showToast(err.message, true);
-      }
+        const no = document.getElementById('cekNomor').value.trim();
+        const nik = document.getElementById('cekNik').value.trim();
+        const rec = await getApi(`action=cekSurat&nomor_surat=${encodeURIComponent(no)}&nik=${encodeURIComponent(nik)}`);
+        document.getElementById('cekKeterangan').innerHTML = `Status: <strong>${rec.status}</strong> — ${rec.catatan_terakhir || ''}`;
+        const card = document.getElementById('suratDownloadCard');
+        if (rec.status === 'DISETUJUI') {
+          card.classList.remove('hidden');
+          document.getElementById('suratTtdNama').textContent = rec.nama_kades || 'Kepala Desa Konoha';
+          const detailRows = Object.entries(rec.data || {}).filter(([, v]) => v)
+            .map(([k, v]) => `<tr><td class="py-1 pr-3 font-semibold w-44 align-top">${k.replaceAll('_', ' ')}</td><td class="py-1">: ${v}</td></tr>`).join('');
+          document.getElementById('suratCetakIsi').innerHTML = `
+            <div class="text-center font-bold underline text-base mb-3">${rec.judul_surat || rec.kode_surat}</div>
+            <div><strong>Nomor:</strong> ${rec.nomor_surat}</div>
+            <div><strong>Tanggal:</strong> ${rec.tanggal_surat || '-'}</div>
+            <div><strong>Pemohon:</strong> ${rec.nama_pemohon} (NIK: ${rec.nik})</div>
+            <table class="w-full text-sm mt-2">${detailRows}</table>
+            <div class="pt-2"><strong>Keterangan:</strong> ${rec.catatan_terakhir || 'Disetujui Kepala Desa'}</div>
+          `;
+          const qrSrc = normImg(rec.foto_kades_url || S.data.profil?.qr_kades_url || '');
+          const qrImg = document.getElementById('suratQrImg');
+          const qrFb = document.getElementById('suratQrFallback');
+          if (qrSrc) { qrImg.src = qrSrc; qrImg.classList.remove('hidden'); qrFb.classList.add('hidden'); }
+          else { qrImg.classList.add('hidden'); qrFb.classList.remove('hidden'); }
+        } else card.classList.add('hidden');
+      } catch (e) { toast(e.message); }
+    };
+
+    const ADMIN_TABS = [
+      ['bg','Background'],['pemerintahan','Pemerintahan'],['kegiatan','Kegiatan & Galeri'],
+      ['anggaran','Anggaran'],['bantuan','Bantuan'],['modul_khusus','Modul Terpisah'],['surat','Verifikasi Surat']
+    ];
+    document.getElementById('adminTabs').innerHTML = ADMIN_TABS.map(([k,l],i) =>
+      `<button type="button" data-at="${k}" class="px-3 py-1.5 rounded-xl cursor-pointer ${i===0?'bg-theme text-white font-semibold':'bg-slate-100'}">${l}</button>`
+    ).join('');
+    document.querySelectorAll('#adminTabs button').forEach((b) => b.onclick = () => {
+      document.querySelectorAll('#adminTabs button').forEach((x) => x.className = 'px-3 py-1.5 rounded-xl cursor-pointer bg-slate-100');
+      b.className = 'px-3 py-1.5 rounded-xl cursor-pointer bg-theme text-white font-semibold';
+      document.querySelectorAll('.admin-p').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== b.dataset.at));
     });
 
-    // Tab Admin switcher
-    document.querySelectorAll('.admin-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.adminTab;
-        document.querySelectorAll('.admin-tab').forEach((b) => {
-          b.className = b === btn
-            ? 'admin-tab px-3.5 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer'
-            : 'admin-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer';
-        });
-        document.querySelectorAll('.admin-panel').forEach((p) => {
-          p.classList.toggle('hidden', p.id !== 'admin-tab-' + target);
-        });
-      });
-    });
-
-    function fillAdminInputs() {
-      const p = STATE.profil;
-      document.getElementById('cfgTeksBerjalan').value = p.banner_subjudul || '';
-      document.getElementById('cfgBannerJudul').value = p.banner_judul || '';
-      document.getElementById('cfgBannerUrl').value = p.banner_url || '';
-      document.getElementById('cfgTemaWarna').value = p.tema_warna || 'emerald';
-      document.getElementById('cfgMapsUrl').value = p.maps_url || '';
-      document.getElementById('cfgNamaKades').value = p.nama_kades || '';
-      document.getElementById('cfgQrUrl').value = p.qr_kades_url || '';
-      document.getElementById('angBannerJudulInput').value = p.anggaran_banner_judul || '';
-      document.getElementById('angBannerUrlInput').value = p.anggaran_banner_url || '';
+    function drawAdminModulForm() {
+      const key = document.getElementById('adminModulKey').value;
+      document.getElementById('adminModulFields').innerHTML = (MODUL_FORMS[key] || []).map((f) =>
+        `<input data-mf="${f}" placeholder="${f}" class="border rounded-xl px-3 py-2 text-sm" />`
+      ).join('');
+      if (S.pin) loadAdminModulList();
     }
+    document.getElementById('adminModulKey').onchange = drawAdminModulForm; drawAdminModulForm();
 
-    document.getElementById('btnLoadAdminData').addEventListener('click', async () => {
+    document.getElementById('btnMasukAdmin').onclick = async () => {
       try {
-        const role = document.getElementById('reviewRoleSelect').value;
-        const pin = document.getElementById('adminPinInput').value.trim();
-        const arsip = await apiGet('arsipSurat', `&role=${encodeURIComponent(role)}&pin=${encodeURIComponent(pin)}`);
-        STATE.adminRole = role;
-        STATE.adminPin = pin;
-        STATE.arsip = arsip || [];
-        document.getElementById('adminWorkspace').classList.remove('hidden');
-        renderAdminSurat();
-        renderAdminBantuanKhusus();
-        await loadAdminCrudList();
-        showToast(`Masuk sebagai ${role.toUpperCase()}.`);
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
+        S.role = document.getElementById('adminRole').value;
+        S.pin = document.getElementById('adminPin').value.trim();
+        S.arsip = await getApi(`action=arsipSurat&role=${encodeURIComponent(S.role)}&pin=${encodeURIComponent(S.pin)}`);
+        document.getElementById('adminBody').classList.remove('hidden');
+        renderQueue();
+        renderAdminLists();
+        await loadAdminModulList();
+        toast('Masuk admin.');
+      } catch (e) { toast(e.message); }
+    };
 
-    function renderAdminSurat() {
-      const box = document.getElementById('adminSuratList');
-      if (!STATE.arsip.length) {
-        box.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border text-sm text-slate-500">Belum ada pengajuan surat.</div>`;
-        return;
-      }
-      box.innerHTML = STATE.arsip.map((s) => `
-        <div class="p-4 rounded-xl border bg-slate-50 space-y-2 text-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><strong>${s.id}</strong> • ${s.nomor_surat} • ${s.nama_pemohon} (${s.kode_surat})</div>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">${s.status}</span>
+    function renderQueue() {
+      document.getElementById('adminSuratQueue').innerHTML = (S.arsip || []).map((s) => `
+        <div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-2">
+          <div><strong>${s.nomor_surat}</strong> • ${s.nama_pemohon} • Status: <strong>${s.status}</strong></div>
+          <div class="flex gap-3">
+            ${s.foto_ktp_url ? `<a href="${s.foto_ktp_url}" target="_blank" class="text-theme underline">Lihat KTP</a>` : ''}
+            ${s.foto_kk_url ? `<a href="${s.foto_kk_url}" target="_blank" class="text-theme underline">Lihat KK</a>` : ''}
           </div>
-          <div class="flex flex-wrap gap-3 text-xs">
-            ${s.foto_ktp_url ? `<a href="${s.foto_ktp_url}" target="_blank" class="text-theme underline">Lihat Foto KTP</a>` : ''}
-            ${s.foto_kk_url ? `<a href="${s.foto_kk_url}" target="_blank" class="text-theme underline">Lihat Foto KK</a>` : ''}
-            <span class="text-slate-500">Catatan: ${s.catatan_terakhir || '-'}</span>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2 pt-1">
-            <input id="note-${s.id}" type="text" placeholder="Keterangan (wajib jika menolak)" class="flex-1 border rounded-lg px-3 py-1.5 text-xs bg-white" />
-            <button type="button" onclick="reviewSuratAction('${s.id}','approve')" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Setujui & Teruskan</button>
-            <button type="button" onclick="reviewSuratAction('${s.id}','reject')" class="px-3.5 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-semibold cursor-pointer">Tolak</button>
+          <div class="flex gap-2">
+            <input id="note-${s.id}" placeholder="Keterangan (wajib jika tolak)" class="border rounded px-2 py-1 flex-1 bg-white" />
+            <button type="button" onclick="reviewS('${s.id}','approve')" class="px-3 py-1 rounded bg-emerald-700 text-white font-semibold cursor-pointer">Setujui</button>
+            <button type="button" onclick="reviewS('${s.id}','reject')" class="px-3 py-1 rounded bg-rose-700 text-white font-semibold cursor-pointer">Tolak</button>
           </div>
         </div>
       `).join('');
     }
 
-    async function reviewSuratAction(id, keputusan) {
+    async function reviewS(id, keputusan) {
       try {
         const catatan = document.getElementById('note-' + id).value.trim();
-        if (keputusan === 'reject' && !catatan) throw new Error('Keterangan penolakan wajib diisi.');
-        const res = await apiPost({
-          action: 'reviewSurat',
-          payload: { id, role: STATE.adminRole, keputusan, catatan, pin: STATE.adminPin }
-        });
-        showToast(`Status ${id}: ${res.status}`);
-        STATE.arsip = await apiGet('arsipSurat', `&role=${encodeURIComponent(STATE.adminRole)}&pin=${encodeURIComponent(STATE.adminPin)}`);
-        renderAdminSurat();
-      } catch (err) {
-        showToast(err.message, true);
-      }
+        await postApi({ action: 'reviewSuratSekdesKades', payload: { id, role: S.role, keputusan, catatan, pin: S.pin } });
+        S.arsip = await getApi(`action=arsipSurat&role=${encodeURIComponent(S.role)}&pin=${encodeURIComponent(S.pin)}`);
+        renderQueue(); toast('Status surat diperbarui.');
+      } catch (e) { toast(e.message); }
     }
 
-    function renderAdminBantuanKhusus() {
-      const box = document.getElementById('adminBantuanKhususList');
-      box.innerHTML = STATE.menuBantuan.map((b, i) => `
-        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <div><strong>${b.judul}</strong> <span class="text-xs text-slate-500">(${b.kategori || '-'} • Kuota: ${b.kuota || '-'})</span></div>
+    function renderAdminLists() {
+      document.getElementById('adminPegawaiList').innerHTML = (S.data.perangkat || []).map((r, i) => `
+        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><strong>${r.nama || '-'}</strong> • ${r.jabatan || '-'} • NIP: ${r.nip || '-'}</div>
           <div class="flex gap-2">
-            <button type="button" onclick="editBantuanKhusus(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer">Edit</button>
-            <button type="button" onclick="hapusBantuanKhusus('${b.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 text-xs font-semibold cursor-pointer">Hapus</button>
+            <button type="button" onclick="editPeg(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delItem('perangkat','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminKegiatanList').innerHTML = (S.data.kegiatan || []).map((k, i) => `
+        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><strong>${k.judul || '-'}</strong> • ${k.tanggal || ''}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editKeg(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delItem('kegiatan','${k.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminAnggaranList').innerHTML = (S.data.anggaran || []).map((a, i) => `
+        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><strong>${a.uraian || '-'}</strong> • ${a.persentase || 0}%</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editAng(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delItem('anggaran','${a.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminBantuanList').innerHTML = (S.data.menuBantuan || []).map((b, i) => `
+        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><strong>${b.judul || '-'}</strong> • Kuota: ${b.kuota || '-'}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editBan(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delItem('bantuan','${b.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
         </div>
       `).join('');
     }
 
-    function editBantuanKhusus(i) {
-      const b = STATE.menuBantuan[i];
-      if (!b) return;
-      document.getElementById('banId').value = b.id || '';
-      document.getElementById('banJudul').value = b.judul || '';
-      document.getElementById('banKategori').value = b.kategori || '';
-      document.getElementById('banKuota').value = b.kuota || '';
-      document.getElementById('banSyarat').value = b.syarat || '';
-      document.getElementById('banUrutan').value = b.urutan || 1;
-      document.getElementById('banDeskripsi').value = b.deskripsi || '';
-    }
+    function editPeg(i) { const r = S.data.perangkat[i]; pegId.value = r.id || ''; pegNama.value = r.nama || ''; pegJabatan.value = r.jabatan || ''; pegNip.value = r.nip || ''; pegTtl.value = r.ttl || ''; }
+    function editKeg(i) { const k = S.data.kegiatan[i]; kegId.value = k.id || ''; kegJudul.value = k.judul || ''; kegTanggal.value = k.tanggal || ''; kegIsi.value = k.isi || k.ringkasan || ''; }
+    function editAng(i) { const a = S.data.anggaran[i]; angId.value = a.id || ''; angUraian.value = a.uraian || ''; angTahun.value = a.tahun || ''; angTotal.value = a.anggaran || ''; angRealisasi.value = a.realisasi || ''; }
+    function editBan(i) { const b = S.data.menuBantuan[i]; banId.value = b.id || ''; banJudul.value = b.judul || ''; banKuota.value = b.kuota || ''; banSyarat.value = b.syarat || ''; banKategori.value = b.kategori || ''; banDeskripsi.value = b.deskripsi || ''; }
 
-    async function hapusBantuanKhusus(id) {
+    async function delItem(menu, id) {
       try {
-        await apiPost({ action: 'deleteMenuBantuan', id, pin: STATE.adminPin });
-        await bootstrap();
-        renderAdminBantuanKhusus();
-        showToast('Program bantuan dihapus.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
+        await postApi({ action: 'deleteMenuItem', menu, id, pin: S.pin });
+        await loadAll(); toast('Data dihapus.');
+      } catch (e) { toast(e.message); }
     }
 
-    document.getElementById('btnSaveBantuanKhusus').addEventListener('click', async () => {
-      try {
-        await apiPost({
-          action: 'saveMenuBantuan',
-          pin: STATE.adminPin,
-          payload: {
-            id: document.getElementById('banId').value.trim(),
-            judul: document.getElementById('banJudul').value.trim(),
-            kategori: document.getElementById('banKategori').value.trim(),
-            kuota: document.getElementById('banKuota').value.trim(),
-            syarat: document.getElementById('banSyarat').value.trim(),
-            urutan: Number(document.getElementById('banUrutan').value || 1),
-            deskripsi: document.getElementById('banDeskripsi').value.trim(),
-            aktif: true
-          }
-        });
-        ['banId', 'banJudul', 'banKategori', 'banKuota', 'banSyarat', 'banDeskripsi'].forEach((id) => document.getElementById(id).value = '');
-        await bootstrap();
-        renderAdminBantuanKhusus();
-        showToast('Program bantuan tersimpan.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    async function loadAdminCrudList() {
-      const menu = document.getElementById('adminMenuSelect').value;
-      STATE.crudItems = await apiGet('listMenuItems', `&menu=${encodeURIComponent(menu)}`);
-      renderAdminCrudList();
-    }
-
-    function renderAdminCrudList() {
-      const box = document.getElementById('adminCrudList');
-      if (!STATE.crudItems.length) {
-        box.innerHTML = `<div class="p-3 text-sm text-slate-500">Belum ada data pada menu ini.</div>`;
-        return;
-      }
-      box.innerHTML = STATE.crudItems.map((item, idx) => {
-        const label = item.judul || item.nama || item.nama_produk || item.nama_proyek || item.id;
-        return `
-          <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <div class="min-w-0">
-              <strong>${label}</strong>
-              <span class="text-xs text-slate-500 ml-2">${item.jabatan || item.kategori || item.tahun || ''}</span>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="editCrudItem(${idx})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer">Edit</button>
-              <button type="button" onclick="deleteCrudItem('${item.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 text-xs font-semibold cursor-pointer">Hapus</button>
-            </div>
+    async function loadAdminModulList() {
+      const menu = document.getElementById('adminModulKey').value;
+      try { S.modulRows = await getApi(`action=listMenuItems&menu=${encodeURIComponent(menu)}`); } catch (e) { S.modulRows = []; }
+      document.getElementById('adminModulList').innerHTML = S.modulRows.map((r, i) => `
+        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><strong>${r.judul || r.nama || r.nama_produk || r.indikator || r.id}</strong></div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editModulRow(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="delModulRow('${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
+    }
+    function editModulRow(i) {
+      const r = S.modulRows[i]; if (!r) return;
+      adminModulId.value = r.id || '';
+      document.querySelectorAll('#adminModulFields [data-mf]').forEach((inp) => inp.value = r[inp.dataset.mf] || '');
+    }
+    async function delModulRow(id) {
+      const menu = document.getElementById('adminModulKey').value;
+      await delItem(menu, id);
+      await loadAdminModulList();
     }
 
-    function editCrudItem(idx) {
-      const item = STATE.crudItems[idx];
-      if (!item) return;
-      document.getElementById('crudId').value = item.id || '';
-      document.getElementById('crudJudul').value = item.judul || item.nama || item.nama_produk || item.nama_proyek || '';
-      document.getElementById('crudSub').value = item.jabatan || item.kategori || item.tahun || '';
-      document.getElementById('crudMeta').value = item.nip || item.kuota || item.anggaran || item.harga || '';
-      document.getElementById('crudFoto').value = item.foto_url || item.gambar_url || item.link_dokumen || '';
-      document.getElementById('crudKontak').value = item.alamat || item.lokasi || item.ttl || item.kontak || '';
-      document.getElementById('crudDeskripsi').value = item.deskripsi || item.isi || item.ringkasan || item.syarat || item.keterangan || '';
-    }
+    btnResetPegawai.onclick = () => [pegId,pegNama,pegJabatan,pegNip,pegTtl,pegFoto].forEach((x) => x.value = '');
+    btnResetKegiatan.onclick = () => [kegId,kegJudul,kegTanggal,kegIsi,kegFoto].forEach((x) => x.value = '');
+    btnResetAnggaran.onclick = () => [angId,angUraian,angTahun,angTotal,angRealisasi,angFoto].forEach((x) => x.value = '');
+    btnResetBantuan.onclick = () => [banId,banJudul,banKuota,banSyarat,banKategori,banDeskripsi].forEach((x) => x.value = '');
+    btnResetModulKhusus.onclick = () => { adminModulId.value = ''; document.querySelectorAll('#adminModulFields [data-mf]').forEach((x) => x.value = ''); };
 
-    function resetCrudForm() {
-      ['crudId', 'crudJudul', 'crudSub', 'crudMeta', 'crudFoto', 'crudKontak', 'crudDeskripsi'].forEach((id) => document.getElementById(id).value = '');
-    }
-
-    function buildCrudPayload(menu) {
-      const id = document.getElementById('crudId').value.trim();
-      const judul = document.getElementById('crudJudul').value.trim();
-      const sub = document.getElementById('crudSub').value.trim();
-      const meta = document.getElementById('crudMeta').value.trim();
-      const foto = document.getElementById('crudFoto').value.trim();
-      const kontak = document.getElementById('crudKontak').value.trim();
-      const desc = document.getElementById('crudDeskripsi').value.trim();
-
-      const base = { id };
-      if (menu === 'perangkat') return Object.assign(base, { nama: judul, jabatan: sub, nip: meta, foto_url: foto, alamat: kontak, ttl: desc, status: 'Aktif' });
-      if (menu === 'bantuan') return Object.assign(base, { judul, kategori: sub, kuota: meta, syarat: kontak, deskripsi: desc, aktif: true });
-      if (menu === 'lapak') return Object.assign(base, { nama_produk: judul, penjual: sub, harga: meta, foto_url: foto, kontak, deskripsi: desc });
-      if (menu === 'pembangunan') return Object.assign(base, { nama_proyek: judul, tahun: sub, anggaran: meta, foto_url: foto, lokasi: kontak, status: desc });
-      if (menu === 'produk_hukum') return Object.assign(base, { judul, jenis: sub, nomor: meta, link_dokumen: foto, tanggal: kontak });
-      if (menu === 'anggaran') return Object.assign(base, { uraian: judul, kategori: sub, anggaran: meta, tahun: kontak, keterangan: desc });
-      if (menu === 'perpustakaan') return Object.assign(base, { judul, kategori: sub, stok: meta, lokasi: kontak, deskripsi: desc });
-      if (menu === 'lembaga') return Object.assign(base, { nama: judul, ketua: sub, periode: meta, deskripsi: desc });
-      if (menu === 'idm_sdgs') return Object.assign(base, { indikator: judul, tahun: sub, skor: meta, catatan: desc });
-      if (menu === 'usulan') return Object.assign(base, { usulan: judul, kategori: sub, rt_rw: kontak, catatan: desc, status: 'Masuk' });
-      return Object.assign(base, { judul, lokasi: kontak || 'Desa Konoha', tanggal: sub || new Date().toISOString().slice(0, 10), gambar_url: foto, ringkasan: desc.slice(0, 140), isi: desc, aktif: true });
-    }
-
-    document.getElementById('adminMenuSelect').addEventListener('change', loadAdminCrudList);
-    document.getElementById('btnResetCrudItem').addEventListener('click', resetCrudForm);
-
-    document.getElementById('btnSaveCrudItem').addEventListener('click', async () => {
+    document.getElementById('btnSaveBg').onclick = async () => {
       try {
-        const menu = document.getElementById('adminMenuSelect').value;
-        await apiPost({ action: 'saveMenuItem', menu, payload: buildCrudPayload(menu), pin: STATE.adminPin });
-        resetCrudForm();
-        await bootstrap();
-        await loadAdminCrudList();
-        showToast('Item tersimpan.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    async function deleteCrudItem(id) {
+        const foto = await toBase64(bgFile.files[0]);
+        if (foto) await postApi({ action: 'uploadHeroBackground', pin: S.pin, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
+        await postApi({ action: 'saveProfil', pin: S.pin, payload: { banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), tema_warna: bgTema.value } });
+        await loadAll(); toast('Background & tema tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    document.getElementById('btnSavePegawai').onclick = async () => {
       try {
-        const menu = document.getElementById('adminMenuSelect').value;
-        await apiPost({ action: 'deleteMenuItem', menu, id, pin: STATE.adminPin });
-        await bootstrap();
-        await loadAdminCrudList();
-        showToast('Item dihapus.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    }
-
-    document.getElementById('btnSimpanTeks').addEventListener('click', async () => {
+        await postApi({ action: 'savePegawaiWithPhoto', pin: S.pin, foto_base64: await toBase64(pegFoto.files[0]), payload: { id: pegId.value.trim(), nama: pegNama.value.trim(), jabatan: pegJabatan.value.trim(), nip: pegNip.value.trim(), ttl: pegTtl.value.trim() } });
+        btnResetPegawai.click(); await loadAll(); toast('Pegawai tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    document.getElementById('btnSaveKegiatan').onclick = async () => {
       try {
-        await apiPost({
-          action: 'saveProfil',
-          pin: STATE.adminPin,
-          payload: { banner_subjudul: document.getElementById('cfgTeksBerjalan').value.trim() }
-        });
-        await bootstrap();
-        showToast('Teks berjalan tersimpan.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    document.getElementById('btnPasangLogo').addEventListener('click', async () => {
+        await postApi({ action: 'saveKegiatanAndGaleri', pin: S.pin, foto_base64: await toBase64(kegFoto.files[0]), payload: { id: kegId.value.trim(), judul: kegJudul.value.trim(), tanggal: kegTanggal.value, isi: kegIsi.value.trim(), ringkasan: kegIsi.value.trim().slice(0,120), aktif: true } });
+        btnResetKegiatan.click(); await loadAll(); toast('Kegiatan tersimpan & dipost ke Galeri.');
+      } catch (e) { toast(e.message); }
+    };
+    document.getElementById('btnSaveAngBanner').onclick = async () => {
       try {
-        if (!STATE.logoDesaBase64) throw new Error('Pilih file logo desa terlebih dahulu.');
-        await apiPost({
-          action: 'uploadAssetDrive',
-          pin: STATE.adminPin,
-          file_name: 'LOGO_KONOHA_' + Date.now() + '.png',
-          foto_base64: STATE.logoDesaBase64,
-          target_key: 'logo_url'
-        });
-        STATE.logoDesaBase64 = '';
-        document.getElementById('fileLogoDesa').value = '';
-        await bootstrap();
-        showToast('Logo desa terpasang.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    document.getElementById('btnSaveProfil').addEventListener('click', async () => {
+        const foto = await toBase64(angBannerFile.files[0]);
+        await postApi({ action: 'uploadBannerAnggaran', pin: S.pin, judul: angBannerJudul.value.trim(), foto_base64: foto });
+        await loadAll(); toast('Banner Anggaran tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    document.getElementById('btnSaveAnggaran').onclick = async () => {
       try {
-        await apiPost({
-          action: 'saveProfil',
-          pin: STATE.adminPin,
-          payload: {
-            banner_judul: document.getElementById('cfgBannerJudul').value.trim(),
-            banner_url: document.getElementById('cfgBannerUrl').value.trim(),
-            tema_warna: document.getElementById('cfgTemaWarna').value,
-            maps_url: document.getElementById('cfgMapsUrl').value.trim()
-          }
-        });
-        await bootstrap();
-        showToast('Tampilan & peta tersimpan.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    document.getElementById('btnSaveKadesCfg').addEventListener('click', async () => {
+        await postApi({ action: 'saveAnggaranItem', pin: S.pin, foto_base64: await toBase64(angFoto.files[0]), payload: { id: angId.value.trim(), uraian: angUraian.value.trim(), tahun: angTahun.value.trim() || new Date().getFullYear(), anggaran: Number(angTotal.value || 0), realisasi: Number(angRealisasi.value || 0) } });
+        btnResetAnggaran.click(); await loadAll(); toast('Anggaran tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    document.getElementById('btnSaveBantuan').onclick = async () => {
       try {
-        await apiPost({
-          action: 'saveProfil',
-          pin: STATE.adminPin,
-          payload: {
-            nama_kades: document.getElementById('cfgNamaKades').value.trim(),
-            qr_kades_url: document.getElementById('cfgQrUrl').value.trim()
-          }
-        });
-        await bootstrap();
-        showToast('Info & QR Kepala Desa tersimpan.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    document.getElementById('btnUploadBannerAnggaran').addEventListener('click', async () => {
+        await postApi({ action: 'saveMenuBantuan', pin: S.pin, payload: { id: banId.value.trim(), judul: banJudul.value.trim(), kuota: banKuota.value.trim(), syarat: banSyarat.value.trim(), kategori: banKategori.value.trim(), deskripsi: banDeskripsi.value.trim(), aktif: true } });
+        btnResetBantuan.click(); await loadAll(); toast('Bantuan tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+    document.getElementById('btnSaveModulKhusus').onclick = async () => {
       try {
-        const judul = document.getElementById('angBannerJudulInput').value.trim();
-        const fotoUrl = document.getElementById('angBannerUrlInput').value.trim();
-        if (!STATE.anggaranBannerBase64 && !fotoUrl) {
-          throw new Error('Pilih file foto atau isi URL banner anggaran terlebih dahulu.');
-        }
-        await apiPost({
-          action: 'uploadBannerAnggaran',
-          pin: STATE.adminPin,
-          judul,
-          foto_url: fotoUrl,
-          foto_base64: STATE.anggaranBannerBase64
-        });
-        STATE.anggaranBannerBase64 = '';
-        document.getElementById('angBannerFile').value = '';
-        await bootstrap();
-        showToast('Banner foto Anggaran berhasil dipasang.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
+        const menu = document.getElementById('adminModulKey').value;
+        const payload = { id: adminModulId.value.trim() };
+        document.querySelectorAll('#adminModulFields [data-mf]').forEach((i) => payload[i.dataset.mf] = i.value.trim());
+        await postApi({ action: 'saveMenuItem', menu, pin: S.pin, payload });
+        btnResetModulKhusus.click(); await loadAdminModulList(); toast('Data modul tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
 
-    document.getElementById('themeSwitcher').addEventListener('change', (e) => applyTheme(e.target.value));
-    document.getElementById('btnToggleMenu').addEventListener('click', openDrawer);
-    document.getElementById('btnCloseMenu').addEventListener('click', closeDrawer);
-    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
-    document.getElementById('btnQuickSurat').addEventListener('click', () => navigateTo('surat'));
-    document.getElementById('btnOpenAdmin').addEventListener('click', () => navigateTo('admin'));
-
-    bootstrap();
+    document.getElementById('themeSwitcher').onchange = (e) => applyTheme(e.target.value);
+    document.getElementById('btnMenu').onclick = openMenu;
+    document.getElementById('btnCloseMenu').onclick = closeMenu;
+    document.getElementById('drawerBg').onclick = closeMenu;
+    loadAll();
   </script>
 </body>
 </html>
