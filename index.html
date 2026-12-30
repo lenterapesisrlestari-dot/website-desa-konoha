@@ -71,7 +71,7 @@
         </button>
         <button id="btnOpenAdmin" type="button"
           class="px-3 py-1.5 rounded-lg bg-white/15 text-white font-medium text-xs sm:text-sm hover:bg-white/25 transition cursor-pointer">
-          Admin / Verifikasi
+          Admin
         </button>
       </div>
     </div>
@@ -100,7 +100,7 @@
   <!-- Konten Utama -->
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-8">
 
-    <!-- Banner Dinamis (Diatur Admin) -->
+    <!-- Banner Dinamis -->
     <section id="heroBanner" class="no-print relative overflow-hidden rounded-2xl bg-theme text-white shadow-sm min-h-[210px] flex items-end">
       <img id="bannerImg" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 hidden" />
       <div class="relative z-10 w-full p-6 sm:p-8 bg-gradient-to-t from-slate-950/75 via-slate-950/35 to-transparent flex flex-col md:flex-row md:items-end md:justify-between gap-4">
@@ -139,10 +139,10 @@
           <div class="text-lg font-bold text-slate-900 mt-1">Bantuan Desa</div>
           <div class="text-xs text-slate-500 mt-1">Daftar bantuan dinamis dari Admin</div>
         </button>
-        <button type="button" onclick="navigateTo('kegiatan')" class="bg-white p-5 rounded-2xl border border-slate-200 text-left hover:border-theme transition cursor-pointer">
-          <div class="text-xs font-semibold text-theme">Informasi Publik</div>
-          <div class="text-lg font-bold text-slate-900 mt-1">Kegiatan Desa</div>
-          <div class="text-xs text-slate-500 mt-1">Ringkasan rata & baca lebih lanjut</div>
+        <button type="button" onclick="navigateTo('pemerintahan')" class="bg-white p-5 rounded-2xl border border-slate-200 text-left hover:border-theme transition cursor-pointer">
+          <div class="text-xs font-semibold text-theme">Struktur Desa</div>
+          <div class="text-lg font-bold text-slate-900 mt-1">Pemerintahan</div>
+          <div class="text-xs text-slate-500 mt-1">Biodata Kepala Desa & Perangkat</div>
         </button>
         <button type="button" onclick="navigateTo('admin')" class="bg-white p-5 rounded-2xl border border-slate-200 text-left hover:border-theme transition cursor-pointer">
           <div class="text-xs font-semibold text-theme">Alur 3 Tahap</div>
@@ -151,7 +151,7 @@
         </button>
       </div>
 
-      <!-- Cek Status / Verifikasi Surat Warga -->
+      <!-- Cek Status Surat -->
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
         <h2 class="text-lg font-bold text-slate-900">Cek Status / Verifikasi Surat</h2>
         <div class="flex flex-col sm:flex-row gap-2">
@@ -201,18 +201,32 @@
       </div>
     </section>
 
-    <!-- VIEW: PEMERINTAHAN -->
+    <!-- VIEW: PEMERINTAHAN (Biodata Lengkap Kepala Desa + Perangkat Desa) -->
     <section id="view-pemerintahan" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <h2 class="text-2xl font-bold text-slate-900">Pemerintahan Desa Konoha</h2>
-        <div class="p-5 rounded-2xl bg-slate-50 border flex flex-col sm:flex-row items-center gap-5">
-          <img id="pemerintahanFotoKades" src="" alt="Kepala Desa" class="w-28 h-36 object-cover rounded-xl border bg-white hidden" />
-          <div class="space-y-1 text-center sm:text-left">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Pengesahan QR Resmi</span>
-            <h3 id="pemerintahanNamaKades" class="text-xl font-bold text-slate-900 pt-1">Kepala Desa Konoha</h3>
-            <p class="text-sm text-slate-600">Jabatan: Kepala Desa Konoha</p>
-            <p id="pemerintahanNipKades" class="text-xs text-slate-500"></p>
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Pemerintahan Desa Konoha</h2>
+          <p class="text-sm text-slate-500">Biodata lengkap Kepala Desa dan jajaran perangkat desa.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-50 border flex flex-col md:flex-row items-center md:items-start gap-5">
+          <img id="pemerintahanFotoKades" src="" alt="Kepala Desa" class="w-32 h-40 object-cover rounded-xl border bg-white hidden shrink-0" />
+          <div class="space-y-2 text-sm flex-1">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Kepala Desa</span>
+            <h3 id="pemerintahanNamaKades" class="text-xl font-bold text-slate-900">Kepala Desa Konoha</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600">
+              <div><strong>Jabatan:</strong> <span id="kadesJabatan">Kepala Desa Konoha</span></div>
+              <div><strong>NIP:</strong> <span id="pemerintahanNipKades">-</span></div>
+              <div><strong>TTL:</strong> <span id="kadesTtl">-</span></div>
+              <div><strong>Telepon:</strong> <span id="kadesTelp">-</span></div>
+              <div class="sm:col-span-2"><strong>Alamat:</strong> <span id="kadesAlamat">-</span></div>
+            </div>
           </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-lg font-bold text-slate-900">Perangkat Desa</h3>
+          <div id="perangkatGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
       </div>
     </section>
@@ -266,7 +280,6 @@
           </select>
         </div>
 
-        <!-- Indikator Tahap -->
         <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
           <div id="stepBadge1" class="p-2.5 rounded-xl bg-theme text-white text-center">1. Data Surat</div>
           <div id="stepBadge2" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 text-center">2. Lampiran KTP & KK</div>
@@ -274,7 +287,6 @@
         </div>
 
         <form id="formSurat" class="space-y-5">
-          <!-- Tahap 1 -->
           <div id="suratStep1" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -291,7 +303,6 @@
             </div>
           </div>
 
-          <!-- Tahap 2 -->
           <div id="suratStep2" class="hidden space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-2">
@@ -315,7 +326,6 @@
             </div>
           </div>
 
-          <!-- Tahap 3 -->
           <div id="suratStep3" class="hidden space-y-4">
             <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
               Pengajuan akan masuk ke antrean <strong>MENUNGGU_ADMIN</strong>. Setelah lolos Admin → Sekdes → Kepala Desa, surat berstatus <strong>DISETUJUI</strong> dan siap dicetak dengan QR Kepala Desa.
@@ -396,13 +406,13 @@
         </div>
 
         <div id="adminWorkspace" class="hidden space-y-8">
-          <!-- Antrean Persetujuan Surat -->
+          <!-- 1. Antrean Persetujuan Surat -->
           <div class="space-y-3">
             <h3 class="font-bold text-slate-900">1. Antrean Persetujuan Surat</h3>
             <div id="adminSuratList" class="space-y-3"></div>
           </div>
 
-          <!-- Banner, Tema & Profil -->
+          <!-- 2. Banner, Tema & Profil -->
           <div class="space-y-3">
             <h3 class="font-bold text-slate-900">2. Banner, Tema Warna & Profil Desa</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -425,39 +435,44 @@
             </div>
           </div>
 
-          <!-- CRUD Menu Bantuan -->
+          <!-- 3. CRUD Semua Menu (Tambah / Edit / Hapus) -->
           <div class="space-y-3">
-            <h3 class="font-bold text-slate-900">3. Edit Menu Bantuan</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <input id="banId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="banJudul" placeholder="Judul Bantuan" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="banKategori" placeholder="Kategori" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="banKuota" placeholder="Kuota" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="banSyarat" placeholder="Syarat" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
-              <input id="banUrutan" type="number" placeholder="Urutan" value="1" class="border rounded-xl px-3 py-2 text-sm" />
-              <button id="btnSaveBantuan" type="button"
-                class="rounded-xl bg-theme text-white font-semibold text-sm py-2 cursor-pointer">
-                Simpan Bantuan
-              </button>
-              <textarea id="banDeskripsi" placeholder="Deskripsi bantuan" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2 lg:col-span-4"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-900">3. Kelola Isi Semua Menu (Tambah / Edit / Hapus)</h3>
+              <select id="adminMenuSelect" class="border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="perangkat">Perangkat Desa</option>
+                <option value="kegiatan">Kegiatan</option>
+                <option value="bantuan">Menu Bantuan</option>
+                <option value="anggaran">Anggaran</option>
+                <option value="perpustakaan">Perpustakaan</option>
+                <option value="lembaga">Lembaga</option>
+                <option value="lapak">Lapak</option>
+                <option value="pembangunan">Pembangunan</option>
+                <option value="produk_hukum">Produk Hukum</option>
+                <option value="idm_sdgs">IDM & SDGs</option>
+                <option value="usulan">Usulan</option>
+              </select>
             </div>
-            <div id="adminBantuanList" class="divide-y border rounded-xl bg-slate-50"></div>
-          </div>
 
-          <!-- Tambah Kegiatan -->
-          <div class="space-y-3">
-            <h3 class="font-bold text-slate-900">4. Tambah Kegiatan</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <input id="kegJudul" placeholder="Judul Kegiatan" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="kegTanggal" type="date" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="kegLokasi" placeholder="Lokasi" class="border rounded-xl px-3 py-2 text-sm" />
-              <input id="kegRingkasan" placeholder="Ringkasan" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
-              <button id="btnSaveKegiatan" type="button"
-                class="rounded-xl bg-slate-800 text-white font-semibold text-sm py-2 cursor-pointer">
-                Simpan Kegiatan
-              </button>
-              <textarea id="kegIsi" placeholder="Isi lengkap kegiatan" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2 lg:col-span-3"></textarea>
+              <input id="crudId" placeholder="ID (kosongkan untuk tambah baru)" class="border rounded-xl px-3 py-2 text-sm" />
+              <input id="crudJudul" placeholder="Judul / Nama / Nama Produk" class="border rounded-xl px-3 py-2 text-sm" />
+              <input id="crudSub" placeholder="Jabatan / Kategori / Tahun" class="border rounded-xl px-3 py-2 text-sm" />
+              <input id="crudMeta" placeholder="NIP / Kuota / Anggaran / Harga" class="border rounded-xl px-3 py-2 text-sm" />
+              <input id="crudFoto" placeholder="URL Foto / Link Dokumen" class="border rounded-xl px-3 py-2 text-sm" />
+              <input id="crudKontak" placeholder="Alamat / Lokasi / TTL / Kontak" class="border rounded-xl px-3 py-2 text-sm" />
+              <textarea id="crudDeskripsi" placeholder="Keterangan / Isi / Syarat" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2 lg:col-span-3"></textarea>
+              <div class="flex gap-2 sm:col-span-2 lg:col-span-3">
+                <button id="btnSaveCrudItem" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">
+                  Simpan Item
+                </button>
+                <button id="btnResetCrudItem" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">
+                  Reset Form
+                </button>
+              </div>
             </div>
+
+            <div id="adminCrudList" class="divide-y border rounded-xl bg-slate-50"></div>
           </div>
         </div>
       </div>
@@ -465,7 +480,7 @@
   </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycby4hckYGtBdV_9ZA6CqqLPf6FGCSlgK4RL3fFJUp8fU_IiZgQni7_FFUyDi1E-cNND8/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxkDn3rV8hUU0VjvJ2G3fA0hS0zY_LKkqFh2_Gqk57gPwamrqEbTbCesxVpAkPJsm0/exec';
 
     const THEMES = {
       emerald: { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b' },
@@ -491,6 +506,7 @@
       profil: {},
       kegiatan: [],
       menuBantuan: [],
+      perangkat: [],
       menus: [],
       suratSchemas: {},
       modulData: [],
@@ -500,7 +516,8 @@
       currentSurat: null,
       adminPin: '',
       adminRole: 'admin',
-      arsip: []
+      arsip: [],
+      crudItems: []
     };
 
     function showToast(msg, isError = false) {
@@ -543,6 +560,7 @@
         renderModul(key);
       }
 
+      if (key === 'pemerintahan') renderPemerintahan();
       if (key === 'kegiatan') renderKegiatan('kegiatanGrid');
       if (key === 'bantuan') renderBantuan();
       if (key === 'surat') renderSuratPreview();
@@ -557,11 +575,11 @@
       return json.data;
     }
 
-    async function apiPost(action, payload = {}, pin = '') {
+    async function apiPost(bodyObj) {
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, payload, pin })
+        body: JSON.stringify(bodyObj)
       });
       const json = await res.json();
       if (!json.ok) throw new Error(json.message || 'Operasi gagal.');
@@ -574,12 +592,14 @@
         STATE.profil = data.profil || {};
         STATE.kegiatan = data.kegiatan || [];
         STATE.menuBantuan = data.menuBantuan || [];
+        STATE.perangkat = data.perangkat || [];
         STATE.menus = data.menus || [];
         STATE.suratSchemas = data.suratSchemas || {};
         STATE.modulData = data.modulData || [];
 
         applyProfilUI();
         renderDrawerNav();
+        renderPemerintahan();
         renderKegiatan('berandaKegiatanGrid', 3);
         renderKegiatan('kegiatanGrid');
         renderBantuan();
@@ -620,14 +640,6 @@
         document.getElementById('profilMapsFrame').src = p.maps_url;
       }
 
-      document.getElementById('pemerintahanNamaKades').textContent = p.nama_kades || 'Kepala Desa Konoha';
-      document.getElementById('pemerintahanNipKades').textContent = p.nip_kades ? `NIP: ${p.nip_kades}` : '';
-      if (p.qr_kades_url) {
-        const fk = document.getElementById('pemerintahanFotoKades');
-        fk.src = p.qr_kades_url;
-        fk.classList.remove('hidden');
-      }
-
       document.getElementById('kopSuratPreview').innerHTML = `
         <div class="text-xs font-bold tracking-widest uppercase">PEMERINTAH ${p.kabupaten || 'KABUPATEN KONOHA'}</div>
         <div class="text-sm font-bold uppercase">KECAMATAN ${p.kecamatan || 'KONOHA'}</div>
@@ -664,6 +676,41 @@
           <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${m.group || ''}</span>
         </button>
       `).join('');
+    }
+
+    function renderPemerintahan() {
+      const p = STATE.profil || {};
+      const list = STATE.perangkat || [];
+      const kadesRow = list.find((r) => /kepala desa/i.test(String(r.jabatan || '')));
+
+      const nama = (kadesRow && kadesRow.nama) || p.nama_kades || 'Kepala Desa Konoha';
+      const foto = (kadesRow && kadesRow.foto_url) || p.qr_kades_url || '';
+
+      document.getElementById('pemerintahanNamaKades').textContent = nama;
+      document.getElementById('kadesJabatan').textContent = (kadesRow && kadesRow.jabatan) || 'Kepala Desa Konoha';
+      document.getElementById('pemerintahanNipKades').textContent = (kadesRow && kadesRow.nip) || p.nip_kades || '-';
+      document.getElementById('kadesTtl').textContent = (kadesRow && kadesRow.ttl) || '-';
+      document.getElementById('kadesTelp').textContent = (kadesRow && kadesRow.telepon) || '-';
+      document.getElementById('kadesAlamat').textContent = (kadesRow && kadesRow.alamat) || p.alamat || '-';
+
+      const img = document.getElementById('pemerintahanFotoKades');
+      if (foto) { img.src = foto; img.classList.remove('hidden'); } else { img.classList.add('hidden'); }
+
+      const perangkatLain = list.filter((r) => r !== kadesRow);
+      document.getElementById('perangkatGrid').innerHTML = perangkatLain.length
+        ? perangkatLain.map((r) => `
+            <div class="p-4 rounded-xl border bg-slate-50 flex gap-3 items-start">
+              ${r.foto_url ? `<img src="${r.foto_url}" alt="${r.nama || ''}" class="w-16 h-20 object-cover rounded-lg border bg-white shrink-0" />` : ''}
+              <div class="text-sm space-y-0.5 min-w-0">
+                <div class="font-bold text-slate-900 truncate">${r.nama || '-'}</div>
+                <div class="text-xs font-semibold text-theme">${r.jabatan || '-'}</div>
+                <div class="text-xs text-slate-500">NIP: ${r.nip || '-'}</div>
+                <div class="text-xs text-slate-500">TTL: ${r.ttl || '-'}</div>
+                <div class="text-xs text-slate-600">${r.alamat || ''}</div>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="col-span-full p-4 rounded-xl border bg-slate-50 text-sm text-slate-500">Belum ada data perangkat desa di tab <code>Perangkat</code>.</div>`;
     }
 
     function renderKegiatan(targetId, limit = null) {
@@ -734,8 +781,7 @@
     function setSuratStep(step) {
       [1, 2, 3].forEach((n) => {
         document.getElementById('suratStep' + n).classList.toggle('hidden', n !== step);
-        const badge = document.getElementById('stepBadge' + n);
-        badge.className = n === step
+        document.getElementById('stepBadge' + n).className = n === step
           ? 'p-2.5 rounded-xl bg-theme text-white text-center'
           : 'p-2.5 rounded-xl bg-slate-100 text-slate-600 text-center';
       });
@@ -849,12 +895,15 @@
         if (!STATE.fotoKtpBase64 || !STATE.fotoKkBase64) {
           throw new Error('Wajib melampirkan foto KTP dan KK.');
         }
-        const created = await apiPost('createSurat', {
-          kode_surat: document.getElementById('selectJenisSurat').value,
-          tanggal_surat: document.getElementById('tanggalSurat').value,
-          data: collectSuratData(),
-          foto_ktp_base64: STATE.fotoKtpBase64,
-          foto_kk_base64: STATE.fotoKkBase64
+        const created = await apiPost({
+          action: 'createSurat',
+          payload: {
+            kode_surat: document.getElementById('selectJenisSurat').value,
+            tanggal_surat: document.getElementById('tanggalSurat').value,
+            data: collectSuratData(),
+            foto_ktp_base64: STATE.fotoKtpBase64,
+            foto_kk_base64: STATE.fotoKkBase64
+          }
         });
         STATE.currentSurat = created;
         renderSuratPreview();
@@ -905,7 +954,7 @@
         STATE.arsip = arsip || [];
         document.getElementById('adminWorkspace').classList.remove('hidden');
         renderAdminSurat();
-        renderAdminBantuan();
+        await loadAdminCrudList();
         showToast(`Masuk sebagai ${role.toUpperCase()}.`);
       } catch (err) {
         showToast(err.message, true);
@@ -945,15 +994,10 @@
     async function reviewSuratAction(id, keputusan) {
       try {
         const catatan = document.getElementById('note-' + id).value.trim();
-        if (keputusan === 'reject' && !catatan) {
-          throw new Error('Keterangan penolakan wajib diisi.');
-        }
-        const res = await apiPost('reviewSurat', {
-          id,
-          role: STATE.adminRole,
-          keputusan,
-          catatan,
-          pin: STATE.adminPin
+        if (keputusan === 'reject' && !catatan) throw new Error('Keterangan penolakan wajib diisi.');
+        const res = await apiPost({
+          action: 'reviewSurat',
+          payload: { id, role: STATE.adminRole, keputusan, catatan, pin: STATE.adminPin }
         });
         showToast(`Status ${id}: ${res.status}`);
         STATE.arsip = await apiGet('arsipSurat', `&role=${encodeURIComponent(STATE.adminRole)}&pin=${encodeURIComponent(STATE.adminPin)}`);
@@ -963,34 +1007,100 @@
       }
     }
 
-    function renderAdminBantuan() {
-      document.getElementById('adminBantuanList').innerHTML = STATE.menuBantuan.map((b) => `
-        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <div><strong>${b.judul}</strong> <span class="text-xs text-slate-500">(${b.kategori} • Kuota: ${b.kuota})</span></div>
-          <div class="flex gap-2">
-            <button type="button" onclick='editBantuan(${JSON.stringify(b)})' class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer">Edit</button>
-            <button type="button" onclick="hapusBantuan('${b.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 text-xs font-semibold cursor-pointer">Hapus</button>
+    async function loadAdminCrudList() {
+      const menu = document.getElementById('adminMenuSelect').value;
+      STATE.crudItems = await apiGet('listMenuItems', `&menu=${encodeURIComponent(menu)}`);
+      renderAdminCrudList();
+    }
+
+    function renderAdminCrudList() {
+      const box = document.getElementById('adminCrudList');
+      if (!STATE.crudItems.length) {
+        box.innerHTML = `<div class="p-3 text-sm text-slate-500">Belum ada data pada menu ini.</div>`;
+        return;
+      }
+      box.innerHTML = STATE.crudItems.map((item, idx) => {
+        const label = item.judul || item.nama || item.nama_produk || item.nama_proyek || item.id;
+        return `
+          <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="min-w-0">
+              <strong>${label}</strong>
+              <span class="text-xs text-slate-500 ml-2">${item.jabatan || item.kategori || item.tahun || ''}</span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="editCrudItem(${idx})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer">Edit</button>
+              <button type="button" onclick="deleteCrudItem('${item.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 text-xs font-semibold cursor-pointer">Hapus</button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    function editBantuan(b) {
-      document.getElementById('banId').value = b.id || '';
-      document.getElementById('banJudul').value = b.judul || '';
-      document.getElementById('banKategori').value = b.kategori || '';
-      document.getElementById('banKuota').value = b.kuota || '';
-      document.getElementById('banSyarat').value = b.syarat || '';
-      document.getElementById('banUrutan').value = b.urutan || 1;
-      document.getElementById('banDeskripsi').value = b.deskripsi || '';
+    function editCrudItem(idx) {
+      const item = STATE.crudItems[idx];
+      if (!item) return;
+      document.getElementById('crudId').value = item.id || '';
+      document.getElementById('crudJudul').value = item.judul || item.nama || item.nama_produk || item.nama_proyek || '';
+      document.getElementById('crudSub').value = item.jabatan || item.kategori || item.tahun || '';
+      document.getElementById('crudMeta').value = item.nip || item.kuota || item.anggaran || item.harga || '';
+      document.getElementById('crudFoto').value = item.foto_url || item.gambar_url || item.link_dokumen || '';
+      document.getElementById('crudKontak').value = item.alamat || item.lokasi || item.ttl || item.kontak || '';
+      document.getElementById('crudDeskripsi').value = item.deskripsi || item.isi || item.ringkasan || item.syarat || item.keterangan || '';
     }
 
-    async function hapusBantuan(id) {
+    function resetCrudForm() {
+      ['crudId', 'crudJudul', 'crudSub', 'crudMeta', 'crudFoto', 'crudKontak', 'crudDeskripsi'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+    }
+
+    function buildCrudPayload(menu) {
+      const id = document.getElementById('crudId').value.trim();
+      const judul = document.getElementById('crudJudul').value.trim();
+      const sub = document.getElementById('crudSub').value.trim();
+      const meta = document.getElementById('crudMeta').value.trim();
+      const foto = document.getElementById('crudFoto').value.trim();
+      const kontak = document.getElementById('crudKontak').value.trim();
+      const desc = document.getElementById('crudDeskripsi').value.trim();
+
+      const base = { id };
+      if (menu === 'perangkat') return Object.assign(base, { nama: judul, jabatan: sub, nip: meta, foto_url: foto, alamat: kontak, ttl: desc, status: 'Aktif' });
+      if (menu === 'bantuan') return Object.assign(base, { judul, kategori: sub, kuota: meta, syarat: kontak, deskripsi: desc, aktif: true });
+      if (menu === 'lapak') return Object.assign(base, { nama_produk: judul, penjual: sub, harga: meta, foto_url: foto, kontak, deskripsi: desc });
+      if (menu === 'pembangunan') return Object.assign(base, { nama_proyek: judul, tahun: sub, anggaran: meta, foto_url: foto, lokasi: kontak, status: desc });
+      if (menu === 'produk_hukum') return Object.assign(base, { judul, jenis: sub, nomor: meta, link_dokumen: foto, tanggal: kontak });
+      if (menu === 'anggaran') return Object.assign(base, { uraian: judul, kategori: sub, anggaran: meta, tahun: kontak, keterangan: desc });
+      if (menu === 'perpustakaan') return Object.assign(base, { judul, kategori: sub, stok: meta, lokasi: kontak, deskripsi: desc });
+      if (menu === 'lembaga') return Object.assign(base, { nama: judul, ketua: sub, periode: meta, deskripsi: desc });
+      if (menu === 'idm_sdgs') return Object.assign(base, { indikator: judul, tahun: sub, skor: meta, catatan: desc });
+      if (menu === 'usulan') return Object.assign(base, { usulan: judul, kategori: sub, rt_rw: kontak, catatan: desc, status: 'Masuk' });
+      return Object.assign(base, { judul, lokasi: kontak || 'Desa Konoha', tanggal: sub || new Date().toISOString().slice(0, 10), gambar_url: foto, ringkasan: desc.slice(0, 140), isi: desc, aktif: true });
+    }
+
+    document.getElementById('adminMenuSelect').addEventListener('change', loadAdminCrudList);
+    document.getElementById('btnResetCrudItem').addEventListener('click', resetCrudForm);
+
+    document.getElementById('btnSaveCrudItem').addEventListener('click', async () => {
       try {
-        await apiPost('deleteMenuBantuan', { id }, STATE.adminPin);
+        const menu = document.getElementById('adminMenuSelect').value;
+        const payload = buildCrudPayload(menu);
+        await apiPost({ action: 'saveMenuItem', menu, payload, pin: STATE.adminPin });
+        resetCrudForm();
         await bootstrap();
-        renderAdminBantuan();
-        showToast('Menu bantuan dihapus.');
+        await loadAdminCrudList();
+        showToast('Item tersimpan.');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    async function deleteCrudItem(id) {
+      try {
+        const menu = document.getElementById('adminMenuSelect').value;
+        await apiPost({ action: 'deleteMenuItem', menu, id, pin: STATE.adminPin });
+        await bootstrap();
+        await loadAdminCrudList();
+        showToast('Item dihapus.');
       } catch (err) {
         showToast(err.message, true);
       }
@@ -998,55 +1108,20 @@
 
     document.getElementById('btnSaveProfil').addEventListener('click', async () => {
       try {
-        await apiPost('saveProfil', {
-          banner_judul: document.getElementById('cfgBannerJudul').value.trim(),
-          banner_subjudul: document.getElementById('cfgBannerSubjudul').value.trim(),
-          banner_url: document.getElementById('cfgBannerUrl').value.trim(),
-          tema_warna: document.getElementById('cfgTemaWarna').value,
-          nama_kades: document.getElementById('cfgNamaKades').value.trim(),
-          qr_kades_url: document.getElementById('cfgQrUrl').value.trim()
-        }, STATE.adminPin);
+        await apiPost({
+          action: 'saveProfil',
+          pin: STATE.adminPin,
+          payload: {
+            banner_judul: document.getElementById('cfgBannerJudul').value.trim(),
+            banner_subjudul: document.getElementById('cfgBannerSubjudul').value.trim(),
+            banner_url: document.getElementById('cfgBannerUrl').value.trim(),
+            tema_warna: document.getElementById('cfgTemaWarna').value,
+            nama_kades: document.getElementById('cfgNamaKades').value.trim(),
+            qr_kades_url: document.getElementById('cfgQrUrl').value.trim()
+          }
+        });
         await bootstrap();
         showToast('Banner, tema, dan profil tersimpan.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    document.getElementById('btnSaveBantuan').addEventListener('click', async () => {
-      try {
-        await apiPost('saveMenuBantuan', {
-          id: document.getElementById('banId').value.trim(),
-          judul: document.getElementById('banJudul').value.trim(),
-          kategori: document.getElementById('banKategori').value.trim(),
-          kuota: document.getElementById('banKuota').value.trim(),
-          syarat: document.getElementById('banSyarat').value.trim(),
-          urutan: Number(document.getElementById('banUrutan').value || 1),
-          deskripsi: document.getElementById('banDeskripsi').value.trim(),
-          aktif: true
-        }, STATE.adminPin);
-        ['banId', 'banJudul', 'banKategori', 'banKuota', 'banSyarat', 'banDeskripsi'].forEach((id) => document.getElementById(id).value = '');
-        await bootstrap();
-        renderAdminBantuan();
-        showToast('Menu bantuan tersimpan.');
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    });
-
-    document.getElementById('btnSaveKegiatan').addEventListener('click', async () => {
-      try {
-        await apiPost('saveKegiatan', {
-          judul: document.getElementById('kegJudul').value.trim(),
-          tanggal: document.getElementById('kegTanggal').value,
-          lokasi: document.getElementById('kegLokasi').value.trim(),
-          ringkasan: document.getElementById('kegRingkasan').value.trim(),
-          isi: document.getElementById('kegIsi').value.trim(),
-          aktif: true
-        }, STATE.adminPin);
-        ['kegJudul', 'kegTanggal', 'kegLokasi', 'kegRingkasan', 'kegIsi'].forEach((id) => document.getElementById(id).value = '');
-        await bootstrap();
-        showToast('Kegiatan tersimpan.');
       } catch (err) {
         showToast(err.message, true);
       }
