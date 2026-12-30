@@ -35,6 +35,9 @@
     #sideDrawer { transform: translateX(-100%); transition: transform .2s ease; }
     #sideDrawer.is-open { transform: translateX(0); }
 
+    #cartDrawer { transform: translateX(100%); transition: transform .22s ease; }
+    #cartDrawer.is-open { transform: translateX(0); }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -49,7 +52,10 @@
     <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <button id="btnMenu" type="button" aria-label="Buka Menu" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer">☰</button>
-        <img id="headerLogo" src="" alt="" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full object-cover bg-white/10 hidden" />
+        <div class="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center overflow-hidden shrink-0">
+          <img id="headerLogo" src="" alt="Logo Desa" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden" />
+          <span id="headerLogoFallback" class="text-[10px] font-extrabold tracking-tight text-white">DESA</span>
+        </div>
         <div class="truncate">
           <div id="headerTitle" class="font-bold truncate">DESA KONOHA</div>
           <div class="text-[11px] text-white/80 truncate">Pemerintahan Kabupaten Konoha</div>
@@ -71,7 +77,7 @@
     </div>
   </header>
 
-  <!-- Drawer Tersembunyi (Desktop & HP) -->
+  <!-- Drawer Menu Tersembunyi -->
   <div id="drawerBg" class="no-print fixed inset-0 z-40 bg-black/50 hidden"></div>
   <aside id="sideDrawer" class="no-print fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
     <div class="p-4 bg-theme text-white flex justify-between items-center">
@@ -79,6 +85,45 @@
       <button id="btnCloseMenu" type="button" class="px-2 py-1 rounded bg-white/15 cursor-pointer">✕</button>
     </div>
     <nav id="drawerList" class="p-3 space-y-1 text-sm overflow-y-auto flex-1"></nav>
+  </aside>
+
+  <!-- Drawer Keranjang Lapak Desa -->
+  <div id="cartBg" class="no-print fixed inset-0 z-40 bg-black/55 hidden"></div>
+  <aside id="cartDrawer" class="no-print fixed top-0 right-0 z-50 h-full w-96 max-w-[92vw] bg-white shadow-2xl flex flex-col">
+    <div class="p-4 bg-theme text-white flex items-center justify-between gap-2">
+      <div>
+        <div class="font-bold">Keranjang Lapak Desa</div>
+        <div class="text-xs text-white/80">Pesanan dikirim ke WA 082122935162</div>
+      </div>
+      <button type="button" onclick="closeCart()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
+    </div>
+
+    <div id="cartItemsList" class="p-4 space-y-3 overflow-y-auto flex-1 text-sm"></div>
+
+    <div class="p-4 border-t bg-slate-50 space-y-3">
+      <div class="grid grid-cols-1 gap-2">
+        <input id="buyerName" placeholder="Nama pembeli (opsional)" class="border rounded-xl px-3 py-2 text-xs bg-white" />
+        <input id="buyerNote" placeholder="Catatan alamat / pengiriman (opsional)" class="border rounded-xl px-3 py-2 text-xs bg-white" />
+      </div>
+      <div class="rounded-xl bg-white border p-3 space-y-1 text-xs">
+        <div class="flex items-center justify-between text-slate-600">
+          <span>Total Pesanan</span>
+          <span id="cartTotalQty" class="font-bold text-slate-900">0 item</span>
+        </div>
+        <div class="flex items-center justify-between text-sm font-extrabold text-theme pt-1 border-t">
+          <span>Total Harga</span>
+          <span id="cartTotalPrice">Rp 0</span>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="clearCart()" class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
+          Kosongkan
+        </button>
+        <button type="button" onclick="checkoutCartWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow cursor-pointer">
+          Pesan via WhatsApp
+        </button>
+      </div>
+    </div>
   </aside>
 
   <!-- Toast -->
@@ -112,6 +157,14 @@
           <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Produk UMKM Desa</span>
         </div>
         <p id="lapakModalDesc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+        <div class="pt-2 flex flex-wrap gap-2">
+          <button id="lapakModalAddCart" type="button" class="flex-1 py-2.5 rounded-xl bg-theme text-white text-xs font-extrabold cursor-pointer">
+            + Tambah ke Keranjang
+          </button>
+          <button type="button" onclick="closeLapakModal(); openCart();" class="px-4 py-2.5 rounded-xl border border-theme text-theme text-xs font-bold cursor-pointer">
+            Buka Keranjang
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -255,7 +308,14 @@
 
     <!-- MODUL TERPISAH -->
     <section id="view-modul" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
-      <h2 id="modulHeading" class="text-xl font-bold">Modul</h2>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="modulHeading" class="text-xl font-bold">Modul</h2>
+        <button id="btnOpenCartModul" type="button" onclick="openCart()"
+          class="hidden px-4 py-2 rounded-xl bg-theme text-white text-xs sm:text-sm font-bold shadow items-center gap-2 cursor-pointer">
+          <span>Keranjang</span>
+          <span id="cartBadgeCount" class="px-2 py-0.5 rounded-full bg-theme-accent text-slate-950 text-xs font-extrabold">0</span>
+        </button>
+      </div>
       <div id="modulGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch"></div>
     </section>
 
@@ -335,9 +395,9 @@
       <div id="adminBody" class="hidden space-y-5">
         <div id="adminTabs" class="flex flex-wrap gap-2 border-b pb-3 text-xs sm:text-sm"></div>
 
-        <!-- 1. Background & Teks Berjalan -->
+        <!-- 1. Background, Logo & Teks Berjalan -->
         <div data-panel="bg" class="admin-p space-y-3">
-          <h3 class="font-bold">Background Portal, Teks Berjalan &amp; Tema</h3>
+          <h3 class="font-bold">Logo Desa, Background Portal, Teks Berjalan &amp; Tema</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input id="bgJudul" placeholder="Judul Portal" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="bgTeks" placeholder="Teks Berjalan" class="border rounded-xl px-3 py-2 text-sm" />
@@ -353,10 +413,17 @@
               <option value="21/9">Rasio Banner 21:9</option>
               <option value="4/3">Rasio 4:3</option>
             </select>
-            <input id="bgFile" type="file" accept="image/*" class="text-xs self-center sm:col-span-2" />
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50">
+              Upload Logo Desa
+              <input id="logoFile" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50">
+              Upload Background Hero
+              <input id="bgFile" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
           </div>
           <img id="bgPreview" src="" alt="" referrerpolicy="no-referrer" class="w-full h-36 object-cover rounded-xl border hidden" />
-          <button id="btnSaveBg" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Background &amp; Tema</button>
+          <button id="btnSaveBg" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Logo, Background &amp; Tema</button>
         </div>
 
         <!-- 2. Pemerintahan -->
@@ -507,11 +574,11 @@
 
         <!-- Modul 3: Lapak -->
         <div data-panel="lapak" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Lapak (Nama Produk, Deskripsi, 3 Foto Produk &amp; Harga)</h3>
+          <h3 class="font-bold">Lapak (Nama Produk, Deskripsi, 3 Foto Produk &amp; Harga Otomatis Rupiah)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="lapakId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="lapakNama" placeholder="Nama Produk" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="lapakHarga" placeholder="Harga (contoh: Rp 25.000)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="lapakHarga" type="text" inputmode="numeric" placeholder="Harga (contoh: Rp 25.000)" class="border rounded-xl px-3 py-2 text-sm" />
             <select id="lapakRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
               <option value="4/3">Kunci Rasio 4:3</option>
               <option value="1/1">Kunci Rasio 1:1</option>
@@ -627,7 +694,8 @@
   </footer>
 
   <script>
-    const API = 'https://script.google.com/macros/s/AKfycbxpwZH1GzEEU_hxN85cnUalDYVYjAJOjRD9ukMX8_6A0J3p1nSgX6zTxU6YP3bkIDiH/exec';
+    const API = 'https://script.google.com/macros/s/AKfycbx8cSZxmBROx7ak8haa_dMCEf_kWZ6BlJAP9r-HyTeF7QLmFrU9vlWH8cLvOO4o6USO/exec';
+    const ADMIN_WA = '6282122935162';
     const THEMES = {
       emerald: { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b' },
       ocean:   { primary: '#075985', dark: '#0c4a6e', accent: '#38bdf8' },
@@ -644,12 +712,21 @@
     ];
     const MODUL_CACHE = { perpustakaan: [], lembaga: [], lapak: [], produk_hukum: [], idm_sdgs: [] };
     let GALERI_CACHE = [];
+    let CART = [];
     const S = { data: {}, pin: '', role: 'sekdes', arsip: [] };
 
     const toast = (m) => {
       const el = document.getElementById('toast');
       el.textContent = m; el.classList.remove('hidden');
       clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.add('hidden'), 3500);
+    };
+    const parseRupiah = (val) => {
+      const digits = String(val ?? '').replace(/\D+/g, '');
+      return digits ? Number(digits) : 0;
+    };
+    const formatRupiah = (val) => {
+      const num = typeof val === 'number' ? val : parseRupiah(val);
+      return 'Rp ' + Math.max(0, Math.round(num)).toLocaleString('id-ID');
     };
     const extractDriveId = (u) => {
       const s = String(u || '').trim();
@@ -709,6 +786,127 @@
       const j = await r.json(); if (!j.ok) throw new Error(j.message || 'Gagal'); return j.data;
     };
 
+    /* Keranjang Lapak */
+    function loadCart() {
+      try { CART = JSON.parse(localStorage.getItem('sid_lapak_cart_v1') || '[]'); } catch (e) { CART = []; }
+      renderCartBadge();
+      renderCartDrawer();
+    }
+    function saveCart() {
+      try { localStorage.setItem('sid_lapak_cart_v1', JSON.stringify(CART)); } catch (e) {}
+      renderCartBadge();
+      renderCartDrawer();
+    }
+    function openCart() {
+      renderCartDrawer();
+      document.getElementById('cartDrawer').classList.add('is-open');
+      document.getElementById('cartBg').classList.remove('hidden');
+    }
+    function closeCart() {
+      document.getElementById('cartDrawer').classList.remove('is-open');
+      document.getElementById('cartBg').classList.add('hidden');
+    }
+    function renderCartBadge() {
+      const totalQty = CART.reduce((acc, it) => acc + Number(it.qty || 1), 0);
+      const badge = document.getElementById('cartBadgeCount');
+      if (badge) badge.textContent = String(totalQty);
+    }
+    function addLapakToCart(index) {
+      const r = (MODUL_CACHE.lapak || [])[index];
+      if (!r) return;
+      let imgs = [];
+      try { imgs = JSON.parse(r.foto_urls_json || '[]'); } catch (e) {}
+      if (!imgs.length) imgs = [r.foto_1_url, r.foto_2_url, r.foto_3_url].filter(Boolean);
+      const price = parseRupiah(r.harga);
+      const key = String(r.id || `${r.nama_produk || ''}_${price}`);
+      const existing = CART.find((it) => it.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        CART.push({
+          key,
+          name: r.nama_produk || 'Produk Desa',
+          price,
+          foto: imgs[0] || '',
+          qty: 1
+        });
+      }
+      saveCart();
+      toast(`"${r.nama_produk || 'Produk'}" masuk ke keranjang.`);
+    }
+    function changeCartQty(idx, delta) {
+      const it = CART[idx];
+      if (!it) return;
+      it.qty += delta;
+      if (it.qty <= 0) CART.splice(idx, 1);
+      saveCart();
+    }
+    function removeCartItem(idx) {
+      CART.splice(idx, 1);
+      saveCart();
+    }
+    function clearCart() {
+      if (!CART.length) return;
+      CART = [];
+      saveCart();
+      toast('Keranjang dikosongkan.');
+    }
+    function renderCartDrawer() {
+      const list = document.getElementById('cartItemsList');
+      const totalQty = CART.reduce((acc, it) => acc + Number(it.qty || 1), 0);
+      const totalPrice = CART.reduce((acc, it) => acc + Number(it.price || 0) * Number(it.qty || 1), 0);
+      document.getElementById('cartTotalQty').textContent = `${totalQty} item`;
+      document.getElementById('cartTotalPrice').textContent = formatRupiah(totalPrice);
+
+      if (!CART.length) {
+        list.innerHTML = `<div class="text-center text-slate-400 py-12">Keranjang masih kosong.<br/><span class="text-xs">Klik "+ Keranjang" pada produk Lapak Desa.</span></div>`;
+        return;
+      }
+      list.innerHTML = CART.map((it, i) => `
+        <div class="p-3 rounded-xl border bg-slate-50 flex gap-3 items-center">
+          <div class="w-14 h-14 rounded-lg overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+            ${it.foto ? imgTag(it.foto, 'w-full h-full object-cover', it.name) : ''}
+            <span class="${it.foto ? 'hidden' : ''} text-[10px] text-slate-400">Foto</span>
+          </div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="font-bold text-slate-900 truncate">${it.name}</div>
+            <div class="text-xs font-semibold text-theme">${formatRupiah(it.price)} / item</div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="changeCartQty(${i}, -1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-xs cursor-pointer">-</button>
+              <span class="text-xs font-bold px-1">${it.qty}</span>
+              <button type="button" onclick="changeCartQty(${i}, 1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-xs cursor-pointer">+</button>
+              <button type="button" onclick="removeCartItem(${i})" class="ml-auto text-[11px] text-rose-600 font-semibold hover:underline cursor-pointer">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    function checkoutCartWhatsApp() {
+      if (!CART.length) return toast('Keranjang masih kosong.');
+      const namaDesa = S.data?.profil?.nama_desa || 'KONOHA';
+      const buyer = document.getElementById('buyerName').value.trim();
+      const note = document.getElementById('buyerNote').value.trim();
+      const totalQty = CART.reduce((acc, it) => acc + Number(it.qty || 1), 0);
+      const totalPrice = CART.reduce((acc, it) => acc + Number(it.price || 0) * Number(it.qty || 1), 0);
+
+      const lines = [
+        `Halo Admin Lapak Desa ${namaDesa}, saya ingin memesan:`,
+        ''
+      ];
+      CART.forEach((it, idx) => {
+        const sub = Number(it.price || 0) * Number(it.qty || 1);
+        lines.push(`${idx + 1}. ${it.name} (${it.qty}x @ ${formatRupiah(it.price)}) = ${formatRupiah(sub)}`);
+      });
+      lines.push('');
+      lines.push(`Total Pesanan: ${totalQty} item`);
+      lines.push(`Total Harga: ${formatRupiah(totalPrice)}`);
+      if (buyer) lines.push(`Pembeli: ${buyer}`);
+      if (note) lines.push(`Catatan: ${note}`);
+
+      const url = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
     function copyContactInfo() {
       const text = 'WhatsApp: 082122935162 | Email: erwinkosasih19@gmail.com | Hak Cipta Erwin Kosasih - Muaragembong - Kab. Bekasi';
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -732,6 +930,7 @@
 
     function nav(key) {
       closeMenu();
+      closeCart();
       ['beranda','pemerintahan','kegiatan','galeri','anggaran','bantuan','modul','surat','cek_surat','admin']
         .forEach((v) => document.getElementById('view-' + v).classList.add('hidden'));
       if (['perpustakaan','lembaga','lapak','produk_hukum','idm_sdgs'].includes(key)) {
@@ -743,6 +942,31 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function setHeaderLogo(rawUrl) {
+      const img = document.getElementById('headerLogo');
+      const fb = document.getElementById('headerLogoFallback');
+      const src = normImg(rawUrl);
+      if (!src) {
+        img.classList.add('hidden');
+        fb.classList.remove('hidden');
+        return;
+      }
+      img.dataset.raw = String(rawUrl || '').trim();
+      img.dataset.fb1 = '';
+      img.src = src;
+      img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
+      img.onerror = function () {
+        if (!this.dataset.fb1 && this.dataset.raw) {
+          this.dataset.fb1 = '1';
+          const id = extractDriveId(this.dataset.raw);
+          this.src = id ? `https://lh3.googleusercontent.com/d/${id}` : this.dataset.raw;
+        } else {
+          this.classList.add('hidden');
+          fb.classList.remove('hidden');
+        }
+      };
+    }
+
     async function loadAll() {
       const boot = await getApi('action=bootstrap');
       S.data = boot;
@@ -751,6 +975,7 @@
 
       const namaDesa = p.nama_desa || 'KONOHA';
       document.getElementById('headerTitle').textContent = `DESA ${namaDesa}`;
+      document.getElementById('headerLogoFallback').textContent = namaDesa.slice(0, 4).toUpperCase() || 'DESA';
       document.getElementById('heroTitle').textContent = p.banner_judul || 'Portal Layanan & Kegiatan Desa Konoha';
       document.getElementById('heroSub').textContent = p.banner_subjudul || 'Pemerintahan Kabupaten Konoha';
       document.getElementById('runningText').textContent = p.banner_subjudul || 'Selamat datang di Portal Layanan Desa Konoha.';
@@ -764,7 +989,7 @@
       const subEl = document.getElementById('footerSub');
       if (subEl) subEl.innerHTML = `© ${yr} SID Desa ${namaDesa} • Dikembangkan untuk layanan administrasi &amp; transparansi desa.`;
 
-      if (p.logo_url) { const l = document.getElementById('headerLogo'); l.src = normImg(p.logo_url); l.classList.remove('hidden'); }
+      setHeaderLogo(p.logo_url || '');
       if (p.banner_url) {
         const i = document.getElementById('heroBgImg'); i.src = normImg(p.banner_url); i.classList.remove('hidden');
         const bp = document.getElementById('bgPreview'); bp.src = normImg(p.banner_url); bp.classList.remove('hidden');
@@ -1002,13 +1227,15 @@
       const ratio = r.aspect_ratio || '4/3';
 
       document.getElementById('lapakModalTitle').textContent = r.nama_produk || 'Detail Produk';
-      document.getElementById('lapakModalPrice').textContent = r.harga || 'Hubungi Admin';
+      document.getElementById('lapakModalPrice').textContent = formatRupiah(r.harga);
       document.getElementById('lapakModalDesc').textContent = r.deskripsi || 'Tidak ada deskripsi tambahan.';
       document.getElementById('lapakModalGallery').innerHTML = (imgs.length ? imgs : ['']).map((u, idx) => `
         <div style="${ratioStyle(ratio)}" class="rounded-xl overflow-hidden bg-slate-100 border flex items-center justify-center">
           ${u ? imgTag(u, 'w-full h-full object-cover', `${r.nama_produk || 'Produk'} ${idx + 1}`, ratio) : '<span class="text-xs text-slate-400">Tanpa foto</span>'}
         </div>
       `).join('');
+
+      document.getElementById('lapakModalAddCart').onclick = () => addLapakToCart(index);
 
       const m = document.getElementById('lapakModal');
       m.classList.remove('hidden'); m.classList.add('flex');
@@ -1028,6 +1255,12 @@
         idm_sdgs: 'IDM & SDGs Desa'
       };
       document.getElementById('modulHeading').textContent = titles[key] || key.toUpperCase();
+      const cartBtn = document.getElementById('btnOpenCartModul');
+      if (cartBtn) {
+        cartBtn.classList.toggle('hidden', key !== 'lapak');
+        cartBtn.classList.toggle('flex', key === 'lapak');
+      }
+
       let rows = [];
       try { rows = await getApi(`action=listMenuItems&menu=${encodeURIComponent(key)}`); } catch (e) { rows = []; }
       MODUL_CACHE[key] = rows;
@@ -1112,13 +1345,18 @@
                 <div class="space-y-1.5">
                   <h3 class="text-base font-bold text-slate-900 leading-snug">${r.nama_produk || '-'}</h3>
                   <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-theme text-xs font-extrabold border border-emerald-200/70">
-                    ${r.harga || '-'}
+                    ${formatRupiah(r.harga)}
                   </div>
                   <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line pt-1">${r.deskripsi || ''}</p>
                 </div>
-                <button type="button" onclick="openLapakModal(${i})" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">
-                  Lihat Detail &amp; Galeri
-                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="addLapakToCart(${i})" class="py-2 rounded-xl bg-theme text-white hover:opacity-95 text-xs font-bold transition cursor-pointer">
+                    + Keranjang
+                  </button>
+                  <button type="button" onclick="openLapakModal(${i})" class="py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                    Detail
+                  </button>
+                </div>
               </div>
             </article>`;
         }).join('');
@@ -1232,7 +1470,7 @@
     };
 
     const ADMIN_TABS = [
-      ['bg','Background'],['pemerintahan','Pemerintahan'],['kegiatan','Kegiatan & Galeri'],
+      ['bg','Background & Logo'],['pemerintahan','Pemerintahan'],['kegiatan','Kegiatan & Galeri'],
       ['anggaran','Anggaran'],['bantuan','Bantuan'],
       ['perpustakaan','Perpustakaan'],['lembaga','Lembaga'],['lapak','Lapak'],
       ['produk_hukum','Produk Hukum'],['idm_sdgs','IDM & SDGs'],['surat','Verifikasi Surat']
@@ -1244,6 +1482,12 @@
       document.querySelectorAll('#adminTabs button').forEach((x) => x.className = 'px-3 py-1.5 rounded-xl cursor-pointer bg-slate-100');
       b.className = 'px-3 py-1.5 rounded-xl cursor-pointer bg-theme text-white font-semibold';
       document.querySelectorAll('.admin-p').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== b.dataset.at));
+    });
+
+    /* Format Rupiah Otomatis pada Input Harga Lapak */
+    document.getElementById('lapakHarga').addEventListener('input', function () {
+      const raw = parseRupiah(this.value);
+      this.value = raw ? formatRupiah(raw) : '';
     });
 
     document.getElementById('btnMasukAdmin').onclick = async () => {
@@ -1366,9 +1610,9 @@
 
       adminLapakList.innerHTML = MODUL_CACHE.lapak.map((r) => `
         <div class="p-3 flex justify-between items-center text-xs">
-          <div><strong>${r.nama_produk || '-'}</strong> • ${r.harga || ''}</div>
+          <div><strong>${r.nama_produk || '-'}</strong> • ${formatRupiah(r.harga)}</div>
           <div class="flex gap-2">
-            <button type="button" onclick="lapakId.value='${r.id||''}';lapakNama.value='${(r.nama_produk||'').replace(/'/g,'')}';lapakHarga.value='${(r.harga||'').replace(/'/g,'')}';lapakDeskripsi.value='${(r.deskripsi||'').replace(/'/g,'')}';" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
+            <button type="button" onclick="lapakId.value='${r.id||''}';lapakNama.value='${(r.nama_produk||'').replace(/'/g,'')}';lapakHarga.value='${formatRupiah(r.harga)}';lapakDeskripsi.value='${(r.deskripsi||'').replace(/'/g,'')}';" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
             <button type="button" onclick="delModulItem('lapak','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
         </div>`).join('');
@@ -1410,10 +1654,19 @@
 
     document.getElementById('btnSaveBg').onclick = async () => {
       try {
+        const logoB64 = await toBase64(logoFile.files[0]);
         const foto = await toBase64(bgFile.files[0]);
-        if (foto) await postApi({ action: 'uploadHeroBackground', role: S.role, pin: S.pin, aspect_ratio: bgRatio.value, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
+        if (logoB64) {
+          setHeaderLogo(logoB64);
+          await postApi({ action: 'uploadLogoDesa', role: S.role, pin: S.pin, foto_base64: logoB64 });
+        }
+        if (foto) {
+          await postApi({ action: 'uploadHeroBackground', role: S.role, pin: S.pin, aspect_ratio: bgRatio.value, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
+        }
         await postApi({ action: 'saveProfil', role: S.role, pin: S.pin, payload: { banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), tema_warna: bgTema.value, banner_ratio: bgRatio.value } });
-        await loadAll(); toast('Background & tema tersimpan.');
+        logoFile.value = '';
+        bgFile.value = '';
+        await loadAll(); toast('Logo, background & tema tersimpan.');
       } catch (e) { toast(e.message); }
     };
     document.getElementById('btnSavePegawai').onclick = async () => {
@@ -1470,9 +1723,10 @@
     };
     btnSaveLapak.onclick = async () => {
       try {
+        const formattedPrice = formatRupiah(lapakHarga.value);
         await postApi({
           action: 'saveMenuItem', menu: 'lapak', role: S.role, pin: S.pin,
-          payload: { id: lapakId.value.trim(), nama_produk: lapakNama.value.trim(), harga: lapakHarga.value.trim(), deskripsi: lapakDeskripsi.value.trim(), aspect_ratio: lapakRatio.value },
+          payload: { id: lapakId.value.trim(), nama_produk: lapakNama.value.trim(), harga: formattedPrice, deskripsi: lapakDeskripsi.value.trim(), aspect_ratio: lapakRatio.value },
           files: {
             foto_1_base64: await toBase64(lapakFoto1.files[0]),
             foto_2_base64: await toBase64(lapakFoto2.files[0]),
@@ -1508,6 +1762,7 @@
       } catch (e) { toast(e.message); }
     };
 
+    document.getElementById('cartBg').onclick = closeCart;
     document.getElementById('kegiatanModal').onclick = (e) => { if (e.target.id === 'kegiatanModal') closeKegiatanModal(); };
     document.getElementById('kegiatanModalImg').onerror = function () {
       if (!this.dataset.fb1 && this.dataset.raw) {
@@ -1526,6 +1781,7 @@
     };
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeCart();
         closeKegiatanModal();
         closeGaleriModal();
         closeLapakModal();
@@ -1538,6 +1794,8 @@
     document.getElementById('btnMenu').onclick = openMenu;
     document.getElementById('btnCloseMenu').onclick = closeMenu;
     document.getElementById('drawerBg').onclick = closeMenu;
+
+    loadCart();
     loadAll();
   </script>
 </body>
