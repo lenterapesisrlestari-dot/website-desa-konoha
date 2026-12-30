@@ -75,10 +75,7 @@
   <div id="drawerBg" class="no-print fixed inset-0 z-40 bg-black/50 hidden"></div>
   <aside id="sideDrawer" class="no-print fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
     <div class="p-4 bg-theme text-white flex justify-between items-center">
-      <div>
-        <div class="font-bold">Menu Desa Konoha</div>
-        <div class="text-xs text-white/80">Otomatis tertutup saat dipilih</div>
-      </div>
+      <div class="font-bold">Menu Desa Konoha</div>
       <button id="btnCloseMenu" type="button" class="px-2 py-1 rounded bg-white/15 cursor-pointer">✕</button>
     </div>
     <nav id="drawerList" class="p-3 space-y-1 text-sm overflow-y-auto flex-1"></nav>
@@ -115,6 +112,26 @@
           <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Produk UMKM Desa</span>
         </div>
         <p id="lapakModalDesc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Kegiatan -->
+  <div id="kegiatanModal" class="no-print fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-5 py-3.5 bg-theme text-white flex items-center justify-between gap-3">
+        <div id="kegiatanModalTitle" class="font-bold text-sm sm:text-base truncate">Detail Kegiatan</div>
+        <button type="button" onclick="closeKegiatanModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div id="kegiatanModalImgWrap" class="w-full rounded-xl overflow-hidden bg-slate-100 border hidden">
+          <img id="kegiatanModalImg" src="" alt="" referrerpolicy="no-referrer" class="w-full max-h-80 object-cover" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <span id="kegiatanModalDate" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Kegiatan Desa</span>
+          <span class="text-[11px] font-semibold text-theme">Dokumentasi Resmi</span>
+        </div>
+        <p id="kegiatanModalBody" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
       </div>
     </div>
   </div>
@@ -789,17 +806,42 @@
       }).join('');
     }
 
-    function toggleKegiatanText(btn) {
-      const box = btn.parentElement?.querySelector('p');
-      if (!box) return;
-      const expanded = !box.classList.contains('line-clamp-3');
-      box.classList.toggle('line-clamp-3', expanded);
-      btn.textContent = expanded ? 'Baca lebih lanjut' : 'Tutup';
+    function openKegiatanModal(source, index) {
+      const rows = source === 'beranda' ? (S.data.kegiatan || []).slice(0, 3) : (S.data.kegiatan || []);
+      const k = rows[index];
+      if (!k) return;
+
+      document.getElementById('kegiatanModalTitle').textContent = k.judul || 'Detail Kegiatan';
+      document.getElementById('kegiatanModalDate').textContent = k.tanggal || 'Kegiatan Desa';
+      document.getElementById('kegiatanModalBody').textContent = k.isi || k.ringkasan || 'Belum ada uraian kegiatan.';
+
+      const foto = k.gambar_url || k.foto_url || k.foto || '';
+      const wrap = document.getElementById('kegiatanModalImgWrap');
+      const img = document.getElementById('kegiatanModalImg');
+      if (foto) {
+        img.dataset.raw = foto;
+        img.dataset.fb1 = '';
+        img.src = normImg(foto);
+        img.alt = k.judul || '';
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
+
+      const m = document.getElementById('kegiatanModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeKegiatanModal() {
+      const m = document.getElementById('kegiatanModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      document.getElementById('kegiatanModalImg').src = '';
     }
 
     function renderKegiatan() {
       const rows = S.data.kegiatan || [];
-      const card = (k) => {
+      const makeCard = (source) => (k, i) => {
         const foto = k.gambar_url || k.foto_url || k.foto || '';
         const ratio = k.aspect_ratio || '16/9';
         const frameStyle = ratio === 'auto' ? 'min-h-[160px]' : ratioStyle(ratio);
@@ -820,14 +862,14 @@
                 <h3 class="text-base font-bold text-slate-900 leading-snug">${k.judul || '-'}</h3>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line">${isi}</p>
               </div>
-              <button type="button" onclick="toggleKegiatanText(this)" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">
-                Baca lebih lanjut
+              <button type="button" onclick="openKegiatanModal('${source}', ${i})" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                Baca selengkapnya
               </button>
             </div>
           </article>`;
       };
-      document.getElementById('kegiatanGrid').innerHTML = rows.map(card).join('');
-      document.getElementById('berandaKegiatanGrid').innerHTML = rows.slice(0, 3).map(card).join('');
+      document.getElementById('kegiatanGrid').innerHTML = rows.map(makeCard('all')).join('');
+      document.getElementById('berandaKegiatanGrid').innerHTML = rows.slice(0, 3).map(makeCard('beranda')).join('');
     }
 
     function openGaleriModal(index) {
@@ -1086,13 +1128,33 @@
       if (key === 'produk_hukum') {
         box.innerHTML = rows.map((r) => {
           const pdf = r.pdf_url || r.pdf_view_url || '';
-          const clickAttr = pdf ? `onclick="openPdfModal('${String(r.nama_produk || 'Produk Hukum').replace(/'/g, '')}','${pdf}')"` : '';
+          const safeTitle = String(r.nama_produk || 'Produk Hukum').replace(/'/g, '');
           return `
-            <article ${clickAttr} class="card-elevated p-4 rounded-2xl border bg-slate-50 space-y-1.5 ${pdf ? 'cursor-pointer hover:border-theme' : ''}">
-              <div class="font-bold text-sm">${r.nama_produk || '-'}</div>
-              <div class="text-xs font-semibold text-theme">Nomor: ${r.nomor_surat || '-'}</div>
-              <p class="text-xs text-slate-600 whitespace-pre-line">${r.rangkuman || ''}</p>
-              ${pdf ? `<div class="text-xs font-semibold text-theme underline">Klik untuk buka PDF</div>` : ''}
+            <article class="card-elevated rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col shadow-sm">
+              <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-theme text-white p-5 border-b border-slate-100">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 text-white backdrop-blur-sm">
+                    Dokumen Resmi Desa
+                  </span>
+                  <span class="text-[11px] font-bold text-amber-300">PDF</span>
+                </div>
+                <div class="text-xs text-white/80 font-medium truncate">
+                  Nomor: ${r.nomor_surat || '-'}
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <h3 class="text-base font-bold text-slate-900 leading-snug">${r.nama_produk || '-'}</h3>
+                  <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-theme text-xs font-extrabold border border-emerald-200/70">
+                    No. ${r.nomor_surat || '-'}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line pt-1">${r.rangkuman || 'Belum ada rangkuman isi.'}</p>
+                </div>
+                ${pdf
+                  ? `<button type="button" onclick="openPdfModal('${safeTitle}','${pdf}')" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">Baca Dokumen PDF</button>`
+                  : `<button type="button" disabled class="w-full py-2 rounded-xl border border-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">PDF Belum Tersedia</button>`
+                }
+              </div>
             </article>`;
         }).join('');
         return;
@@ -1446,6 +1508,14 @@
       } catch (e) { toast(e.message); }
     };
 
+    document.getElementById('kegiatanModal').onclick = (e) => { if (e.target.id === 'kegiatanModal') closeKegiatanModal(); };
+    document.getElementById('kegiatanModalImg').onerror = function () {
+      if (!this.dataset.fb1 && this.dataset.raw) {
+        this.dataset.fb1 = '1';
+        const id = extractDriveId(this.dataset.raw);
+        this.src = id ? `https://lh3.googleusercontent.com/d/${id}` : this.dataset.raw;
+      }
+    };
     document.getElementById('galeriModal').onclick = (e) => { if (e.target.id === 'galeriModal') closeGaleriModal(); };
     document.getElementById('galeriModalImg').onerror = function () {
       if (!this.dataset.fb1 && this.dataset.raw) {
@@ -1456,6 +1526,7 @@
     };
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeKegiatanModal();
         closeGaleriModal();
         closeLapakModal();
         closePdfModal();
