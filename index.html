@@ -42,7 +42,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
   <!-- Header -->
   <header class="no-print sticky top-0 z-30 bg-theme text-white shadow">
@@ -119,7 +119,20 @@
     </div>
   </div>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <!-- Modal Lightbox Galeri -->
+  <div id="galeriModal" class="no-print fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
+    <div class="bg-slate-950 text-white rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-white/15 shadow-2xl">
+      <div class="px-5 py-3.5 bg-white/5 flex items-center justify-between gap-3 border-b border-white/10">
+        <div id="galeriModalTitle" class="font-bold text-sm sm:text-base truncate">Galeri Desa</div>
+        <button type="button" onclick="closeGaleriModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 sm:p-6 flex-1 flex items-center justify-center overflow-auto bg-black/40">
+        <img id="galeriModalImg" src="" alt="" referrerpolicy="no-referrer" class="max-w-full max-h-[72vh] object-contain rounded-xl" />
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
     <!-- Hero Background Foto -->
     <section class="no-print relative overflow-hidden rounded-2xl bg-theme text-white min-h-[220px] flex items-end shadow">
       <img id="heroBgImg" src="" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-40 hidden" />
@@ -171,7 +184,7 @@
           <h2 class="text-lg font-bold text-slate-900">Kegiatan Terbaru</h2>
           <button type="button" onclick="nav('kegiatan')" class="text-xs font-semibold text-theme underline cursor-pointer">Lihat semua</button>
         </div>
-        <div id="berandaKegiatanGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start"></div>
+        <div id="berandaKegiatanGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch"></div>
       </div>
     </section>
 
@@ -185,12 +198,15 @@
     <!-- KEGIATAN -->
     <section id="view-kegiatan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
       <h2 class="text-xl font-bold">Kegiatan Desa Konoha</h2>
-      <div id="kegiatanGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start"></div>
+      <div id="kegiatanGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch"></div>
     </section>
 
     <!-- GALERI -->
     <section id="view-galeri" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
-      <h2 class="text-xl font-bold">Galeri Desa Konoha</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl font-bold">Galeri Desa Konoha</h2>
+        <span class="text-xs text-slate-500">Klik foto untuk melihat ukuran penuh</span>
+      </div>
       <div id="galeriGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
     </section>
 
@@ -223,7 +239,7 @@
     <!-- MODUL TERPISAH -->
     <section id="view-modul" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
       <h2 id="modulHeading" class="text-xl font-bold">Modul</h2>
-      <div id="modulGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div id="modulGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch"></div>
     </section>
 
     <!-- PEMBUATAN SURAT -->
@@ -551,6 +567,48 @@
     </section>
   </main>
 
+  <!-- Footer Hak Cipta & Info Pemesanan -->
+  <footer class="no-print mt-10 bg-slate-900 text-slate-200 border-t-4 border-theme">
+    <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+      <div class="md:col-span-7 space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-amber-300">
+          Sistem Informasi Desa Digital
+        </div>
+        <div id="footerCopyright" class="text-sm sm:text-base font-bold text-white">
+          Hak Cipta Erwin Kosasih - Muaragembong - Kab. Bekasi
+        </div>
+        <p id="footerSub" class="text-xs text-slate-400">
+          © <span id="footerYear">2026</span> SID Desa Konoha • Dikembangkan untuk layanan administrasi &amp; transparansi desa.
+        </p>
+      </div>
+
+      <div class="md:col-span-5 flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center md:items-end lg:items-center justify-start md:justify-end gap-2.5">
+        <a
+          href="https://wa.me/6282122935162?text=Halo%20Pak%20Erwin%2C%20saya%20ingin%20bertanya%20info%20pemesanan%20website%20desa."
+          target="_blank"
+          rel="noopener"
+          class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-2 transition shadow"
+        >
+          <span>WhatsApp 082122935162</span>
+        </a>
+        <a
+          href="mailto:erwinkosasih19@gmail.com?subject=Pemesanan%20Website%20Desa"
+          class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-2 border border-white/15 transition"
+        >
+          <span>erwinkosasih19@gmail.com</span>
+        </a>
+        <button
+          type="button"
+          onclick="copyContactInfo()"
+          class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 text-xs font-semibold border border-white/10 transition cursor-pointer"
+          title="Salin kontak pemesanan"
+        >
+          Salin
+        </button>
+      </div>
+    </div>
+  </footer>
+
   <script>
     const API = 'https://script.google.com/macros/s/AKfycbxpwZH1GzEEU_hxN85cnUalDYVYjAJOjRD9ukMX8_6A0J3p1nSgX6zTxU6YP3bkIDiH/exec';
     const THEMES = {
@@ -568,6 +626,7 @@
       ['surat', 'Pembuatan Surat'], ['cek_surat', 'Cek Surat'], ['admin', 'Admin Desa']
     ];
     const MODUL_CACHE = { perpustakaan: [], lembaga: [], lapak: [], produk_hukum: [], idm_sdgs: [] };
+    let GALERI_CACHE = [];
     const S = { data: {}, pin: '', role: 'sekdes', arsip: [] };
 
     const toast = (m) => {
@@ -633,6 +692,15 @@
       const j = await r.json(); if (!j.ok) throw new Error(j.message || 'Gagal'); return j.data;
     };
 
+    function copyContactInfo() {
+      const text = 'WhatsApp: 082122935162 | Email: erwinkosasih19@gmail.com | Hak Cipta Erwin Kosasih - Muaragembong - Kab. Bekasi';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast('Kontak pemesanan disalin.')).catch(() => toast(text));
+      } else {
+        toast(text);
+      }
+    }
+
     function applyTheme(key) {
       const t = THEMES[key] || THEMES.emerald;
       document.documentElement.style.setProperty('--theme-primary', t.primary);
@@ -664,13 +732,20 @@
       const p = boot.profil || {};
       applyTheme(p.tema_warna || 'emerald');
 
-      document.getElementById('headerTitle').textContent = `DESA ${p.nama_desa || 'KONOHA'}`;
+      const namaDesa = p.nama_desa || 'KONOHA';
+      document.getElementById('headerTitle').textContent = `DESA ${namaDesa}`;
       document.getElementById('heroTitle').textContent = p.banner_judul || 'Portal Layanan & Kegiatan Desa Konoha';
       document.getElementById('heroSub').textContent = p.banner_subjudul || 'Pemerintahan Kabupaten Konoha';
       document.getElementById('runningText').textContent = p.banner_subjudul || 'Selamat datang di Portal Layanan Desa Konoha.';
       document.getElementById('bgJudul').value = p.banner_judul || '';
       document.getElementById('bgTeks').value = p.banner_subjudul || '';
       document.getElementById('angBannerJudul').value = p.anggaran_banner_judul || '';
+
+      const yr = String(new Date().getFullYear());
+      const yrEl = document.getElementById('footerYear');
+      if (yrEl) yrEl.textContent = yr;
+      const subEl = document.getElementById('footerSub');
+      if (subEl) subEl.innerHTML = `© ${yr} SID Desa ${namaDesa} • Dikembangkan untuk layanan administrasi &amp; transparansi desa.`;
 
       if (p.logo_url) { const l = document.getElementById('headerLogo'); l.src = normImg(p.logo_url); l.classList.remove('hidden'); }
       if (p.banner_url) {
@@ -715,7 +790,7 @@
     }
 
     function toggleKegiatanText(btn) {
-      const box = btn.previousElementSibling;
+      const box = btn.parentElement?.querySelector('p');
       if (!box) return;
       const expanded = !box.classList.contains('line-clamp-3');
       box.classList.toggle('line-clamp-3', expanded);
@@ -727,21 +802,53 @@
       const card = (k) => {
         const foto = k.gambar_url || k.foto_url || k.foto || '';
         const ratio = k.aspect_ratio || '16/9';
-        const frameStyle = ratio === 'auto' ? 'min-h-[144px]' : ratioStyle(ratio);
+        const frameStyle = ratio === 'auto' ? 'min-h-[160px]' : ratioStyle(ratio);
         const isi = k.isi || k.ringkasan || '';
         return `
-          <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
-            <div style="${frameStyle}" class="w-full rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
-              ${foto ? imgTag(foto, 'w-full h-full object-cover', k.judul || '', ratio) : ''}
-              <span class="${foto ? 'hidden' : ''} text-xs text-slate-500">Tanpa foto</span>
+          <article class="card-elevated rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col shadow-sm">
+            <div class="relative overflow-hidden bg-slate-100 border-b border-slate-100">
+              <div style="${frameStyle}" class="w-full flex items-center justify-center">
+                ${foto ? imgTag(foto, 'w-full h-full object-cover', k.judul || '', ratio) : ''}
+                <span class="${foto ? 'hidden' : ''} text-xs text-slate-400">Belum ada foto kegiatan</span>
+              </div>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900/75 text-white backdrop-blur-sm">
+                ${k.tanggal || 'Kegiatan Desa'}
+              </span>
             </div>
-            <div class="font-bold">${k.judul || '-'}</div>
-            <p class="text-xs text-slate-600 line-clamp-3 whitespace-pre-line">${isi}</p>
-            <button type="button" onclick="toggleKegiatanText(this)" class="text-xs font-semibold text-theme underline cursor-pointer">Baca lebih lanjut</button>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <h3 class="text-base font-bold text-slate-900 leading-snug">${k.judul || '-'}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line">${isi}</p>
+              </div>
+              <button type="button" onclick="toggleKegiatanText(this)" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                Baca lebih lanjut
+              </button>
+            </div>
           </article>`;
       };
       document.getElementById('kegiatanGrid').innerHTML = rows.map(card).join('');
       document.getElementById('berandaKegiatanGrid').innerHTML = rows.slice(0, 3).map(card).join('');
+    }
+
+    function openGaleriModal(index) {
+      const g = GALERI_CACHE[index];
+      if (!g) return;
+      const foto = g.foto_url || g.gambar_url || g.foto || g.url || '';
+      if (!foto) return toast('Foto belum tersedia.');
+      const img = document.getElementById('galeriModalImg');
+      img.dataset.raw = foto;
+      img.dataset.fb1 = '';
+      img.src = normImg(foto);
+      img.alt = g.judul || 'Galeri';
+      document.getElementById('galeriModalTitle').textContent = g.judul || 'Galeri Desa';
+      const m = document.getElementById('galeriModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeGaleriModal() {
+      const m = document.getElementById('galeriModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      document.getElementById('galeriModalImg').src = '';
     }
 
     function renderGaleri() {
@@ -751,17 +858,18 @@
           .filter((k) => k.gambar_url || k.foto_url)
           .map((k) => ({ judul: k.judul, foto_url: k.gambar_url || k.foto_url, aspect_ratio: k.aspect_ratio || '4/3' }));
       }
-      document.getElementById('galeriGrid').innerHTML = rows.map((g) => {
+      GALERI_CACHE = rows;
+      document.getElementById('galeriGrid').innerHTML = rows.map((g, i) => {
         const foto = g.foto_url || g.gambar_url || g.foto || g.url || '';
         const ratio = g.aspect_ratio || '4/3';
         const frameStyle = ratio === 'auto' ? 'min-h-[144px]' : ratioStyle(ratio);
         return `
-          <figure class="rounded-xl overflow-hidden border bg-slate-50">
-            <div style="${frameStyle}" class="w-full bg-slate-200 flex items-center justify-center overflow-hidden">
-              ${foto ? imgTag(foto, 'w-full h-full object-cover', g.judul || 'Galeri', ratio) : ''}
-              <span class="${foto ? 'hidden' : ''} text-xs text-slate-500 px-2 text-center">Foto belum termuat</span>
+          <figure onclick="openGaleriModal(${i})" class="card-elevated rounded-2xl overflow-hidden border border-slate-200/90 bg-white shadow-sm cursor-pointer group">
+            <div style="${frameStyle}" class="relative w-full bg-slate-100 flex items-center justify-center overflow-hidden">
+              ${foto ? imgTag(foto, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105', g.judul || 'Galeri', ratio) : ''}
+              <span class="${foto ? 'hidden' : ''} text-xs text-slate-400 px-2 text-center">Foto belum termuat</span>
             </div>
-            <figcaption class="p-2 text-xs font-medium truncate">${g.judul || 'Galeri'}</figcaption>
+            <figcaption class="p-3 text-xs font-semibold text-slate-800 truncate">${g.judul || 'Galeri'}</figcaption>
           </figure>
         `;
       }).join('');
@@ -921,8 +1029,8 @@
                 Periode ${r.periode || '-'}
               </span>
             </div>
-            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
-              <div class="space-y-2">
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
                 <div class="text-[11px] uppercase tracking-wider font-bold text-theme">Lembaga Desa</div>
                 <h3 class="text-base font-bold text-slate-900 leading-snug">${r.nama || '-'}</h3>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">${r.kegiatan || 'Belum ada keterangan kegiatan.'}</p>
@@ -1338,6 +1446,21 @@
       } catch (e) { toast(e.message); }
     };
 
+    document.getElementById('galeriModal').onclick = (e) => { if (e.target.id === 'galeriModal') closeGaleriModal(); };
+    document.getElementById('galeriModalImg').onerror = function () {
+      if (!this.dataset.fb1 && this.dataset.raw) {
+        this.dataset.fb1 = '1';
+        const id = extractDriveId(this.dataset.raw);
+        this.src = id ? `https://lh3.googleusercontent.com/d/${id}` : this.dataset.raw;
+      }
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeGaleriModal();
+        closeLapakModal();
+        closePdfModal();
+      }
+    });
     document.getElementById('lapakModal').onclick = (e) => { if (e.target.id === 'lapakModal') closeLapakModal(); };
     document.getElementById('pdfModal').onclick = (e) => { if (e.target.id === 'pdfModal') closePdfModal(); };
     document.getElementById('themeSwitcher').onchange = (e) => applyTheme(e.target.value);
