@@ -207,7 +207,7 @@
       <div id="suratHasilSubmit" class="text-sm font-semibold text-emerald-800"></div>
     </section>
 
-    <!-- CEK SURAT (HANYA NOMOR SURAT + NIK + CARI) -->
+    <!-- CEK SURAT -->
     <section id="view-cek_surat" class="hidden space-y-4">
       <div class="no-print bg-white p-6 rounded-2xl border shadow-sm space-y-3">
         <h2 class="text-xl font-bold">Cek Surat</h2>
@@ -422,18 +422,42 @@
       el.textContent = m; el.classList.remove('hidden');
       clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.add('hidden'), 3500);
     };
+    const extractDriveId = (u) => {
+      const s = String(u || '').trim();
+      const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/) || s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : '';
+    };
     const normImg = (u) => {
       const s = String(u || '').trim();
       if (!s) return '';
       if (s.startsWith('data:image/')) return s;
-      const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/) || s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-      return m ? `https://lh3.googleusercontent.com/d/${m[1]}` : s;
+      const id = extractDriveId(s);
+      return id ? `https://lh3.googleusercontent.com/d/${id}` : s;
     };
     const imgTag = (raw, cls, alt = '') => {
       const src = normImg(raw);
       if (!src) return '';
       const safeRaw = String(raw || '').replace(/"/g, '&quot;');
-      return `<img src="${src}" alt="${alt}" referrerpolicy="no-referrer" data-raw="${safeRaw}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.raw;}else{this.classList.add('hidden');}" class="${cls}" />`;
+      return `
+        <img
+          src="${src}"
+          alt="${alt}"
+          referrerpolicy="no-referrer"
+          data-raw="${safeRaw}"
+          onload="this.classList.remove('hidden')"
+          onerror="
+            if (!this.dataset.fb1 && this.dataset.raw) {
+              this.dataset.fb1 = '1';
+              const m = this.dataset.raw.match(/\\/d\\/([a-zA-Z0-9_-]+)/) || this.dataset.raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) || this.dataset.raw.match(/lh3\\.googleusercontent\\.com\\/d\\/([a-zA-Z0-9_-]+)/);
+              this.src = m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w800' : this.dataset.raw;
+            } else {
+              this.classList.add('hidden');
+              if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');
+            }
+          "
+          class="${cls}"
+        />
+      `;
     };
     const toBase64 = (file) => new Promise((res, rej) => {
       if (!file) return res('');
@@ -513,7 +537,8 @@
         return `
           <div class="p-4 rounded-xl border bg-slate-50 flex gap-3 items-start">
             <div class="w-16 h-20 rounded-lg border bg-white shrink-0 overflow-hidden flex items-center justify-center">
-              ${foto ? imgTag(foto, 'w-full h-full object-cover', r.nama || '') : '<span class="text-[10px] text-slate-400 text-center px-1">Belum ada foto</span>'}
+              ${foto ? imgTag(foto, 'w-full h-full object-cover', r.nama || '') : ''}
+              <span class="${foto ? 'hidden' : ''} text-[10px] text-slate-400 text-center px-1">Belum ada foto</span>
             </div>
             <div class="text-xs space-y-0.5 min-w-0">
               <div class="font-bold text-sm text-slate-900 truncate">${r.nama || '-'}</div>
@@ -526,28 +551,53 @@
       }).join('');
     }
 
+    function toggleKegiatanText(btn) {
+      const box = btn.previousElementSibling;
+      if (!box) return;
+      const expanded = !box.classList.contains('line-clamp-3');
+      box.classList.toggle('line-clamp-3', expanded);
+      btn.textContent = expanded ? 'Baca lebih lanjut' : 'Tutup';
+    }
+
     function renderKegiatan() {
       const rows = S.data.kegiatan || [];
-      const card = (k) => `
-        <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
-          ${imgTag(k.gambar_url || k.foto_url || '', 'w-full h-36 object-cover rounded-lg', k.judul || '')}
-          <div class="font-bold">${k.judul || '-'}</div>
-          <p id="keg-txt-${k.id}" class="text-xs text-slate-600 line-clamp-3">${k.isi || k.ringkasan || ''}</p>
-          <button type="button" onclick="document.getElementById('keg-txt-${k.id}').classList.toggle('line-clamp-3')" class="text-xs font-semibold text-theme underline cursor-pointer">Baca lebih lanjut</button>
-        </article>`;
+      const card = (k) => {
+        const foto = k.gambar_url || k.foto_url || k.foto || '';
+        const isi = k.isi || k.ringkasan || '';
+        return `
+          <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
+            <div class="w-full h-36 rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
+              ${foto ? imgTag(foto, 'w-full h-full object-cover', k.judul || '') : ''}
+              <span class="${foto ? 'hidden' : ''} text-xs text-slate-500">Tanpa foto</span>
+            </div>
+            <div class="font-bold">${k.judul || '-'}</div>
+            <p class="text-xs text-slate-600 line-clamp-3 whitespace-pre-line">${isi}</p>
+            <button type="button" onclick="toggleKegiatanText(this)" class="text-xs font-semibold text-theme underline cursor-pointer">Baca lebih lanjut</button>
+          </article>`;
+      };
       document.getElementById('kegiatanGrid').innerHTML = rows.map(card).join('');
       document.getElementById('berandaKegiatanGrid').innerHTML = rows.slice(0, 3).map(card).join('');
     }
 
     function renderGaleri() {
       let rows = S.data.galeri || [];
-      if (!rows.length) rows = (S.data.kegiatan || []).filter((k) => k.gambar_url).map((k) => ({ judul: k.judul, foto_url: k.gambar_url }));
-      document.getElementById('galeriGrid').innerHTML = rows.map((g) => `
-        <figure class="rounded-xl overflow-hidden border bg-slate-50">
-          ${imgTag(g.foto_url || g.gambar_url || '', 'w-full h-36 object-cover', g.judul || 'Galeri')}
-          <figcaption class="p-2 text-xs font-medium truncate">${g.judul || 'Galeri'}</figcaption>
-        </figure>
-      `).join('');
+      if (!rows.length) {
+        rows = (S.data.kegiatan || [])
+          .filter((k) => k.gambar_url || k.foto_url)
+          .map((k) => ({ judul: k.judul, foto_url: k.gambar_url || k.foto_url }));
+      }
+      document.getElementById('galeriGrid').innerHTML = rows.map((g) => {
+        const foto = g.foto_url || g.gambar_url || g.foto || g.url || '';
+        return `
+          <figure class="rounded-xl overflow-hidden border bg-slate-50">
+            <div class="w-full h-36 bg-slate-200 flex items-center justify-center overflow-hidden">
+              ${foto ? imgTag(foto, 'w-full h-full object-cover', g.judul || 'Galeri') : ''}
+              <span class="${foto ? 'hidden' : ''} text-xs text-slate-500 px-2 text-center">Foto belum termuat</span>
+            </div>
+            <figcaption class="p-2 text-xs font-medium truncate">${g.judul || 'Galeri'}</figcaption>
+          </figure>
+        `;
+      }).join('');
     }
 
     function renderAnggaran() {
