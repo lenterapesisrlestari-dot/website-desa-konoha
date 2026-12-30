@@ -24,6 +24,14 @@
       overflow: hidden;
     }
 
+    .card-elevated {
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .card-elevated:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -12px rgba(15, 23, 42, .18);
+    }
+
     #sideDrawer { transform: translateX(-100%); transition: transform .2s ease; }
     #sideDrawer.is-open { transform: translateX(0); }
 
@@ -90,6 +98,24 @@
         </div>
       </div>
       <iframe id="pdfModalFrame" src="" class="w-full flex-1 bg-slate-100"></iframe>
+    </div>
+  </div>
+
+  <!-- Modal Detail Produk Lapak -->
+  <div id="lapakModal" class="no-print fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-5 py-3.5 bg-theme text-white flex items-center justify-between gap-3">
+        <div id="lapakModalTitle" class="font-bold text-sm sm:text-base truncate">Detail Produk</div>
+        <button type="button" onclick="closeLapakModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div id="lapakModalGallery" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div id="lapakModalPrice" class="text-lg font-extrabold text-theme"></div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Produk UMKM Desa</span>
+        </div>
+        <p id="lapakModalDesc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+      </div>
     </div>
   </div>
 
@@ -795,15 +821,52 @@
       document.getElementById('pdfModalFrame').src = '';
     }
 
-    function slideLapak(id, dir) {
+    function setLapakSlide(id, nextIdx) {
       const el = document.getElementById('lapak-track-' + id);
       if (!el) return;
       const total = Number(el.dataset.total || 1);
-      let idx = Number(el.dataset.idx || 0) + dir;
-      if (idx < 0) idx = total - 1;
-      if (idx >= total) idx = 0;
+      const idx = ((nextIdx % total) + total) % total;
       el.dataset.idx = idx;
       el.style.transform = `translateX(-${idx * 100}%)`;
+
+      const dots = document.querySelectorAll(`[data-lapak-dots="${id}"] button`);
+      dots.forEach((d, i) => {
+        d.className = i === idx
+          ? 'w-4 h-1.5 rounded-full bg-white transition-all cursor-pointer'
+          : 'w-1.5 h-1.5 rounded-full bg-white/60 hover:bg-white transition-all cursor-pointer';
+      });
+    }
+
+    function slideLapak(id, dir) {
+      const el = document.getElementById('lapak-track-' + id);
+      if (!el) return;
+      setLapakSlide(id, Number(el.dataset.idx || 0) + dir);
+    }
+
+    function openLapakModal(index) {
+      const r = (MODUL_CACHE.lapak || [])[index];
+      if (!r) return;
+      let imgs = [];
+      try { imgs = JSON.parse(r.foto_urls_json || '[]'); } catch (e) {}
+      if (!imgs.length) imgs = [r.foto_1_url, r.foto_2_url, r.foto_3_url].filter(Boolean);
+      const ratio = r.aspect_ratio || '4/3';
+
+      document.getElementById('lapakModalTitle').textContent = r.nama_produk || 'Detail Produk';
+      document.getElementById('lapakModalPrice').textContent = r.harga || 'Hubungi Admin';
+      document.getElementById('lapakModalDesc').textContent = r.deskripsi || 'Tidak ada deskripsi tambahan.';
+      document.getElementById('lapakModalGallery').innerHTML = (imgs.length ? imgs : ['']).map((u, idx) => `
+        <div style="${ratioStyle(ratio)}" class="rounded-xl overflow-hidden bg-slate-100 border flex items-center justify-center">
+          ${u ? imgTag(u, 'w-full h-full object-cover', `${r.nama_produk || 'Produk'} ${idx + 1}`, ratio) : '<span class="text-xs text-slate-400">Tanpa foto</span>'}
+        </div>
+      `).join('');
+
+      const m = document.getElementById('lapakModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeLapakModal() {
+      const m = document.getElementById('lapakModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
     }
 
     async function renderModul(key) {
@@ -819,6 +882,9 @@
       try { rows = await getApi(`action=listMenuItems&menu=${encodeURIComponent(key)}`); } catch (e) { rows = []; }
       MODUL_CACHE[key] = rows;
       const box = document.getElementById('modulGrid');
+      box.className = (key === 'idm_sdgs')
+        ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
+        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch';
 
       if (!rows.length) {
         box.innerHTML = `<div class="text-sm text-slate-500 col-span-full">Belum ada data.</div>`;
@@ -830,8 +896,8 @@
           const pdf = r.pdf_url || r.pdf_view_url || '';
           const clickAttr = pdf ? `onclick="openPdfModal('${String(r.judul || 'Buku').replace(/'/g, '')}','${pdf}')"` : '';
           return `
-            <article ${clickAttr} class="p-4 rounded-xl border bg-slate-50 space-y-2 ${pdf ? 'cursor-pointer hover:border-theme' : ''}">
-              <div style="${ratioStyle(r.aspect_ratio || '3/4')}" class="w-full rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
+            <article ${clickAttr} class="card-elevated p-4 rounded-2xl border bg-slate-50 space-y-2 ${pdf ? 'cursor-pointer hover:border-theme' : ''}">
+              <div style="${ratioStyle(r.aspect_ratio || '3/4')}" class="w-full rounded-xl overflow-hidden bg-slate-200 flex items-center justify-center">
                 ${r.sampul_url ? imgTag(r.sampul_url, 'w-full h-full object-cover', r.judul || '', r.aspect_ratio || '3/4') : ''}
                 <span class="${r.sampul_url ? 'hidden' : ''} text-xs text-slate-500">Tanpa sampul</span>
               </div>
@@ -845,14 +911,23 @@
 
       if (key === 'lembaga') {
         box.innerHTML = rows.map((r) => `
-          <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
-            <div style="${ratioStyle(r.aspect_ratio || '4/3')}" class="w-full rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
-              ${r.foto_url ? imgTag(r.foto_url, 'w-full h-full object-cover', r.nama || '', r.aspect_ratio || '4/3') : ''}
-              <span class="${r.foto_url ? 'hidden' : ''} text-xs text-slate-500">Tanpa foto</span>
+          <article class="card-elevated rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col shadow-sm">
+            <div class="relative overflow-hidden bg-slate-100 border-b border-slate-100">
+              <div style="${ratioStyle(r.aspect_ratio || '4/3')}" class="w-full flex items-center justify-center">
+                ${r.foto_url ? imgTag(r.foto_url, 'w-full h-full object-cover', r.nama || '', r.aspect_ratio || '4/3') : ''}
+                <span class="${r.foto_url ? 'hidden' : ''} text-xs text-slate-400">Belum ada foto lembaga</span>
+              </div>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900/75 text-white backdrop-blur-sm">
+                Periode ${r.periode || '-'}
+              </span>
             </div>
-            <div class="font-bold text-sm">${r.nama || '-'}</div>
-            <div class="text-xs font-semibold text-theme">Periode: ${r.periode || '-'}</div>
-            <p class="text-xs text-slate-600 whitespace-pre-line">${r.kegiatan || ''}</p>
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <div class="text-[11px] uppercase tracking-wider font-bold text-theme">Lembaga Desa</div>
+                <h3 class="text-base font-bold text-slate-900 leading-snug">${r.nama || '-'}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">${r.kegiatan || 'Belum ada keterangan kegiatan.'}</p>
+              </div>
+            </div>
           </article>
         `).join('');
         return;
@@ -864,25 +939,37 @@
           try { imgs = JSON.parse(r.foto_urls_json || '[]'); } catch (e) {}
           if (!imgs.length) imgs = [r.foto_1_url, r.foto_2_url, r.foto_3_url].filter(Boolean);
           const ratio = r.aspect_ratio || '4/3';
-          const sid = (r.id || i).toString().replace(/[^a-zA-Z0-9_-]/g, '');
+          const sid = (r.id || i).toString().replace(/[^a-zA-Z0-9_-]/g, '') + '_' + i;
           return `
-            <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
-              <div style="${ratioStyle(ratio)}" class="relative w-full rounded-lg overflow-hidden bg-slate-200">
-                <div id="lapak-track-${sid}" data-idx="0" data-total="${Math.max(1, imgs.length)}" class="flex h-full transition-transform duration-200">
+            <article class="card-elevated rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col shadow-sm">
+              <div style="${ratioStyle(ratio)}" class="relative w-full overflow-hidden bg-slate-100 border-b border-slate-100">
+                <div id="lapak-track-${sid}" data-idx="0" data-total="${Math.max(1, imgs.length)}" class="flex h-full transition-transform duration-300 ease-out">
                   ${(imgs.length ? imgs : ['']).map((u) => `
                     <div class="min-w-full h-full flex items-center justify-center">
-                      ${u ? imgTag(u, 'w-full h-full object-cover', r.nama_produk || '', ratio) : '<span class="text-xs text-slate-500">Tanpa foto</span>'}
+                      ${u ? imgTag(u, 'w-full h-full object-cover', r.nama_produk || '', ratio) : '<span class="text-xs text-slate-400">Belum ada foto produk</span>'}
                     </div>
                   `).join('')}
                 </div>
                 ${imgs.length > 1 ? `
-                  <button type="button" onclick="slideLapak('${sid}',-1)" class="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded bg-black/60 text-white text-xs cursor-pointer">‹</button>
-                  <button type="button" onclick="slideLapak('${sid}',1)" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded bg-black/60 text-white text-xs cursor-pointer">›</button>
+                  <button type="button" aria-label="Foto sebelumnya" onclick="slideLapak('${sid}',-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900/65 hover:bg-slate-900/85 text-white text-sm flex items-center justify-center backdrop-blur-sm cursor-pointer">‹</button>
+                  <button type="button" aria-label="Foto berikutnya" onclick="slideLapak('${sid}',1)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900/65 hover:bg-slate-900/85 text-white text-sm flex items-center justify-center backdrop-blur-sm cursor-pointer">›</button>
+                  <div data-lapak-dots="${sid}" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-900/45 backdrop-blur-sm">
+                    ${imgs.map((_, di) => `<button type="button" onclick="setLapakSlide('${sid}',${di})" class="${di === 0 ? 'w-4 h-1.5 rounded-full bg-white transition-all cursor-pointer' : 'w-1.5 h-1.5 rounded-full bg-white/60 hover:bg-white transition-all cursor-pointer'}"></button>`).join('')}
+                  </div>
                 ` : ''}
               </div>
-              <div class="font-bold text-sm">${r.nama_produk || '-'}</div>
-              <div class="text-xs font-bold text-theme">${r.harga || '-'}</div>
-              <p class="text-xs text-slate-600 whitespace-pre-line">${r.deskripsi || ''}</p>
+              <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <h3 class="text-base font-bold text-slate-900 leading-snug">${r.nama_produk || '-'}</h3>
+                  <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-theme text-xs font-extrabold border border-emerald-200/70">
+                    ${r.harga || '-'}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line pt-1">${r.deskripsi || ''}</p>
+                </div>
+                <button type="button" onclick="openLapakModal(${i})" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                  Lihat Detail &amp; Galeri
+                </button>
+              </div>
             </article>`;
         }).join('');
         return;
@@ -893,7 +980,7 @@
           const pdf = r.pdf_url || r.pdf_view_url || '';
           const clickAttr = pdf ? `onclick="openPdfModal('${String(r.nama_produk || 'Produk Hukum').replace(/'/g, '')}','${pdf}')"` : '';
           return `
-            <article ${clickAttr} class="p-4 rounded-xl border bg-slate-50 space-y-1.5 ${pdf ? 'cursor-pointer hover:border-theme' : ''}">
+            <article ${clickAttr} class="card-elevated p-4 rounded-2xl border bg-slate-50 space-y-1.5 ${pdf ? 'cursor-pointer hover:border-theme' : ''}">
               <div class="font-bold text-sm">${r.nama_produk || '-'}</div>
               <div class="text-xs font-semibold text-theme">Nomor: ${r.nomor_surat || '-'}</div>
               <p class="text-xs text-slate-600 whitespace-pre-line">${r.rangkuman || ''}</p>
@@ -905,7 +992,7 @@
 
       if (key === 'idm_sdgs') {
         box.innerHTML = rows.map((r) => `
-          <article class="p-4 rounded-xl border bg-slate-50 space-y-2 text-xs">
+          <article class="p-4 rounded-2xl border bg-slate-50 space-y-2 text-xs">
             <div class="font-bold text-sm text-theme">IDM</div>
             <div><strong>Keterangan:</strong> ${r.idm_keterangan || '-'}</div>
             <div><strong>Kesimpulan:</strong> ${r.idm_kesimpulan || '-'}</div>
@@ -1251,6 +1338,8 @@
       } catch (e) { toast(e.message); }
     };
 
+    document.getElementById('lapakModal').onclick = (e) => { if (e.target.id === 'lapakModal') closeLapakModal(); };
+    document.getElementById('pdfModal').onclick = (e) => { if (e.target.id === 'pdfModal') closePdfModal(); };
     document.getElementById('themeSwitcher').onchange = (e) => applyTheme(e.target.value);
     document.getElementById('btnMenu').onclick = openMenu;
     document.getElementById('btnCloseMenu').onclick = closeMenu;
