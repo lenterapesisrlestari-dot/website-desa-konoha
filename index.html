@@ -265,7 +265,7 @@
         <!-- 1. Background & Teks Berjalan -->
         <div data-panel="bg" class="admin-p space-y-3">
           <h3 class="font-bold">Background Portal, Teks Berjalan &amp; Tema</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input id="bgJudul" placeholder="Judul Portal" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="bgTeks" placeholder="Teks Berjalan" class="border rounded-xl px-3 py-2 text-sm" />
             <select id="bgTema" class="border rounded-xl px-3 py-2 text-sm bg-white">
@@ -275,7 +275,12 @@
               <option value="sunset">Senja Hangat</option>
               <option value="slate">Abu Modern</option>
             </select>
-            <input id="bgFile" type="file" accept="image/*" class="text-xs self-center" />
+            <select id="bgRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="16/9">Rasio Hero 16:9</option>
+              <option value="21/9">Rasio Banner 21:9</option>
+              <option value="4/3">Rasio 4:3</option>
+            </select>
+            <input id="bgFile" type="file" accept="image/*" class="text-xs self-center sm:col-span-2" />
           </div>
           <img id="bgPreview" src="" alt="" referrerpolicy="no-referrer" class="w-full h-36 object-cover rounded-xl border hidden" />
           <button id="btnSaveBg" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Background &amp; Tema</button>
@@ -283,14 +288,20 @@
 
         <!-- 2. Pemerintahan -->
         <div data-panel="pemerintahan" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Pemerintahan (Nama, Jabatan, NIP, TTL, Upload Foto)</h3>
+          <h3 class="font-bold">Pemerintahan (Nama, Jabatan, NIP, TTL, Rasio &amp; Upload Foto Bebas)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="pegId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="pegNama" placeholder="Nama" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="pegJabatan" placeholder="Jabatan (Kepala Desa / Sekdes / Kadus)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="pegNip" placeholder="NIP" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="pegTtl" placeholder="TTL" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="pegFoto" type="file" accept="image/*" class="text-xs self-center" />
+            <input id="pegTtl" placeholder="TTL (Tempat, Tanggal Lahir)" class="border rounded-xl px-3 py-2 text-sm" />
+            <select id="pegRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="3/4">Rasio Foto 3:4 (Portrait)</option>
+              <option value="1/1">Rasio Foto 1:1 (Kotak)</option>
+              <option value="4/3">Rasio Foto 4:3</option>
+              <option value="auto">Rasio Asli (Bebas)</option>
+            </select>
+            <input id="pegFoto" type="file" accept="image/*" class="text-xs self-center sm:col-span-2" />
           </div>
           <div class="flex gap-2">
             <button id="btnSavePegawai" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Pegawai</button>
@@ -306,6 +317,12 @@
             <input id="kegId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="kegJudul" placeholder="Judul Kegiatan" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="kegTanggal" type="date" class="border rounded-xl px-3 py-2 text-sm" />
+            <select id="kegRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="16/9">Rasio 16:9</option>
+              <option value="4/3">Rasio 4:3</option>
+              <option value="1/1">Rasio 1:1</option>
+              <option value="auto">Rasio Asli (Bebas)</option>
+            </select>
             <input id="kegFoto" type="file" accept="image/*" class="text-xs self-center" />
             <textarea id="kegIsi" placeholder="Isi Kegiatan" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
           </div>
@@ -320,8 +337,13 @@
         <div data-panel="anggaran" class="admin-p hidden space-y-4">
           <div class="p-4 rounded-xl border bg-slate-50 space-y-3">
             <h4 class="font-bold text-sm">Banner Foto Menu Anggaran</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input id="angBannerJudul" placeholder="Judul Banner Anggaran" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+              <select id="angBannerRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="21/9">Rasio 21:9</option>
+                <option value="16/9">Rasio 16:9</option>
+                <option value="4/3">Rasio 4:3</option>
+              </select>
               <input id="angBannerFile" type="file" accept="image/*" class="text-xs self-center" />
             </div>
             <img id="angBannerPreview" src="" alt="" referrerpolicy="no-referrer" class="w-full h-32 object-cover rounded-xl border hidden" />
@@ -335,7 +357,12 @@
             <input id="angTahun" placeholder="Tahun (2026)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="angTotal" type="number" placeholder="Anggaran (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="angRealisasi" type="number" placeholder="Realisasi (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="angFoto" type="file" accept="image/*" class="text-xs self-center" />
+            <select id="angRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="16/9">Rasio 16:9</option>
+              <option value="4/3">Rasio 4:3</option>
+              <option value="auto">Rasio Asli (Bebas)</option>
+            </select>
+            <input id="angFoto" type="file" accept="image/*" class="text-xs self-center sm:col-span-3" />
           </div>
           <div class="flex gap-2">
             <button id="btnSaveAnggaran" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Anggaran</button>
@@ -393,7 +420,7 @@
   </main>
 
   <script>
-    const API = 'https://script.google.com/macros/s/AKfycbzemBXeRLABW-P_vVKhzUVhLLMJhlH-Ydr0Fzvlzj3H9A7_wdiIjhZcVFkUHDpZGG5I/exec';
+    const API = 'https://script.google.com/macros/s/AKfycbxJoJdq_0MgmKzLdp-3ZBGzXfKggV9NfXjSy4iGP3zB9vpYNbHJgNn5k9fbIgO9pO3W/exec';
     const THEMES = {
       emerald: { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b' },
       ocean:   { primary: '#075985', dark: '#0c4a6e', accent: '#38bdf8' },
@@ -432,16 +459,24 @@
       if (!s) return '';
       if (s.startsWith('data:image/')) return s;
       const id = extractDriveId(s);
-      return id ? `https://lh3.googleusercontent.com/d/${id}` : s;
+      return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1600` : s;
     };
-    const imgTag = (raw, cls, alt = '') => {
+    const ratioStyle = (ratio) => {
+      const r = String(ratio || '').trim();
+      if (!r || r === 'auto') return '';
+      const clean = r.replace(':', '/');
+      return /^\d+(\.\d+)?\/\d+(\.\d+)?$/.test(clean) ? `aspect-ratio:${clean};` : '';
+    };
+    const imgTag = (raw, cls, alt = '', ratio = '') => {
       const src = normImg(raw);
       if (!src) return '';
       const safeRaw = String(raw || '').replace(/"/g, '&quot;');
+      const styleAttr = ratioStyle(ratio) ? `style="${ratioStyle(ratio)}"` : '';
       return `
         <img
           src="${src}"
           alt="${alt}"
+          ${styleAttr}
           referrerpolicy="no-referrer"
           data-raw="${safeRaw}"
           onload="this.classList.remove('hidden')"
@@ -449,7 +484,7 @@
             if (!this.dataset.fb1 && this.dataset.raw) {
               this.dataset.fb1 = '1';
               const m = this.dataset.raw.match(/\\/d\\/([a-zA-Z0-9_-]+)/) || this.dataset.raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) || this.dataset.raw.match(/lh3\\.googleusercontent\\.com\\/d\\/([a-zA-Z0-9_-]+)/);
-              this.src = m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w800' : this.dataset.raw;
+              this.src = m ? 'https://lh3.googleusercontent.com/d/' + m[1] : this.dataset.raw;
             } else {
               this.classList.add('hidden');
               if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');
@@ -534,10 +569,12 @@
       const rows = S.data.perangkat || [];
       document.getElementById('pegawaiGrid').innerHTML = rows.map((r) => {
         const foto = r.foto_url || r.foto || r.gambar_url || '';
+        const ratio = r.aspect_ratio || '3/4';
+        const frameStyle = ratio === 'auto' ? 'min-h-[80px]' : ratioStyle(ratio);
         return `
           <div class="p-4 rounded-xl border bg-slate-50 flex gap-3 items-start">
-            <div class="w-16 h-20 rounded-lg border bg-white shrink-0 overflow-hidden flex items-center justify-center">
-              ${foto ? imgTag(foto, 'w-full h-full object-cover', r.nama || '') : ''}
+            <div style="${frameStyle}" class="w-20 rounded-lg border bg-white shrink-0 overflow-hidden flex items-center justify-center">
+              ${foto ? imgTag(foto, 'w-full h-full object-cover', r.nama || '', ratio) : ''}
               <span class="${foto ? 'hidden' : ''} text-[10px] text-slate-400 text-center px-1">Belum ada foto</span>
             </div>
             <div class="text-xs space-y-0.5 min-w-0">
@@ -563,11 +600,13 @@
       const rows = S.data.kegiatan || [];
       const card = (k) => {
         const foto = k.gambar_url || k.foto_url || k.foto || '';
+        const ratio = k.aspect_ratio || '16/9';
+        const frameStyle = ratio === 'auto' ? 'min-h-[144px]' : ratioStyle(ratio);
         const isi = k.isi || k.ringkasan || '';
         return `
           <article class="p-4 rounded-xl border bg-slate-50 space-y-2">
-            <div class="w-full h-36 rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
-              ${foto ? imgTag(foto, 'w-full h-full object-cover', k.judul || '') : ''}
+            <div style="${frameStyle}" class="w-full rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
+              ${foto ? imgTag(foto, 'w-full h-full object-cover', k.judul || '', ratio) : ''}
               <span class="${foto ? 'hidden' : ''} text-xs text-slate-500">Tanpa foto</span>
             </div>
             <div class="font-bold">${k.judul || '-'}</div>
@@ -584,14 +623,16 @@
       if (!rows.length) {
         rows = (S.data.kegiatan || [])
           .filter((k) => k.gambar_url || k.foto_url)
-          .map((k) => ({ judul: k.judul, foto_url: k.gambar_url || k.foto_url }));
+          .map((k) => ({ judul: k.judul, foto_url: k.gambar_url || k.foto_url, aspect_ratio: k.aspect_ratio || '4/3' }));
       }
       document.getElementById('galeriGrid').innerHTML = rows.map((g) => {
         const foto = g.foto_url || g.gambar_url || g.foto || g.url || '';
+        const ratio = g.aspect_ratio || '4/3';
+        const frameStyle = ratio === 'auto' ? 'min-h-[144px]' : ratioStyle(ratio);
         return `
           <figure class="rounded-xl overflow-hidden border bg-slate-50">
-            <div class="w-full h-36 bg-slate-200 flex items-center justify-center overflow-hidden">
-              ${foto ? imgTag(foto, 'w-full h-full object-cover', g.judul || 'Galeri') : ''}
+            <div style="${frameStyle}" class="w-full bg-slate-200 flex items-center justify-center overflow-hidden">
+              ${foto ? imgTag(foto, 'w-full h-full object-cover', g.judul || 'Galeri', ratio) : ''}
               <span class="${foto ? 'hidden' : ''} text-xs text-slate-500 px-2 text-center">Foto belum termuat</span>
             </div>
             <figcaption class="p-2 text-xs font-medium truncate">${g.judul || 'Galeri'}</figcaption>
@@ -617,13 +658,16 @@
 
     function renderPembangunan() {
       const rows = S.data.pembangunan || [];
-      document.getElementById('pembangunanGrid').innerHTML = rows.length ? rows.map((p) => `
-        <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
-          ${imgTag(p.foto_url || '', 'w-full h-32 object-cover rounded-lg', p.nama_proyek || '')}
-          <div class="font-bold text-sm">${p.nama_proyek || '-'}</div>
-          <div class="text-xs text-slate-600">Lokasi: ${p.lokasi || '-'} • Status: ${p.status || '-'}</div>
-        </div>
-      `).join('') : `<div class="text-sm text-slate-500">Belum ada data pembangunan.</div>`;
+      document.getElementById('pembangunanGrid').innerHTML = rows.length ? rows.map((p) => {
+        const ratio = p.aspect_ratio || '4/3';
+        return `
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+            ${imgTag(p.foto_url || '', 'w-full object-cover rounded-lg', p.nama_proyek || '', ratio)}
+            <div class="font-bold text-sm">${p.nama_proyek || '-'}</div>
+            <div class="text-xs text-slate-600">Lokasi: ${p.lokasi || '-'} • Status: ${p.status || '-'}</div>
+          </div>
+        `;
+      }).join('') : `<div class="text-sm text-slate-500">Belum ada data pembangunan.</div>`;
     }
 
     function renderBantuan() {
@@ -758,7 +802,7 @@
     async function reviewS(id, keputusan) {
       try {
         const catatan = document.getElementById('note-' + id).value.trim();
-        await postApi({ action: 'reviewSuratSekdesKades', payload: { id, role: S.role, keputusan, catatan, pin: S.pin } });
+        await postApi({ action: 'reviewSuratSekdesKades', role: S.role, pin: S.pin, payload: { id, role: S.role, keputusan, catatan, pin: S.pin } });
         S.arsip = await getApi(`action=arsipSurat&role=${encodeURIComponent(S.role)}&pin=${encodeURIComponent(S.pin)}`);
         renderQueue(); toast('Status surat diperbarui.');
       } catch (e) { toast(e.message); }
@@ -767,7 +811,7 @@
     function renderAdminLists() {
       document.getElementById('adminPegawaiList').innerHTML = (S.data.perangkat || []).map((r, i) => `
         <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div><strong>${r.nama || '-'}</strong> • ${r.jabatan || '-'} • NIP: ${r.nip || '-'}</div>
+          <div><strong>${r.nama || '-'}</strong> • ${r.jabatan || '-'} • NIP: ${r.nip || '-'} • TTL: ${r.ttl || '-'}</div>
           <div class="flex gap-2">
             <button type="button" onclick="editPeg(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
             <button type="button" onclick="delItem('perangkat','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
@@ -806,14 +850,14 @@
       `).join('');
     }
 
-    function editPeg(i) { const r = S.data.perangkat[i]; pegId.value = r.id || ''; pegNama.value = r.nama || ''; pegJabatan.value = r.jabatan || ''; pegNip.value = r.nip || ''; pegTtl.value = r.ttl || ''; }
-    function editKeg(i) { const k = S.data.kegiatan[i]; kegId.value = k.id || ''; kegJudul.value = k.judul || ''; kegTanggal.value = k.tanggal || ''; kegIsi.value = k.isi || k.ringkasan || ''; }
-    function editAng(i) { const a = S.data.anggaran[i]; angId.value = a.id || ''; angUraian.value = a.uraian || ''; angTahun.value = a.tahun || ''; angTotal.value = a.anggaran || ''; angRealisasi.value = a.realisasi || ''; }
+    function editPeg(i) { const r = S.data.perangkat[i]; pegId.value = r.id || ''; pegNama.value = r.nama || ''; pegJabatan.value = r.jabatan || ''; pegNip.value = r.nip || ''; pegTtl.value = r.ttl || ''; if (r.aspect_ratio) pegRatio.value = r.aspect_ratio; }
+    function editKeg(i) { const k = S.data.kegiatan[i]; kegId.value = k.id || ''; kegJudul.value = k.judul || ''; kegTanggal.value = k.tanggal || ''; kegIsi.value = k.isi || k.ringkasan || ''; if (k.aspect_ratio) kegRatio.value = k.aspect_ratio; }
+    function editAng(i) { const a = S.data.anggaran[i]; angId.value = a.id || ''; angUraian.value = a.uraian || ''; angTahun.value = a.tahun || ''; angTotal.value = a.anggaran || ''; angRealisasi.value = a.realisasi || ''; if (a.aspect_ratio) angRatio.value = a.aspect_ratio; }
     function editBan(i) { const b = S.data.menuBantuan[i]; banId.value = b.id || ''; banJudul.value = b.judul || ''; banKuota.value = b.kuota || ''; banSyarat.value = b.syarat || ''; banKategori.value = b.kategori || ''; banDeskripsi.value = b.deskripsi || ''; }
 
     async function delItem(menu, id) {
       try {
-        await postApi({ action: 'deleteMenuItem', menu, id, pin: S.pin });
+        await postApi({ action: 'deleteMenuItem', menu, id, role: S.role, pin: S.pin });
         await loadAll(); toast('Data dihapus.');
       } catch (e) { toast(e.message); }
     }
@@ -851,39 +895,39 @@
     document.getElementById('btnSaveBg').onclick = async () => {
       try {
         const foto = await toBase64(bgFile.files[0]);
-        if (foto) await postApi({ action: 'uploadHeroBackground', pin: S.pin, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
-        await postApi({ action: 'saveProfil', pin: S.pin, payload: { banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), tema_warna: bgTema.value } });
+        if (foto) await postApi({ action: 'uploadHeroBackground', role: S.role, pin: S.pin, aspect_ratio: bgRatio.value, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
+        await postApi({ action: 'saveProfil', role: S.role, pin: S.pin, payload: { banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), tema_warna: bgTema.value, banner_ratio: bgRatio.value } });
         await loadAll(); toast('Background & tema tersimpan.');
       } catch (e) { toast(e.message); }
     };
     document.getElementById('btnSavePegawai').onclick = async () => {
       try {
-        await postApi({ action: 'savePegawaiWithPhoto', pin: S.pin, foto_base64: await toBase64(pegFoto.files[0]), payload: { id: pegId.value.trim(), nama: pegNama.value.trim(), jabatan: pegJabatan.value.trim(), nip: pegNip.value.trim(), ttl: pegTtl.value.trim() } });
+        await postApi({ action: 'savePegawaiWithPhoto', role: S.role, pin: S.pin, aspect_ratio: pegRatio.value, foto_base64: await toBase64(pegFoto.files[0]), payload: { id: pegId.value.trim(), nama: pegNama.value.trim(), jabatan: pegJabatan.value.trim(), nip: pegNip.value.trim(), ttl: pegTtl.value.trim(), aspect_ratio: pegRatio.value } });
         btnResetPegawai.click(); await loadAll(); toast('Pegawai tersimpan.');
       } catch (e) { toast(e.message); }
     };
     document.getElementById('btnSaveKegiatan').onclick = async () => {
       try {
-        await postApi({ action: 'saveKegiatanAndGaleri', pin: S.pin, foto_base64: await toBase64(kegFoto.files[0]), payload: { id: kegId.value.trim(), judul: kegJudul.value.trim(), tanggal: kegTanggal.value, isi: kegIsi.value.trim(), ringkasan: kegIsi.value.trim().slice(0,120), aktif: true } });
+        await postApi({ action: 'saveKegiatanAndGaleri', role: S.role, pin: S.pin, aspect_ratio: kegRatio.value, foto_base64: await toBase64(kegFoto.files[0]), payload: { id: kegId.value.trim(), judul: kegJudul.value.trim(), tanggal: kegTanggal.value, isi: kegIsi.value.trim(), ringkasan: kegIsi.value.trim().slice(0,120), aspect_ratio: kegRatio.value, aktif: true } });
         btnResetKegiatan.click(); await loadAll(); toast('Kegiatan tersimpan & dipost ke Galeri.');
       } catch (e) { toast(e.message); }
     };
     document.getElementById('btnSaveAngBanner').onclick = async () => {
       try {
         const foto = await toBase64(angBannerFile.files[0]);
-        await postApi({ action: 'uploadBannerAnggaran', pin: S.pin, judul: angBannerJudul.value.trim(), foto_base64: foto });
+        await postApi({ action: 'uploadBannerAnggaran', role: S.role, pin: S.pin, aspect_ratio: angBannerRatio.value, judul: angBannerJudul.value.trim(), foto_base64: foto });
         await loadAll(); toast('Banner Anggaran tersimpan.');
       } catch (e) { toast(e.message); }
     };
     document.getElementById('btnSaveAnggaran').onclick = async () => {
       try {
-        await postApi({ action: 'saveAnggaranItem', pin: S.pin, foto_base64: await toBase64(angFoto.files[0]), payload: { id: angId.value.trim(), uraian: angUraian.value.trim(), tahun: angTahun.value.trim() || new Date().getFullYear(), anggaran: Number(angTotal.value || 0), realisasi: Number(angRealisasi.value || 0) } });
+        await postApi({ action: 'saveAnggaranItem', role: S.role, pin: S.pin, aspect_ratio: angRatio.value, foto_base64: await toBase64(angFoto.files[0]), payload: { id: angId.value.trim(), uraian: angUraian.value.trim(), tahun: angTahun.value.trim() || new Date().getFullYear(), anggaran: Number(angTotal.value || 0), realisasi: Number(angRealisasi.value || 0), aspect_ratio: angRatio.value } });
         btnResetAnggaran.click(); await loadAll(); toast('Anggaran tersimpan.');
       } catch (e) { toast(e.message); }
     };
     document.getElementById('btnSaveBantuan').onclick = async () => {
       try {
-        await postApi({ action: 'saveMenuBantuan', pin: S.pin, payload: { id: banId.value.trim(), judul: banJudul.value.trim(), kuota: banKuota.value.trim(), syarat: banSyarat.value.trim(), kategori: banKategori.value.trim(), deskripsi: banDeskripsi.value.trim(), aktif: true } });
+        await postApi({ action: 'saveMenuBantuan', role: S.role, pin: S.pin, payload: { id: banId.value.trim(), judul: banJudul.value.trim(), kuota: banKuota.value.trim(), syarat: banSyarat.value.trim(), kategori: banKategori.value.trim(), deskripsi: banDeskripsi.value.trim(), aktif: true } });
         btnResetBantuan.click(); await loadAll(); toast('Bantuan tersimpan.');
       } catch (e) { toast(e.message); }
     };
@@ -892,7 +936,7 @@
         const menu = document.getElementById('adminModulKey').value;
         const payload = { id: adminModulId.value.trim() };
         document.querySelectorAll('#adminModulFields [data-mf]').forEach((i) => payload[i.dataset.mf] = i.value.trim());
-        await postApi({ action: 'saveMenuItem', menu, pin: S.pin, payload });
+        await postApi({ action: 'saveMenuItem', menu, role: S.role, pin: S.pin, payload });
         btnResetModulKhusus.click(); await loadAdminModulList(); toast('Data modul tersimpan.');
       } catch (e) { toast(e.message); }
     };
