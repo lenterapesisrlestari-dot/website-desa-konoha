@@ -939,34 +939,44 @@
     function setHeaderLogo(rawUrl) {
       const img = document.getElementById('headerLogo');
       const fb = document.getElementById('headerLogoFallback');
-      let cached = '';
-      try { cached = localStorage.getItem(LOGO_CACHE_KEY) || ''; } catch (e) {}
-      const raw = String(rawUrl || '').trim() || cached;
+      const raw = String(rawUrl || '').trim();
       const id = extractDriveId(raw);
+
+      // Jika URL adalah data:image (misal baru upload di sesi ini), tampilkan langsung
+      if (raw.startsWith('data:image/')) {
+        img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
+        img.onerror = () => { img.classList.add('hidden'); fb.classList.remove('hidden'); };
+        img.src = raw;
+        return;
+      }
+
+      // Gunakan satu sumber URL Drive yang konsisten lintas akun (tanpa localStorage cache agar akun lain tidak nyangkut logo lama)
       const candidates = [
         id ? `https://drive.google.com/thumbnail?id=${id}&sz=w512` : '',
-        normImg(raw),
+        id ? `https://lh3.googleusercontent.com/d/${id}` : '',
         id ? `https://drive.google.com/uc?export=view&id=${id}` : '',
-        id ? `https://images.weserv.nl/?url=${encodeURIComponent('drive.google.com/uc?export=view&id=' + id)}` : '',
-        cached && cached !== raw ? normImg(cached) : ''
+        raw && !id ? raw : ''
       ].filter(Boolean);
 
       if (!candidates.length) {
         img.classList.add('hidden'); fb.classList.remove('hidden'); return;
       }
+
       let idx = 0;
       img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
       img.onerror = () => {
         idx += 1;
-        if (idx < candidates.length) img.src = candidates[idx];
-        else if (img.src && img.src.startsWith('data:image/')) { img.classList.remove('hidden'); fb.classList.add('hidden'); }
-        else { img.classList.add('hidden'); fb.classList.remove('hidden'); }
+        if (idx < candidates.length) {
+          img.src = candidates[idx];
+        } else {
+          img.classList.add('hidden'); fb.classList.remove('hidden');
+        }
       };
       img.src = candidates[0];
     }
 
     async function loadAll() {
-      const boot = await getApi('action=bootstrap');
+      const boot = await getApi('action=bootstrap&_t=' + Date.now());
       S.data = boot;
       const p = boot.profil || {};
       applyTheme(p.tema_warna || 'emerald');
@@ -986,7 +996,6 @@
       const subEl = document.getElementById('footerSub');
       if (subEl) subEl.innerHTML = `© ${yr} SID Desa ${namaDesa} • Dikembangkan untuk layanan administrasi &amp; transparansi desa.`;
 
-      if (p.logo_url) saveLogoCache(p.logo_url);
       setHeaderLogo(p.logo_url || '');
 
       if (p.banner_url) {
@@ -1668,7 +1677,7 @@
         if (logoB64) {
           setHeaderLogo(logoB64);
           const up = await postApi({ action: 'uploadLogoDesa', role: S.role, pin: S.pin, foto_base64: logoB64 });
-          if (up && up.logo_url) saveLogoCache(up.logo_url);
+          
         }
         if (foto) {
           await postApi({ action: 'uploadHeroBackground', role: S.role, pin: S.pin, aspect_ratio: bgRatio.value, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
