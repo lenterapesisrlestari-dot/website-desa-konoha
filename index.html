@@ -773,7 +773,7 @@
             if (!this.dataset.fb1 && this.dataset.raw) {
               this.dataset.fb1 = '1';
               const m = this.dataset.raw.match(/\\/d\\/([a-zA-Z0-9_-]+)/) || this.dataset.raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) || this.dataset.raw.match(/lh3\\.googleusercontent\\.com\\/d\\/([a-zA-Z0-9_-]+)/);
-              this.src = m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200' : this.dataset.raw;
+              if (m) { this.src = 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200'; } else { this.src = this.dataset.raw; }
             } else {
               this.classList.add('hidden');
               if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');
@@ -944,9 +944,10 @@
       const raw = String(rawUrl || '').trim() || cached;
       const id = extractDriveId(raw);
       const candidates = [
-        normImg(raw),
         id ? `https://drive.google.com/thumbnail?id=${id}&sz=w512` : '',
+        normImg(raw),
         id ? `https://drive.google.com/uc?export=view&id=${id}` : '',
+        id ? `https://images.weserv.nl/?url=${encodeURIComponent('drive.google.com/uc?export=view&id=' + id)}` : '',
         cached && cached !== raw ? normImg(cached) : ''
       ].filter(Boolean);
 
@@ -1387,8 +1388,26 @@
     }
 
     function initSurat() {
-      const srvSchemas = S.data.suratSchemas;
-      const schemas = (srvSchemas && Object.keys(srvSchemas).length) ? srvSchemas : FALLBACK_SURAT_SCHEMAS;
+      const srvSchemas = S.data.suratSchemas || {};
+      const baseKeys = Object.keys(FALLBACK_SURAT_SCHEMAS);
+      const schemas = {};
+      // Selalu muat 12 skema surat lengkap lebih dulu, lalu merge field/meta dari server jika ada
+      baseKeys.forEach((k) => {
+        const fb = FALLBACK_SURAT_SCHEMAS[k] || {};
+        const sv = srvSchemas[k] || {};
+        schemas[k] = {
+          ...fb,
+          ...sv,
+          judul: sv.judul || fb.judul || k,
+          tier: sv.tier || fb.tier || 'minimal',
+          ttd_mode: sv.ttd_mode || fb.ttd_mode || 'pemohon_kades',
+          fields: (Array.isArray(sv.fields) && sv.fields.length) ? sv.fields : (fb.fields || [])
+        };
+      });
+      Object.keys(srvSchemas).forEach((k) => {
+        if (!schemas[k]) schemas[k] = srvSchemas[k];
+      });
+
       const sel = document.getElementById('suratJenis');
       const prev = sel.value;
       sel.innerHTML = Object.keys(schemas).map((k) => {
