@@ -3,175 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SID Desa Konoha</title>
+  <title>SID Desa Konoha - Portal Layanan &amp; Kegiatan</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --theme-primary: #065f46;
       --theme-primary-dark: #064e3b;
       --theme-accent: #f59e0b;
     }
-    .bg-theme { background-color: var(--theme-primary) !important; }
-    .bg-theme-dark { background-color: var(--theme-primary-dark) !important; }
-    .text-theme { color: var(--theme-primary) !important; }
-    .border-theme { border-color: var(--theme-primary) !important; }
-    .bg-theme-accent { background-color: var(--theme-accent) !important; }
-
-    .line-clamp-3 {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-elevated {
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-    }
-    .card-elevated:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px -12px rgba(15, 23, 42, .18);
-    }
-
-    #sideDrawer { transform: translateX(-100%); transition: transform .2s ease; }
-    #sideDrawer.is-open { transform: translateX(0); }
-
-    #cartDrawer { transform: translateX(100%); transition: transform .22s ease; }
-    #cartDrawer.is-open { transform: translateX(0); }
-
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
-      #suratDownloadCard { box-shadow: none !important; border: none !important; padding: 0 !important; }
-    }
+    .bg-theme { background-color: var(--theme-primary); }
+    .bg-theme-dark { background-color: var(--theme-primary-dark); }
+    .bg-theme-accent { background-color: var(--theme-accent); }
+    .text-theme { color: var(--theme-primary); }
+    .border-theme { border-color: var(--theme-primary); }
+    .drawer { transform: translateX(-100%); transition: transform .25s ease; }
+    .drawer.is-open { transform: translateX(0); }
+    .cart-drawer { transform: translateX(100%); transition: transform .25s ease; }
+    .cart-drawer.is-open { transform: translateX(0); }
+    .card-elevated { transition: transform .2s ease, box-shadow .2s ease; }
+    .card-elevated:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(15, 23, 42, .22); }
+    @media print { .no-print { display: none !important; } body { background: #fff !important; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
+  <!-- Toast -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
+
   <!-- Header -->
   <header class="no-print sticky top-0 z-30 bg-theme text-white shadow">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <button id="btnMenu" type="button" aria-label="Buka Menu" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer">☰</button>
-        <div class="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center overflow-hidden shrink-0">
+        <button id="btnMenu" type="button" class="px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-semibold cursor-pointer">☰ Menu</button>
+        <div class="w-10 h-10 rounded-full bg-white/15 border border-white/30 flex items-center justify-center overflow-hidden shrink-0">
           <img id="headerLogo" src="" alt="Logo Desa" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden" />
           <span id="headerLogoFallback" class="text-[10px] font-extrabold tracking-tight text-white">DESA</span>
         </div>
         <div class="truncate">
-          <div id="headerTitle" class="font-bold truncate">DESA KONOHA</div>
-          <div class="text-[11px] text-white/80 truncate">Pemerintahan Kabupaten Konoha</div>
+          <div id="headerTitle" class="font-bold text-base sm:text-lg leading-tight truncate">DESA KONOHA</div>
+          <div class="text-[11px] text-white/80 truncate">Sistem Informasi Desa</div>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <select id="themeSwitcher" aria-label="Tema Warna"
-          class="hidden sm:block rounded-lg bg-white/15 text-white text-xs px-2.5 py-1.5 border border-white/20 cursor-pointer">
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openCart()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <span>Keranjang</span>
+          <span id="headerCartBadge" class="px-1.5 py-0.5 rounded-full bg-theme-accent text-slate-950 font-extrabold">0</span>
+        </button>
+        <select id="themeSwitcher" class="bg-white/15 text-white text-xs rounded-lg px-2.5 py-1.5 border border-white/25 cursor-pointer">
           <option value="emerald" class="text-slate-900">Hijau Desa</option>
           <option value="ocean" class="text-slate-900">Biru Pesisir</option>
           <option value="royal" class="text-slate-900">Biru Tua</option>
           <option value="sunset" class="text-slate-900">Senja Hangat</option>
           <option value="slate" class="text-slate-900">Abu Modern</option>
         </select>
-        <button type="button" onclick="nav('cek_surat')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-semibold cursor-pointer">Cek Surat</button>
-        <button type="button" onclick="nav('surat')" class="px-3 py-1.5 rounded-lg bg-theme-accent text-slate-950 text-xs sm:text-sm font-bold cursor-pointer">Buat Surat</button>
-        <button type="button" onclick="nav('admin')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-semibold cursor-pointer">Admin</button>
       </div>
     </div>
   </header>
 
-  <!-- Drawer Menu Tersembunyi -->
-  <div id="drawerBg" class="no-print fixed inset-0 z-40 bg-black/50 hidden"></div>
-  <aside id="sideDrawer" class="no-print fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
-    <div class="p-4 bg-theme text-white flex justify-between items-center">
-      <div class="font-bold">Menu Desa Konoha</div>
-      <button id="btnCloseMenu" type="button" class="px-2 py-1 rounded bg-white/15 cursor-pointer">✕</button>
+  <!-- Drawer Navigasi -->
+  <div id="drawerBg" class="no-print fixed inset-0 z-40 bg-black/40 hidden"></div>
+  <aside id="sideDrawer" class="no-print drawer fixed top-0 left-0 bottom-0 z-50 w-72 bg-white shadow-2xl p-4 flex flex-col gap-1 overflow-y-auto">
+    <div class="flex items-center justify-between pb-3 mb-2 border-b">
+      <span class="font-bold text-theme">Menu Desa</span>
+      <button id="btnCloseMenu" type="button" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold cursor-pointer">✕</button>
     </div>
-    <nav id="drawerList" class="p-3 space-y-1 text-sm overflow-y-auto flex-1"></nav>
+    <div id="drawerList" class="space-y-1 text-sm"></div>
   </aside>
 
-  <!-- Drawer Keranjang Lapak Desa -->
-  <div id="cartBg" class="no-print fixed inset-0 z-40 bg-black/55 hidden"></div>
-  <aside id="cartDrawer" class="no-print fixed top-0 right-0 z-50 h-full w-96 max-w-[92vw] bg-white shadow-2xl flex flex-col">
-    <div class="p-4 bg-theme text-white flex items-center justify-between gap-2">
+  <!-- Drawer Keranjang Lapak -->
+  <div id="cartBg" class="no-print fixed inset-0 z-40 bg-black/45 hidden"></div>
+  <aside id="cartDrawer" class="no-print cart-drawer fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col">
+    <div class="px-5 py-4 bg-theme text-white flex items-center justify-between">
       <div>
-        <div class="font-bold">Keranjang Lapak Desa</div>
-        <div class="text-xs text-white/80">Pesanan dikirim ke WA 082122935162</div>
+        <div class="font-bold text-base">Keranjang Lapak Desa</div>
+        <div id="cartTotalQty" class="text-xs text-white/80">0 item</div>
       </div>
       <button type="button" onclick="closeCart()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
     </div>
-
-    <div id="cartItemsList" class="p-4 space-y-3 overflow-y-auto flex-1 text-sm"></div>
-
+    <div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
     <div class="p-4 border-t bg-slate-50 space-y-3">
-      <div class="grid grid-cols-1 gap-2">
-        <input id="buyerName" placeholder="Nama pembeli (opsional)" class="border rounded-xl px-3 py-2 text-xs bg-white" />
-        <input id="buyerNote" placeholder="Catatan alamat / pengiriman (opsional)" class="border rounded-xl px-3 py-2 text-xs bg-white" />
+      <div class="flex items-center justify-between text-sm font-bold">
+        <span>Total Harga</span>
+        <span id="cartTotalPrice" class="text-theme text-base">Rp 0</span>
       </div>
-      <div class="rounded-xl bg-white border p-3 space-y-1 text-xs">
-        <div class="flex items-center justify-between text-slate-600">
-          <span>Total Pesanan</span>
-          <span id="cartTotalQty" class="font-bold text-slate-900">0 item</span>
-        </div>
-        <div class="flex items-center justify-between text-sm font-extrabold text-theme pt-1 border-t">
-          <span>Total Harga</span>
-          <span id="cartTotalPrice">Rp 0</span>
-        </div>
-      </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="clearCart()" class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
-          Kosongkan
-        </button>
-        <button type="button" onclick="checkoutCartWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow cursor-pointer">
-          Pesan via WhatsApp
-        </button>
+      <input id="buyerName" placeholder="Nama pembeli (opsional)" class="w-full border rounded-xl px-3 py-2 text-xs bg-white" />
+      <input id="buyerNote" placeholder="Catatan / alamat kirim (opsional)" class="w-full border rounded-xl px-3 py-2 text-xs bg-white" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="clearCart()" class="py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">Kosongkan</button>
+        <button type="button" onclick="checkoutCartWhatsApp()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">Pesan via WA</button>
       </div>
     </div>
   </aside>
 
-  <!-- Toast -->
-  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-sm shadow-lg"></div>
-
-  <!-- Modal Baca PDF -->
-  <div id="pdfModal" class="no-print fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 bg-theme text-white flex items-center justify-between gap-2">
+  <!-- Modal PDF Viewer (Baca Saja) -->
+  <div id="pdfModal" class="no-print fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3 bg-theme text-white flex flex-wrap items-center justify-between gap-2">
         <div id="pdfModalTitle" class="font-bold text-sm truncate">Dokumen PDF</div>
         <div class="flex items-center gap-2">
-          <a id="pdfModalExternal" href="#" target="_blank" rel="noopener" class="px-3 py-1 rounded bg-white/15 text-xs font-semibold">Buka Tab Baru</a>
-          <button type="button" onclick="closePdfModal()" class="px-2.5 py-1 rounded bg-white/15 text-xs font-bold cursor-pointer">✕</button>
+          <button id="pdfPrevPage" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">‹ Prev</button>
+          <span id="pdfPageInfo" class="text-xs font-semibold px-1">- / -</span>
+          <button id="pdfNextPage" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">Next ›</button>
+          <button type="button" onclick="closePdfModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
         </div>
       </div>
-      <iframe id="pdfModalFrame" src="" class="w-full flex-1 bg-slate-100"></iframe>
+      <div id="pdfCanvasWrap" class="flex-1 overflow-auto bg-slate-200 p-4 flex flex-col items-center justify-start">
+        <div id="pdfStatus" class="text-sm text-slate-600 py-8">Memuat dokumen...</div>
+        <canvas id="pdfCanvas" class="hidden shadow-lg bg-white rounded max-w-full"></canvas>
+        <iframe id="pdfModalFrame" src="" class="hidden w-full h-full rounded border bg-white"></iframe>
+      </div>
     </div>
   </div>
 
   <!-- Modal Detail Produk Lapak -->
   <div id="lapakModal" class="no-print fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl border border-slate-200">
+    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 bg-theme text-white flex items-center justify-between gap-3">
         <div id="lapakModalTitle" class="font-bold text-sm sm:text-base truncate">Detail Produk</div>
         <button type="button" onclick="closeLapakModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
       </div>
-      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-        <div id="lapakModalGallery" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-          <div id="lapakModalPrice" class="text-lg font-extrabold text-theme"></div>
-          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Produk UMKM Desa</span>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div id="lapakModalGallery" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <span id="lapakModalPrice" class="px-3 py-1 rounded-lg bg-emerald-50 text-theme font-extrabold text-sm border border-emerald-200">Rp 0</span>
+          <button id="lapakModalAddCart" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-xs font-bold cursor-pointer">+ Tambah ke Keranjang</button>
         </div>
-        <p id="lapakModalDesc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
-        <div class="pt-2 flex flex-wrap gap-2">
-          <button id="lapakModalAddCart" type="button" class="flex-1 py-2.5 rounded-xl bg-theme text-white text-xs font-extrabold cursor-pointer">
-            + Tambah ke Keranjang
-          </button>
-          <button type="button" onclick="closeLapakModal(); openCart();" class="px-4 py-2.5 rounded-xl border border-theme text-theme text-xs font-bold cursor-pointer">
-            Buka Keranjang
-          </button>
-        </div>
+        <p id="lapakModalDesc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
       </div>
     </div>
   </div>
 
   <!-- Modal Detail Kegiatan -->
-  <div id="kegiatanModal" class="no-print fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+  <div id="kegiatanModal" class="no-print fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 bg-theme text-white flex items-center justify-between gap-3">
         <div id="kegiatanModalTitle" class="font-bold text-sm sm:text-base truncate">Detail Kegiatan</div>
         <button type="button" onclick="closeKegiatanModal()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
@@ -696,6 +662,7 @@
   <script>
     const API = 'https://script.google.com/macros/s/AKfycbwE6g05nA9ZIHKE_zisMiy_sgvsT9xxJtpQxbLCom27yb9g3eAFIj_2xeJrCKnw-4Yk/exec';
     const ADMIN_WA = '6282122935162';
+    const LOGO_CACHE_KEY = 'sid_logo_cache_v1';
     const THEMES = {
       emerald: { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b' },
       ocean:   { primary: '#075985', dark: '#0c4a6e', accent: '#38bdf8' },
@@ -713,6 +680,9 @@
     const MODUL_CACHE = { perpustakaan: [], lembaga: [], lapak: [], produk_hukum: [], idm_sdgs: [] };
     let GALERI_CACHE = [];
     let CART = [];
+    let PDF_DOC = null;
+    let PDF_PAGE = 1;
+    let PDF_RENDER_TOKEN = 0;
     const S = { data: {}, pin: '', role: 'sekdes', arsip: [] };
 
     const toast = (m) => {
@@ -738,7 +708,21 @@
       if (!s) return '';
       if (s.startsWith('data:image/')) return s;
       const id = extractDriveId(s);
-      return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1600` : s;
+      return id ? `https://lh3.googleusercontent.com/d/${id}` : s;
+    };
+    const toDriveDirectPdfUrl = (u) => {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      const id = extractDriveId(s);
+      if (id) return `https://drive.google.com/uc?export=download&id=${id}`;
+      return s;
+    };
+    const toDrivePreviewUrl = (u) => {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      const id = extractDriveId(s);
+      if (id) return `https://drive.google.com/file/d/${id}/preview`;
+      return s.replace(/\/view(\?.*)?$/i, '/preview');
     };
     const ratioStyle = (ratio) => {
       const r = String(ratio || '').trim();
@@ -763,7 +747,7 @@
             if (!this.dataset.fb1 && this.dataset.raw) {
               this.dataset.fb1 = '1';
               const m = this.dataset.raw.match(/\\/d\\/([a-zA-Z0-9_-]+)/) || this.dataset.raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) || this.dataset.raw.match(/lh3\\.googleusercontent\\.com\\/d\\/([a-zA-Z0-9_-]+)/);
-              this.src = m ? 'https://lh3.googleusercontent.com/d/' + m[1] : this.dataset.raw;
+              this.src = m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200' : this.dataset.raw;
             } else {
               this.classList.add('hidden');
               if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');
@@ -809,7 +793,9 @@
     function renderCartBadge() {
       const totalQty = CART.reduce((acc, it) => acc + Number(it.qty || 1), 0);
       const badge = document.getElementById('cartBadgeCount');
+      const hBadge = document.getElementById('headerCartBadge');
       if (badge) badge.textContent = String(totalQty);
+      if (hBadge) hBadge.textContent = String(totalQty);
     }
     function addLapakToCart(index) {
       const r = (MODUL_CACHE.lapak || [])[index];
@@ -820,17 +806,8 @@
       const price = parseRupiah(r.harga);
       const key = String(r.id || `${r.nama_produk || ''}_${price}`);
       const existing = CART.find((it) => it.key === key);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        CART.push({
-          key,
-          name: r.nama_produk || 'Produk Desa',
-          price,
-          foto: imgs[0] || '',
-          qty: 1
-        });
-      }
+      if (existing) existing.qty += 1;
+      else CART.push({ key, name: r.nama_produk || 'Produk Desa', price, foto: imgs[0] || '', qty: 1 });
       saveCart();
       toast(`"${r.nama_produk || 'Produk'}" masuk ke keranjang.`);
     }
@@ -841,15 +818,10 @@
       if (it.qty <= 0) CART.splice(idx, 1);
       saveCart();
     }
-    function removeCartItem(idx) {
-      CART.splice(idx, 1);
-      saveCart();
-    }
+    function removeCartItem(idx) { CART.splice(idx, 1); saveCart(); }
     function clearCart() {
       if (!CART.length) return;
-      CART = [];
-      saveCart();
-      toast('Keranjang dikosongkan.');
+      CART = []; saveCart(); toast('Keranjang dikosongkan.');
     }
     function renderCartDrawer() {
       const list = document.getElementById('cartItemsList');
@@ -857,7 +829,6 @@
       const totalPrice = CART.reduce((acc, it) => acc + Number(it.price || 0) * Number(it.qty || 1), 0);
       document.getElementById('cartTotalQty').textContent = `${totalQty} item`;
       document.getElementById('cartTotalPrice').textContent = formatRupiah(totalPrice);
-
       if (!CART.length) {
         list.innerHTML = `<div class="text-center text-slate-400 py-12">Keranjang masih kosong.<br/><span class="text-xs">Klik "+ Keranjang" pada produk Lapak Desa.</span></div>`;
         return;
@@ -888,32 +859,22 @@
       const note = document.getElementById('buyerNote').value.trim();
       const totalQty = CART.reduce((acc, it) => acc + Number(it.qty || 1), 0);
       const totalPrice = CART.reduce((acc, it) => acc + Number(it.price || 0) * Number(it.qty || 1), 0);
-
-      const lines = [
-        `Halo Admin Lapak Desa ${namaDesa}, saya ingin memesan:`,
-        ''
-      ];
+      const lines = [`Halo Admin Lapak Desa ${namaDesa}, saya ingin memesan:`, ''];
       CART.forEach((it, idx) => {
         const sub = Number(it.price || 0) * Number(it.qty || 1);
         lines.push(`${idx + 1}. ${it.name} (${it.qty}x @ ${formatRupiah(it.price)}) = ${formatRupiah(sub)}`);
       });
-      lines.push('');
-      lines.push(`Total Pesanan: ${totalQty} item`);
-      lines.push(`Total Harga: ${formatRupiah(totalPrice)}`);
+      lines.push('', `Total Pesanan: ${totalQty} item`, `Total Harga: ${formatRupiah(totalPrice)}`);
       if (buyer) lines.push(`Pembeli: ${buyer}`);
       if (note) lines.push(`Catatan: ${note}`);
-
-      const url = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(lines.join('\n'))}`;
-      window.open(url, '_blank', 'noopener');
+      window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
     }
 
     function copyContactInfo() {
       const text = 'WhatsApp: 082122935162 | Email: erwinkosasih19@gmail.com | Hak Cipta Erwin Kosasih - Muaragembong - Kab. Bekasi';
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => toast('Kontak pemesanan disalin.')).catch(() => toast(text));
-      } else {
-        toast(text);
-      }
+      } else toast(text);
     }
 
     function applyTheme(key) {
@@ -929,8 +890,7 @@
     function closeMenu() { document.getElementById('sideDrawer').classList.remove('is-open'); document.getElementById('drawerBg').classList.add('hidden'); }
 
     function nav(key) {
-      closeMenu();
-      closeCart();
+      closeMenu(); closeCart();
       ['beranda','pemerintahan','kegiatan','galeri','anggaran','bantuan','modul','surat','cek_surat','admin']
         .forEach((v) => document.getElementById('view-' + v).classList.add('hidden'));
       if (['perpustakaan','lembaga','lapak','produk_hukum','idm_sdgs'].includes(key)) {
@@ -942,29 +902,36 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function saveLogoCache(rawUrl) {
+      try { const s = String(rawUrl || '').trim(); if (s) localStorage.setItem(LOGO_CACHE_KEY, s); } catch (e) {}
+    }
+
     function setHeaderLogo(rawUrl) {
       const img = document.getElementById('headerLogo');
       const fb = document.getElementById('headerLogoFallback');
-      const src = normImg(rawUrl);
-      if (!src) {
-        img.classList.add('hidden');
-        fb.classList.remove('hidden');
-        return;
+      let cached = '';
+      try { cached = localStorage.getItem(LOGO_CACHE_KEY) || ''; } catch (e) {}
+      const raw = String(rawUrl || '').trim() || cached;
+      const id = extractDriveId(raw);
+      const candidates = [
+        normImg(raw),
+        id ? `https://drive.google.com/thumbnail?id=${id}&sz=w512` : '',
+        id ? `https://drive.google.com/uc?export=view&id=${id}` : '',
+        cached && cached !== raw ? normImg(cached) : ''
+      ].filter(Boolean);
+
+      if (!candidates.length) {
+        img.classList.add('hidden'); fb.classList.remove('hidden'); return;
       }
-      img.dataset.raw = String(rawUrl || '').trim();
-      img.dataset.fb1 = '';
-      img.src = src;
+      let idx = 0;
       img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
-      img.onerror = function () {
-        if (!this.dataset.fb1 && this.dataset.raw) {
-          this.dataset.fb1 = '1';
-          const id = extractDriveId(this.dataset.raw);
-          this.src = id ? `https://lh3.googleusercontent.com/d/${id}` : this.dataset.raw;
-        } else {
-          this.classList.add('hidden');
-          fb.classList.remove('hidden');
-        }
+      img.onerror = () => {
+        idx += 1;
+        if (idx < candidates.length) img.src = candidates[idx];
+        else if (img.src && img.src.startsWith('data:image/')) { img.classList.remove('hidden'); fb.classList.add('hidden'); }
+        else { img.classList.add('hidden'); fb.classList.remove('hidden'); }
       };
+      img.src = candidates[0];
     }
 
     async function loadAll() {
@@ -984,12 +951,13 @@
       document.getElementById('angBannerJudul').value = p.anggaran_banner_judul || '';
 
       const yr = String(new Date().getFullYear());
-      const yrEl = document.getElementById('footerYear');
-      if (yrEl) yrEl.textContent = yr;
+      const yrEl = document.getElementById('footerYear'); if (yrEl) yrEl.textContent = yr;
       const subEl = document.getElementById('footerSub');
       if (subEl) subEl.innerHTML = `© ${yr} SID Desa ${namaDesa} • Dikembangkan untuk layanan administrasi &amp; transparansi desa.`;
 
+      if (p.logo_url) saveLogoCache(p.logo_url);
       setHeaderLogo(p.logo_url || '');
+
       if (p.banner_url) {
         const i = document.getElementById('heroBgImg'); i.src = normImg(p.banner_url); i.classList.remove('hidden');
         const bp = document.getElementById('bgPreview'); bp.src = normImg(p.banner_url); bp.classList.remove('hidden');
@@ -1026,41 +994,25 @@
               <div>NIP: ${r.nip || '-'}</div>
               <div>TTL: ${r.ttl || '-'}</div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
     function openKegiatanModal(source, index) {
       const rows = source === 'beranda' ? (S.data.kegiatan || []).slice(0, 3) : (S.data.kegiatan || []);
-      const k = rows[index];
-      if (!k) return;
-
+      const k = rows[index]; if (!k) return;
       document.getElementById('kegiatanModalTitle').textContent = k.judul || 'Detail Kegiatan';
       document.getElementById('kegiatanModalDate').textContent = k.tanggal || 'Kegiatan Desa';
       document.getElementById('kegiatanModalBody').textContent = k.isi || k.ringkasan || 'Belum ada uraian kegiatan.';
-
       const foto = k.gambar_url || k.foto_url || k.foto || '';
       const wrap = document.getElementById('kegiatanModalImgWrap');
       const img = document.getElementById('kegiatanModalImg');
-      if (foto) {
-        img.dataset.raw = foto;
-        img.dataset.fb1 = '';
-        img.src = normImg(foto);
-        img.alt = k.judul || '';
-        wrap.classList.remove('hidden');
-      } else {
-        img.src = '';
-        wrap.classList.add('hidden');
-      }
-
-      const m = document.getElementById('kegiatanModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      if (foto) { img.dataset.raw = foto; img.dataset.fb1 = ''; img.src = normImg(foto); img.alt = k.judul || ''; wrap.classList.remove('hidden'); }
+      else { img.src = ''; wrap.classList.add('hidden'); }
+      const m = document.getElementById('kegiatanModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
     function closeKegiatanModal() {
-      const m = document.getElementById('kegiatanModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
+      const m = document.getElementById('kegiatanModal'); m.classList.add('hidden'); m.classList.remove('flex');
       document.getElementById('kegiatanModalImg').src = '';
     }
 
@@ -1078,18 +1030,14 @@
                 ${foto ? imgTag(foto, 'w-full h-full object-cover', k.judul || '', ratio) : ''}
                 <span class="${foto ? 'hidden' : ''} text-xs text-slate-400">Belum ada foto kegiatan</span>
               </div>
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900/75 text-white backdrop-blur-sm">
-                ${k.tanggal || 'Kegiatan Desa'}
-              </span>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900/75 text-white backdrop-blur-sm">${k.tanggal || 'Kegiatan Desa'}</span>
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between gap-3">
               <div class="space-y-1.5">
                 <h3 class="text-base font-bold text-slate-900 leading-snug">${k.judul || '-'}</h3>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line">${isi}</p>
               </div>
-              <button type="button" onclick="openKegiatanModal('${source}', ${i})" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">
-                Baca selengkapnya
-              </button>
+              <button type="button" onclick="openKegiatanModal('${source}', ${i})" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">Baca selengkapnya</button>
             </div>
           </article>`;
       };
@@ -1098,31 +1046,23 @@
     }
 
     function openGaleriModal(index) {
-      const g = GALERI_CACHE[index];
-      if (!g) return;
+      const g = GALERI_CACHE[index]; if (!g) return;
       const foto = g.foto_url || g.gambar_url || g.foto || g.url || '';
       if (!foto) return toast('Foto belum tersedia.');
       const img = document.getElementById('galeriModalImg');
-      img.dataset.raw = foto;
-      img.dataset.fb1 = '';
-      img.src = normImg(foto);
-      img.alt = g.judul || 'Galeri';
+      img.dataset.raw = foto; img.dataset.fb1 = ''; img.src = normImg(foto); img.alt = g.judul || 'Galeri';
       document.getElementById('galeriModalTitle').textContent = g.judul || 'Galeri Desa';
-      const m = document.getElementById('galeriModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      const m = document.getElementById('galeriModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
     function closeGaleriModal() {
-      const m = document.getElementById('galeriModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
+      const m = document.getElementById('galeriModal'); m.classList.add('hidden'); m.classList.remove('flex');
       document.getElementById('galeriModalImg').src = '';
     }
 
     function renderGaleri() {
       let rows = S.data.galeri || [];
       if (!rows.length) {
-        rows = (S.data.kegiatan || [])
-          .filter((k) => k.gambar_url || k.foto_url)
+        rows = (S.data.kegiatan || []).filter((k) => k.gambar_url || k.foto_url)
           .map((k) => ({ judul: k.judul, foto_url: k.gambar_url || k.foto_url, aspect_ratio: k.aspect_ratio || '4/3' }));
       }
       GALERI_CACHE = rows;
@@ -1137,8 +1077,7 @@
               <span class="${foto ? 'hidden' : ''} text-xs text-slate-400 px-2 text-center">Foto belum termuat</span>
             </div>
             <figcaption class="p-3 text-xs font-semibold text-slate-800 truncate">${g.judul || 'Galeri'}</figcaption>
-          </figure>
-        `;
+          </figure>`;
       }).join('');
     }
 
@@ -1159,16 +1098,13 @@
 
     function renderPembangunan() {
       const rows = S.data.pembangunan || [];
-      document.getElementById('pembangunanGrid').innerHTML = rows.length ? rows.map((p) => {
-        const ratio = p.aspect_ratio || '4/3';
-        return `
-          <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
-            ${imgTag(p.foto_url || '', 'w-full object-cover rounded-lg', p.nama_proyek || '', ratio)}
-            <div class="font-bold text-sm">${p.nama_proyek || '-'}</div>
-            <div class="text-xs text-slate-600">Lokasi: ${p.lokasi || '-'} • Status: ${p.status || '-'}</div>
-          </div>
-        `;
-      }).join('') : `<div class="text-sm text-slate-500">Belum ada data pembangunan.</div>`;
+      document.getElementById('pembangunanGrid').innerHTML = rows.length ? rows.map((p) => `
+        <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+          ${imgTag(p.foto_url || '', 'w-full object-cover rounded-lg', p.nama_proyek || '', p.aspect_ratio || '4/3')}
+          <div class="font-bold text-sm">${p.nama_proyek || '-'}</div>
+          <div class="text-xs text-slate-600">Lokasi: ${p.lokasi || '-'} • Status: ${p.status || '-'}</div>
+        </div>
+      `).join('') : `<div class="text-sm text-slate-500">Belum ada data pembangunan.</div>`;
     }
 
     function renderBantuan() {
@@ -1182,50 +1118,92 @@
       `).join('');
     }
 
-    function openPdfModal(title, url) {
-      if (!url) return toast('File PDF belum tersedia.');
-      document.getElementById('pdfModalTitle').textContent = title || 'Dokumen PDF';
-      document.getElementById('pdfModalExternal').href = url;
-      document.getElementById('pdfModalFrame').src = url;
-      const m = document.getElementById('pdfModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+    /* PDF.js Canvas Viewer (Baca Saja) */
+    async function renderPdfPage(num) {
+      if (!PDF_DOC) return;
+      const token = ++PDF_RENDER_TOKEN;
+      PDF_PAGE = Math.max(1, Math.min(num, PDF_DOC.numPages));
+      document.getElementById('pdfPageInfo').textContent = `${PDF_PAGE} / ${PDF_DOC.numPages}`;
+      const page = await PDF_DOC.getPage(PDF_PAGE);
+      if (token !== PDF_RENDER_TOKEN) return;
+      const wrap = document.getElementById('pdfCanvasWrap');
+      const unscaled = page.getViewport({ scale: 1 });
+      const targetWidth = Math.max(300, Math.min(900, (wrap.clientWidth || 760) - 32));
+      const viewport = page.getViewport({ scale: targetWidth / unscaled.width });
+      const canvas = document.getElementById('pdfCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.classList.remove('hidden');
+      await page.render({ canvasContext: ctx, viewport }).promise;
     }
+
+    async function openPdfModal(title, url) {
+      if (!url) return toast('Dokumen belum tersedia.');
+      const m = document.getElementById('pdfModal');
+      const statusEl = document.getElementById('pdfStatus');
+      const canvas = document.getElementById('pdfCanvas');
+      const frame = document.getElementById('pdfModalFrame');
+
+      document.getElementById('pdfModalTitle').textContent = title || 'Dokumen PDF';
+      document.getElementById('pdfPageInfo').textContent = '...';
+      frame.classList.add('hidden');
+      frame.src = '';
+      canvas.width = 0; canvas.height = 0;
+      canvas.classList.add('hidden');
+      statusEl.textContent = 'Memuat dokumen...';
+      statusEl.classList.remove('hidden');
+      m.classList.remove('hidden'); m.classList.add('flex');
+
+      try {
+        if (window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        const task = pdfjsLib.getDocument({ url: toDriveDirectPdfUrl(url), withCredentials: false });
+        PDF_DOC = await task.promise;
+        statusEl.classList.add('hidden');
+        await renderPdfPage(1);
+      } catch (e) {
+        PDF_DOC = null;
+        statusEl.classList.add('hidden');
+        frame.src = toDrivePreviewUrl(url);
+        frame.classList.remove('hidden');
+      }
+    }
+
     function closePdfModal() {
+      PDF_RENDER_TOKEN++;
+      PDF_DOC = null;
       const m = document.getElementById('pdfModal');
       m.classList.add('hidden'); m.classList.remove('flex');
-      document.getElementById('pdfModalFrame').src = '';
+      const canvas = document.getElementById('pdfCanvas');
+      canvas.width = 0; canvas.height = 0;
+      canvas.classList.add('hidden');
+      const frame = document.getElementById('pdfModalFrame');
+      frame.src = ''; frame.classList.add('hidden');
     }
+
+    document.getElementById('pdfPrevPage').onclick = () => { if (PDF_DOC && PDF_PAGE > 1) renderPdfPage(PDF_PAGE - 1); };
+    document.getElementById('pdfNextPage').onclick = () => { if (PDF_DOC && PDF_PAGE < PDF_DOC.numPages) renderPdfPage(PDF_PAGE + 1); };
 
     function setLapakSlide(id, nextIdx) {
-      const el = document.getElementById('lapak-track-' + id);
-      if (!el) return;
+      const el = document.getElementById('lapak-track-' + id); if (!el) return;
       const total = Number(el.dataset.total || 1);
       const idx = ((nextIdx % total) + total) % total;
-      el.dataset.idx = idx;
-      el.style.transform = `translateX(-${idx * 100}%)`;
-
-      const dots = document.querySelectorAll(`[data-lapak-dots="${id}"] button`);
-      dots.forEach((d, i) => {
-        d.className = i === idx
-          ? 'w-4 h-1.5 rounded-full bg-white transition-all cursor-pointer'
-          : 'w-1.5 h-1.5 rounded-full bg-white/60 hover:bg-white transition-all cursor-pointer';
+      el.dataset.idx = idx; el.style.transform = `translateX(-${idx * 100}%)`;
+      document.querySelectorAll(`[data-lapak-dots="${id}"] button`).forEach((d, i) => {
+        d.className = i === idx ? 'w-4 h-1.5 rounded-full bg-white transition-all cursor-pointer' : 'w-1.5 h-1.5 rounded-full bg-white/60 hover:bg-white transition-all cursor-pointer';
       });
     }
-
     function slideLapak(id, dir) {
-      const el = document.getElementById('lapak-track-' + id);
-      if (!el) return;
+      const el = document.getElementById('lapak-track-' + id); if (!el) return;
       setLapakSlide(id, Number(el.dataset.idx || 0) + dir);
     }
-
     function openLapakModal(index) {
-      const r = (MODUL_CACHE.lapak || [])[index];
-      if (!r) return;
-      let imgs = [];
-      try { imgs = JSON.parse(r.foto_urls_json || '[]'); } catch (e) {}
+      const r = (MODUL_CACHE.lapak || [])[index]; if (!r) return;
+      let imgs = []; try { imgs = JSON.parse(r.foto_urls_json || '[]'); } catch (e) {}
       if (!imgs.length) imgs = [r.foto_1_url, r.foto_2_url, r.foto_3_url].filter(Boolean);
       const ratio = r.aspect_ratio || '4/3';
-
       document.getElementById('lapakModalTitle').textContent = r.nama_produk || 'Detail Produk';
       document.getElementById('lapakModalPrice').textContent = formatRupiah(r.harga);
       document.getElementById('lapakModalDesc').textContent = r.deskripsi || 'Tidak ada deskripsi tambahan.';
@@ -1234,50 +1212,31 @@
           ${u ? imgTag(u, 'w-full h-full object-cover', `${r.nama_produk || 'Produk'} ${idx + 1}`, ratio) : '<span class="text-xs text-slate-400">Tanpa foto</span>'}
         </div>
       `).join('');
-
       document.getElementById('lapakModalAddCart').onclick = () => addLapakToCart(index);
-
-      const m = document.getElementById('lapakModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      const m = document.getElementById('lapakModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
     function closeLapakModal() {
-      const m = document.getElementById('lapakModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
+      const m = document.getElementById('lapakModal'); m.classList.add('hidden'); m.classList.remove('flex');
     }
 
     async function renderModul(key) {
-      const titles = {
-        perpustakaan: 'Perpustakaan Desa',
-        lembaga: 'Lembaga Desa',
-        lapak: 'Lapak Desa',
-        produk_hukum: 'Produk Hukum Desa',
-        idm_sdgs: 'IDM & SDGs Desa'
-      };
+      const titles = { perpustakaan: 'Perpustakaan Desa', lembaga: 'Lembaga Desa', lapak: 'Lapak Desa', produk_hukum: 'Produk Hukum Desa', idm_sdgs: 'IDM & SDGs Desa' };
       document.getElementById('modulHeading').textContent = titles[key] || key.toUpperCase();
       const cartBtn = document.getElementById('btnOpenCartModul');
-      if (cartBtn) {
-        cartBtn.classList.toggle('hidden', key !== 'lapak');
-        cartBtn.classList.toggle('flex', key === 'lapak');
-      }
+      if (cartBtn) { cartBtn.classList.toggle('hidden', key !== 'lapak'); cartBtn.classList.toggle('flex', key === 'lapak'); }
 
       let rows = [];
       try { rows = await getApi(`action=listMenuItems&menu=${encodeURIComponent(key)}`); } catch (e) { rows = []; }
       MODUL_CACHE[key] = rows;
       const box = document.getElementById('modulGrid');
-      box.className = (key === 'idm_sdgs')
-        ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
-        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch';
-
-      if (!rows.length) {
-        box.innerHTML = `<div class="text-sm text-slate-500 col-span-full">Belum ada data.</div>`;
-        return;
-      }
+      box.className = (key === 'idm_sdgs') ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch';
+      if (!rows.length) { box.innerHTML = `<div class="text-sm text-slate-500 col-span-full">Belum ada data.</div>`; return; }
 
       if (key === 'perpustakaan') {
         box.innerHTML = rows.map((r) => {
-          const pdf = r.pdf_url || r.pdf_view_url || '';
-          const clickAttr = pdf ? `onclick="openPdfModal('${String(r.judul || 'Buku').replace(/'/g, '')}','${pdf}')"` : '';
+          const pdf = r.pdf_preview_url || r.pdf_url || r.pdf_view_url || '';
+          const safeTitle = String(r.judul || 'Buku').replace(/'/g, '');
+          const clickAttr = pdf ? `onclick="openPdfModal('${safeTitle}','${pdf}')"` : '';
           return `
             <article ${clickAttr} class="card-elevated p-4 rounded-2xl border bg-slate-50 space-y-2 ${pdf ? 'cursor-pointer hover:border-theme' : ''}">
               <div style="${ratioStyle(r.aspect_ratio || '3/4')}" class="w-full rounded-xl overflow-hidden bg-slate-200 flex items-center justify-center">
@@ -1286,7 +1245,7 @@
               </div>
               <div class="font-bold text-sm">${r.judul || '-'}</div>
               <p class="text-xs text-slate-600 line-clamp-3">${r.keterangan || ''}</p>
-              ${pdf ? `<div class="text-xs font-semibold text-theme underline">Klik untuk baca PDF</div>` : ''}
+              ${pdf ? `<div class="text-xs font-semibold text-theme underline">Lanjut Baca</div>` : ''}
             </article>`;
         }).join('');
         return;
@@ -1300,9 +1259,7 @@
                 ${r.foto_url ? imgTag(r.foto_url, 'w-full h-full object-cover', r.nama || '', r.aspect_ratio || '4/3') : ''}
                 <span class="${r.foto_url ? 'hidden' : ''} text-xs text-slate-400">Belum ada foto lembaga</span>
               </div>
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900/75 text-white backdrop-blur-sm">
-                Periode ${r.periode || '-'}
-              </span>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900/75 text-white backdrop-blur-sm">Periode ${r.periode || '-'}</span>
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between gap-3">
               <div class="space-y-1.5">
@@ -1318,8 +1275,7 @@
 
       if (key === 'lapak') {
         box.innerHTML = rows.map((r, i) => {
-          let imgs = [];
-          try { imgs = JSON.parse(r.foto_urls_json || '[]'); } catch (e) {}
+          let imgs = []; try { imgs = JSON.parse(r.foto_urls_json || '[]'); } catch (e) {}
           if (!imgs.length) imgs = [r.foto_1_url, r.foto_2_url, r.foto_3_url].filter(Boolean);
           const ratio = r.aspect_ratio || '4/3';
           const sid = (r.id || i).toString().replace(/[^a-zA-Z0-9_-]/g, '') + '_' + i;
@@ -1344,18 +1300,12 @@
               <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                 <div class="space-y-1.5">
                   <h3 class="text-base font-bold text-slate-900 leading-snug">${r.nama_produk || '-'}</h3>
-                  <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-theme text-xs font-extrabold border border-emerald-200/70">
-                    ${formatRupiah(r.harga)}
-                  </div>
+                  <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-theme text-xs font-extrabold border border-emerald-200/70">${formatRupiah(r.harga)}</div>
                   <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line pt-1">${r.deskripsi || ''}</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                  <button type="button" onclick="addLapakToCart(${i})" class="py-2 rounded-xl bg-theme text-white hover:opacity-95 text-xs font-bold transition cursor-pointer">
-                    + Keranjang
-                  </button>
-                  <button type="button" onclick="openLapakModal(${i})" class="py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">
-                    Detail
-                  </button>
+                  <button type="button" onclick="addLapakToCart(${i})" class="py-2 rounded-xl bg-theme text-white hover:opacity-95 text-xs font-bold transition cursor-pointer">+ Keranjang</button>
+                  <button type="button" onclick="openLapakModal(${i})" class="py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">Detail</button>
                 </div>
               </div>
             </article>`;
@@ -1365,32 +1315,26 @@
 
       if (key === 'produk_hukum') {
         box.innerHTML = rows.map((r) => {
-          const pdf = r.pdf_url || r.pdf_view_url || '';
+          const pdf = r.pdf_preview_url || r.pdf_url || r.pdf_view_url || '';
           const safeTitle = String(r.nama_produk || 'Produk Hukum').replace(/'/g, '');
           return `
             <article class="card-elevated rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col shadow-sm">
               <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-theme text-white p-5 border-b border-slate-100">
                 <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 text-white backdrop-blur-sm">
-                    Dokumen Resmi Desa
-                  </span>
-                  <span class="text-[11px] font-bold text-amber-300">PDF</span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 text-white backdrop-blur-sm">Dokumen Resmi Desa</span>
+                  <span class="text-[11px] font-bold text-amber-300">BACA SAJA</span>
                 </div>
-                <div class="text-xs text-white/80 font-medium truncate">
-                  Nomor: ${r.nomor_surat || '-'}
-                </div>
+                <div class="text-xs text-white/80 font-medium truncate">Nomor: ${r.nomor_surat || '-'}</div>
               </div>
               <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                 <div class="space-y-1.5">
                   <h3 class="text-base font-bold text-slate-900 leading-snug">${r.nama_produk || '-'}</h3>
-                  <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-theme text-xs font-extrabold border border-emerald-200/70">
-                    No. ${r.nomor_surat || '-'}
-                  </div>
+                  <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-theme text-xs font-extrabold border border-emerald-200/70">No. ${r.nomor_surat || '-'}</div>
                   <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line pt-1">${r.rangkuman || 'Belum ada rangkuman isi.'}</p>
                 </div>
                 ${pdf
-                  ? `<button type="button" onclick="openPdfModal('${safeTitle}','${pdf}')" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">Baca Dokumen PDF</button>`
-                  : `<button type="button" disabled class="w-full py-2 rounded-xl border border-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">PDF Belum Tersedia</button>`
+                  ? `<button type="button" onclick="openPdfModal('${safeTitle}','${pdf}')" class="w-full py-2 rounded-xl border border-theme text-theme hover:bg-theme hover:text-white text-xs font-bold transition-colors cursor-pointer">Baca Dokumen</button>`
+                  : `<button type="button" disabled class="w-full py-2 rounded-xl border border-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">Dokumen Belum Tersedia</button>`
                 }
               </div>
             </article>`;
@@ -1484,7 +1428,6 @@
       document.querySelectorAll('.admin-p').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== b.dataset.at));
     });
 
-    /* Format Rupiah Otomatis pada Input Harga Lapak */
     document.getElementById('lapakHarga').addEventListener('input', function () {
       const raw = parseRupiah(this.value);
       this.value = raw ? formatRupiah(raw) : '';
@@ -1496,9 +1439,7 @@
         S.pin = document.getElementById('adminPin').value.trim();
         S.arsip = await getApi(`action=arsipSurat&role=${encodeURIComponent(S.role)}&pin=${encodeURIComponent(S.pin)}`);
         document.getElementById('adminBody').classList.remove('hidden');
-        renderQueue();
-        renderAdminLists();
-        await loadAllModulAdmin();
+        renderQueue(); renderAdminLists(); await loadAllModulAdmin();
         toast('Masuk admin.');
       } catch (e) { toast(e.message); }
     };
@@ -1537,9 +1478,7 @@
             <button type="button" onclick="editPeg(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
             <button type="button" onclick="delItem('perangkat','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
-        </div>
-      `).join('');
-
+        </div>`).join('');
       document.getElementById('adminKegiatanList').innerHTML = (S.data.kegiatan || []).map((k, i) => `
         <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div><strong>${k.judul || '-'}</strong> • ${k.tanggal || ''}</div>
@@ -1547,9 +1486,7 @@
             <button type="button" onclick="editKeg(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
             <button type="button" onclick="delItem('kegiatan','${k.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
-        </div>
-      `).join('');
-
+        </div>`).join('');
       document.getElementById('adminAnggaranList').innerHTML = (S.data.anggaran || []).map((a, i) => `
         <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div><strong>${a.uraian || '-'}</strong> • ${a.persentase || 0}%</div>
@@ -1557,9 +1494,7 @@
             <button type="button" onclick="editAng(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
             <button type="button" onclick="delItem('anggaran','${a.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
-        </div>
-      `).join('');
-
+        </div>`).join('');
       document.getElementById('adminBantuanList').innerHTML = (S.data.menuBantuan || []).map((b, i) => `
         <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div><strong>${b.judul || '-'}</strong> • Kuota: ${b.kuota || '-'}</div>
@@ -1567,8 +1502,7 @@
             <button type="button" onclick="editBan(${i})" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold cursor-pointer">Edit</button>
             <button type="button" onclick="delItem('bantuan','${b.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     function editPeg(i) { const r = S.data.perangkat[i]; pegId.value = r.id || ''; pegNama.value = r.nama || ''; pegJabatan.value = r.jabatan || ''; pegNip.value = r.nip || ''; pegTtl.value = r.ttl || ''; if (r.aspect_ratio) pegRatio.value = r.aspect_ratio; }
@@ -1577,10 +1511,8 @@
     function editBan(i) { const b = S.data.menuBantuan[i]; banId.value = b.id || ''; banJudul.value = b.judul || ''; banKuota.value = b.kuota || ''; banSyarat.value = b.syarat || ''; banKategori.value = b.kategori || ''; banDeskripsi.value = b.deskripsi || ''; }
 
     async function delItem(menu, id) {
-      try {
-        await postApi({ action: 'deleteMenuItem', menu, id, role: S.role, pin: S.pin });
-        await loadAll(); toast('Data dihapus.');
-      } catch (e) { toast(e.message); }
+      try { await postApi({ action: 'deleteMenuItem', menu, id, role: S.role, pin: S.pin }); await loadAll(); toast('Data dihapus.'); }
+      catch (e) { toast(e.message); }
     }
 
     async function loadAllModulAdmin() {
@@ -1598,7 +1530,6 @@
             <button type="button" onclick="delModulItem('perpustakaan','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
         </div>`).join('');
-
       adminLembagaList.innerHTML = MODUL_CACHE.lembaga.map((r) => `
         <div class="p-3 flex justify-between items-center text-xs">
           <div><strong>${r.nama || '-'}</strong> • ${r.periode || ''}</div>
@@ -1607,7 +1538,6 @@
             <button type="button" onclick="delModulItem('lembaga','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
         </div>`).join('');
-
       adminLapakList.innerHTML = MODUL_CACHE.lapak.map((r) => `
         <div class="p-3 flex justify-between items-center text-xs">
           <div><strong>${r.nama_produk || '-'}</strong> • ${formatRupiah(r.harga)}</div>
@@ -1616,7 +1546,6 @@
             <button type="button" onclick="delModulItem('lapak','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
         </div>`).join('');
-
       adminHukumList.innerHTML = MODUL_CACHE.produk_hukum.map((r) => `
         <div class="p-3 flex justify-between items-center text-xs">
           <div><strong>${r.nama_produk || '-'}</strong> • ${r.nomor_surat || ''}</div>
@@ -1625,7 +1554,6 @@
             <button type="button" onclick="delModulItem('produk_hukum','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button>
           </div>
         </div>`).join('');
-
       adminIdmList.innerHTML = MODUL_CACHE.idm_sdgs.map((r) => `
         <div class="p-3 flex justify-between items-center text-xs">
           <div><strong>IDM &amp; SDGs</strong> • ${(r.idm_kesimpulan || r.sdgs_kesimpulan || r.id || '').slice(0, 60)}</div>
@@ -1635,17 +1563,12 @@
           </div>
         </div>`).join('');
     }
-
-    async function delModulItem(menu, id) {
-      await delItem(menu, id);
-      await loadAllModulAdmin();
-    }
+    async function delModulItem(menu, id) { await delItem(menu, id); await loadAllModulAdmin(); }
 
     btnResetPegawai.onclick = () => [pegId,pegNama,pegJabatan,pegNip,pegTtl,pegFoto].forEach((x) => x.value = '');
     btnResetKegiatan.onclick = () => [kegId,kegJudul,kegTanggal,kegIsi,kegFoto].forEach((x) => x.value = '');
     btnResetAnggaran.onclick = () => [angId,angUraian,angTahun,angTotal,angRealisasi,angFoto].forEach((x) => x.value = '');
     btnResetBantuan.onclick = () => [banId,banJudul,banKuota,banSyarat,banKategori,banDeskripsi].forEach((x) => x.value = '');
-
     btnResetPerpus.onclick = () => [perpusId,perpusJudul,perpusKeterangan,perpusSampul,perpusPdf].forEach((x) => x.value = '');
     btnResetLembaga.onclick = () => [lembId,lembNama,lembPeriode,lembKegiatan,lembFoto].forEach((x) => x.value = '');
     btnResetLapak.onclick = () => [lapakId,lapakNama,lapakHarga,lapakDeskripsi,lapakFoto1,lapakFoto2,lapakFoto3].forEach((x) => x.value = '');
@@ -1657,15 +1580,15 @@
         const logoB64 = await toBase64(logoFile.files[0]);
         const foto = await toBase64(bgFile.files[0]);
         if (logoB64) {
-          setHeaderLogo(logoB64);
-          await postApi({ action: 'uploadLogoDesa', role: S.role, pin: S.pin, foto_base64: logoB64 });
+          saveLogoCache(logoB64); setHeaderLogo(logoB64);
+          const up = await postApi({ action: 'uploadLogoDesa', role: S.role, pin: S.pin, foto_base64: logoB64 });
+          if (up && up.logo_url) saveLogoCache(up.logo_url);
         }
         if (foto) {
           await postApi({ action: 'uploadHeroBackground', role: S.role, pin: S.pin, aspect_ratio: bgRatio.value, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
         }
         await postApi({ action: 'saveProfil', role: S.role, pin: S.pin, payload: { banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), tema_warna: bgTema.value, banner_ratio: bgRatio.value } });
-        logoFile.value = '';
-        bgFile.value = '';
+        logoFile.value = ''; bgFile.value = '';
         await loadAll(); toast('Logo, background & tema tersimpan.');
       } catch (e) { toast(e.message); }
     };
@@ -1703,61 +1626,31 @@
 
     btnSavePerpus.onclick = async () => {
       try {
-        await postApi({
-          action: 'saveMenuItem', menu: 'perpustakaan', role: S.role, pin: S.pin,
-          payload: { id: perpusId.value.trim(), judul: perpusJudul.value.trim(), keterangan: perpusKeterangan.value.trim() },
-          files: { sampul_base64: await toBase64(perpusSampul.files[0]), pdf_base64: await toBase64(perpusPdf.files[0]) }
-        });
+        await postApi({ action: 'saveMenuItem', menu: 'perpustakaan', role: S.role, pin: S.pin, payload: { id: perpusId.value.trim(), judul: perpusJudul.value.trim(), keterangan: perpusKeterangan.value.trim() }, files: { sampul_base64: await toBase64(perpusSampul.files[0]), pdf_base64: await toBase64(perpusPdf.files[0]) } });
         btnResetPerpus.click(); await loadAllModulAdmin(); toast('Buku perpustakaan tersimpan.');
       } catch (e) { toast(e.message); }
     };
     btnSaveLembaga.onclick = async () => {
       try {
-        await postApi({
-          action: 'saveMenuItem', menu: 'lembaga', role: S.role, pin: S.pin,
-          payload: { id: lembId.value.trim(), nama: lembNama.value.trim(), periode: lembPeriode.value.trim(), kegiatan: lembKegiatan.value.trim() },
-          files: { foto_base64: await toBase64(lembFoto.files[0]) }
-        });
+        await postApi({ action: 'saveMenuItem', menu: 'lembaga', role: S.role, pin: S.pin, payload: { id: lembId.value.trim(), nama: lembNama.value.trim(), periode: lembPeriode.value.trim(), kegiatan: lembKegiatan.value.trim() }, files: { foto_base64: await toBase64(lembFoto.files[0]) } });
         btnResetLembaga.click(); await loadAllModulAdmin(); toast('Lembaga tersimpan.');
       } catch (e) { toast(e.message); }
     };
     btnSaveLapak.onclick = async () => {
       try {
-        const formattedPrice = formatRupiah(lapakHarga.value);
-        await postApi({
-          action: 'saveMenuItem', menu: 'lapak', role: S.role, pin: S.pin,
-          payload: { id: lapakId.value.trim(), nama_produk: lapakNama.value.trim(), harga: formattedPrice, deskripsi: lapakDeskripsi.value.trim(), aspect_ratio: lapakRatio.value },
-          files: {
-            foto_1_base64: await toBase64(lapakFoto1.files[0]),
-            foto_2_base64: await toBase64(lapakFoto2.files[0]),
-            foto_3_base64: await toBase64(lapakFoto3.files[0])
-          }
-        });
+        await postApi({ action: 'saveMenuItem', menu: 'lapak', role: S.role, pin: S.pin, payload: { id: lapakId.value.trim(), nama_produk: lapakNama.value.trim(), harga: formatRupiah(lapakHarga.value), deskripsi: lapakDeskripsi.value.trim(), aspect_ratio: lapakRatio.value }, files: { foto_1_base64: await toBase64(lapakFoto1.files[0]), foto_2_base64: await toBase64(lapakFoto2.files[0]), foto_3_base64: await toBase64(lapakFoto3.files[0]) } });
         btnResetLapak.click(); await loadAllModulAdmin(); toast('Produk lapak tersimpan.');
       } catch (e) { toast(e.message); }
     };
     btnSaveHukum.onclick = async () => {
       try {
-        await postApi({
-          action: 'saveMenuItem', menu: 'produk_hukum', role: S.role, pin: S.pin,
-          payload: { id: hukumId.value.trim(), nama_produk: hukumNama.value.trim(), nomor_surat: hukumNomor.value.trim(), rangkuman: hukumRangkuman.value.trim() },
-          files: { pdf_base64: await toBase64(hukumPdf.files[0]) }
-        });
+        await postApi({ action: 'saveMenuItem', menu: 'produk_hukum', role: S.role, pin: S.pin, payload: { id: hukumId.value.trim(), nama_produk: hukumNama.value.trim(), nomor_surat: hukumNomor.value.trim(), rangkuman: hukumRangkuman.value.trim() }, files: { pdf_base64: await toBase64(hukumPdf.files[0]) } });
         btnResetHukum.click(); await loadAllModulAdmin(); toast('Produk hukum tersimpan.');
       } catch (e) { toast(e.message); }
     };
     btnSaveIdm.onclick = async () => {
       try {
-        await postApi({
-          action: 'saveMenuItem', menu: 'idm_sdgs', role: S.role, pin: S.pin,
-          payload: {
-            id: idmId.value.trim(),
-            idm_keterangan: idmKet.value.trim(),
-            idm_kesimpulan: idmSimpul.value.trim(),
-            sdgs_keterangan: sdgsKet.value.trim(),
-            sdgs_kesimpulan: sdgsSimpul.value.trim()
-          }
-        });
+        await postApi({ action: 'saveMenuItem', menu: 'idm_sdgs', role: S.role, pin: S.pin, payload: { id: idmId.value.trim(), idm_keterangan: idmKet.value.trim(), idm_kesimpulan: idmSimpul.value.trim(), sdgs_keterangan: sdgsKet.value.trim(), sdgs_kesimpulan: sdgsSimpul.value.trim() } });
         btnResetIdm.click(); await loadAllModulAdmin(); toast('IDM & SDGs tersimpan.');
       } catch (e) { toast(e.message); }
     };
@@ -1765,28 +1658,14 @@
     document.getElementById('cartBg').onclick = closeCart;
     document.getElementById('kegiatanModal').onclick = (e) => { if (e.target.id === 'kegiatanModal') closeKegiatanModal(); };
     document.getElementById('kegiatanModalImg').onerror = function () {
-      if (!this.dataset.fb1 && this.dataset.raw) {
-        this.dataset.fb1 = '1';
-        const id = extractDriveId(this.dataset.raw);
-        this.src = id ? `https://lh3.googleusercontent.com/d/${id}` : this.dataset.raw;
-      }
+      if (!this.dataset.fb1 && this.dataset.raw) { this.dataset.fb1 = '1'; const id = extractDriveId(this.dataset.raw); this.src = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200` : this.dataset.raw; }
     };
     document.getElementById('galeriModal').onclick = (e) => { if (e.target.id === 'galeriModal') closeGaleriModal(); };
     document.getElementById('galeriModalImg').onerror = function () {
-      if (!this.dataset.fb1 && this.dataset.raw) {
-        this.dataset.fb1 = '1';
-        const id = extractDriveId(this.dataset.raw);
-        this.src = id ? `https://lh3.googleusercontent.com/d/${id}` : this.dataset.raw;
-      }
+      if (!this.dataset.fb1 && this.dataset.raw) { this.dataset.fb1 = '1'; const id = extractDriveId(this.dataset.raw); this.src = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1600` : this.dataset.raw; }
     };
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeCart();
-        closeKegiatanModal();
-        closeGaleriModal();
-        closeLapakModal();
-        closePdfModal();
-      }
+      if (e.key === 'Escape') { closeCart(); closeKegiatanModal(); closeGaleriModal(); closeLapakModal(); closePdfModal(); }
     });
     document.getElementById('lapakModal').onclick = (e) => { if (e.target.id === 'lapakModal') closeLapakModal(); };
     document.getElementById('pdfModal').onclick = (e) => { if (e.target.id === 'pdfModal') closePdfModal(); };
