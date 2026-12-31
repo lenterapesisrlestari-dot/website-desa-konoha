@@ -940,39 +940,31 @@
       const img = document.getElementById('headerLogo');
       const fb = document.getElementById('headerLogoFallback');
       const raw = String(rawUrl || '').trim();
-      const id = extractDriveId(raw);
 
-      // Jika URL adalah data:image (misal baru upload di sesi ini), tampilkan langsung
-      if (raw.startsWith('data:image/')) {
-        img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
-        img.onerror = () => { img.classList.add('hidden'); fb.classList.remove('hidden'); };
-        img.src = raw;
+      if (!raw) {
+        img.removeAttribute('src');
+        img.classList.add('hidden');
+        fb.classList.remove('hidden');
         return;
       }
 
-      // Gunakan satu sumber URL Drive yang konsisten lintas akun (tanpa localStorage cache agar akun lain tidak nyangkut logo lama)
-      const candidates = [
-        id ? `https://drive.google.com/thumbnail?id=${id}&sz=w512` : '',
-        id ? `https://lh3.googleusercontent.com/d/${id}` : '',
-        id ? `https://drive.google.com/uc?export=view&id=${id}` : '',
-        raw && !id ? raw : ''
-      ].filter(Boolean);
-
-      if (!candidates.length) {
-        img.classList.add('hidden'); fb.classList.remove('hidden'); return;
-      }
-
-      let idx = 0;
-      img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
+      img.dataset.raw = raw;
+      img.dataset.fb1 = '';
+      img.onload = () => {
+        img.classList.remove('hidden');
+        fb.classList.add('hidden');
+      };
       img.onerror = () => {
-        idx += 1;
-        if (idx < candidates.length) {
-          img.src = candidates[idx];
+        const id = extractDriveId(img.dataset.raw || '');
+        if (!img.dataset.fb1 && id) {
+          img.dataset.fb1 = '1';
+          img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
         } else {
-          img.classList.add('hidden'); fb.classList.remove('hidden');
+          img.classList.add('hidden');
+          fb.classList.remove('hidden');
         }
       };
-      img.src = candidates[0];
+      img.src = normImg(raw);
     }
 
     async function loadAll() {
