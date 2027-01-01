@@ -347,15 +347,16 @@
 
     <!-- ANGGARAN PER BIDANG -->
     <section id="view-anggaran" class="hidden space-y-5">
-      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-theme-dark via-theme to-slate-900 text-white shadow">
-        <img id="angBannerImg" src="" alt="Banner APBDes" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-25 hidden" />
+      <div class="relative overflow-hidden rounded-2xl bg-slate-900 text-white shadow border border-slate-800">
+        <img id="angBannerImg" src="" alt="Banner APBDes" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-35 hidden" />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-950/85"></div>
         <div class="relative z-10 p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           <div class="lg:col-span-6 space-y-2">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider text-emerald-100">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/75 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
               Transparansi APBDes • TA <span id="angBannerTahun">2027</span>
             </div>
-            <h2 id="angBannerTitle" class="text-2xl sm:text-3xl font-extrabold leading-tight">APBDes Per Bidang Desa Konoha</h2>
-            <p class="text-xs sm:text-sm text-white/85">Ringkasan pagu, realisasi belanja, dan proyek pembangunan desa secara terbuka.</p>
+            <h2 id="angBannerTitle" class="text-2xl sm:text-3xl font-extrabold leading-tight text-white drop-shadow">APBDes Per Bidang Desa Konoha</h2>
+            <p class="text-xs sm:text-sm text-slate-100 drop-shadow-sm">Ringkasan pagu, realisasi belanja, dan proyek pembangunan desa secara terbuka.</p>
             <div class="pt-1 flex flex-wrap gap-2">
               <button id="btnBukaInfografisApbdes" type="button" onclick="openInfografisApbdesModal()" class="hidden px-3.5 py-2 rounded-xl bg-theme-accent text-slate-950 text-xs font-extrabold hover:opacity-95 shadow cursor-pointer">
                 Lihat Infografis Penuh (2:3)
@@ -1493,12 +1494,29 @@
     }
 
     function getPembangunanPhotos(p) {
-      let imgs = [];
-      try { imgs = JSON.parse(p.foto_urls_json || '[]'); } catch (e) {}
-      if (!Array.isArray(imgs) || !imgs.length) {
-        imgs = [p.foto_1_url, p.foto_2_url, p.foto_3_url, p.foto_url].filter(Boolean);
-      }
-      return imgs.slice(0, 3);
+      if (!p || typeof p !== 'object') return [];
+      const out = [];
+      const pushUrl = (val) => {
+        if (!val) return;
+        if (Array.isArray(val)) { val.forEach(pushUrl); return; }
+        const s = String(val).trim();
+        if (!s) return;
+        if (s.startsWith('[')) {
+          try { const arr = JSON.parse(s); if (Array.isArray(arr)) { arr.forEach(pushUrl); return; } } catch (e) {}
+        }
+        if (!out.includes(s)) out.push(s);
+      };
+      pushUrl(p.foto_urls_json);
+      pushUrl(p.foto_urls);
+      ['foto_1_url','foto_2_url','foto_3_url','foto1_url','foto2_url','foto3_url','foto_url','gambar_url','foto','image_url'].forEach((k) => pushUrl(p[k]));
+      Object.keys(p).forEach((k) => {
+        if (/foto|gambar|img|image|url/i.test(k) && !/json/i.test(k)) pushUrl(p[k]);
+      });
+      return out.slice(0, 3);
+    }
+    function getPembangunanDesc(p) {
+      if (!p || typeof p !== 'object') return '';
+      return p.keterangan || p.deskripsi || p.uraian || p.catatan || p.progres || p.volume || p.pagu || '';
     }
     function openPembangunanModal(index) {
       const p = (S.data.pembangunan || [])[index];
@@ -1508,7 +1526,7 @@
       document.getElementById('pembModalTitle').textContent = p.nama_proyek || 'Detail Pembangunan';
       document.getElementById('pembModalLokasi').textContent = 'Lokasi: ' + (p.lokasi || '-');
       document.getElementById('pembModalStatus').textContent = p.status || 'Proyek Desa';
-      document.getElementById('pembModalDesc').textContent = p.keterangan || p.deskripsi || 'Belum ada keterangan tambahan.';
+      document.getElementById('pembModalDesc').textContent = getPembangunanDesc(p) || 'Belum ada keterangan tambahan.';
       document.getElementById('pembModalGallery').innerHTML = (imgs.length ? imgs : ['']).map((u, i) => `
         <div style="${ratioStyle(ratio)}" class="rounded-xl overflow-hidden bg-slate-100 border flex items-center justify-center">
           ${u ? imgTag(u, 'w-full h-full object-cover', `${p.nama_proyek || 'Proyek'} ${i + 1}`, ratio) : '<span class="text-xs text-slate-400">Tanpa foto</span>'}
@@ -1524,18 +1542,23 @@
       const rows = S.data.pembangunan || [];
       document.getElementById('pembangunanGrid').innerHTML = rows.length ? rows.map((p, i) => {
         const imgs = getPembangunanPhotos(p);
-        const mainFoto = imgs[0] || '';
         const ratio = p.aspect_ratio || '4/3';
+        const desc = getPembangunanDesc(p);
+        const thumbsHtml = imgs.length
+          ? `<div class="grid ${imgs.length === 1 ? 'grid-cols-1' : 'grid-cols-3'} gap-2">
+              ${imgs.map((u, idx) => `<div style="${ratioStyle(ratio)}" class="relative rounded-xl overflow-hidden bg-slate-100 border flex items-center justify-center">
+                ${imgTag(u, 'w-full h-full object-cover', `${p.nama_proyek || 'Proyek'} ${idx + 1}`, ratio)}
+                <span class="hidden text-[10px] text-slate-400 px-1 text-center">Foto ${idx + 1}</span>
+              </div>`).join('')}
+            </div>`
+          : `<div style="${ratioStyle(ratio)}" class="w-full rounded-xl overflow-hidden bg-slate-100 border flex items-center justify-center text-xs text-slate-400">Belum ada foto</div>`;
         return `
         <article onclick="openPembangunanModal(${i})" class="card-elevated p-4 rounded-2xl border bg-white space-y-2.5 shadow-sm cursor-pointer">
-          <div style="${ratioStyle(ratio)}" class="relative w-full rounded-xl overflow-hidden bg-slate-100 border flex items-center justify-center">
-            ${mainFoto ? imgTag(mainFoto, 'w-full h-full object-cover', p.nama_proyek || '', ratio) : ''}
-            <span class="${mainFoto ? 'hidden' : ''} text-xs text-slate-400">Belum ada foto</span>
-            ${imgs.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">${imgs.length} foto</span>` : ''}
-          </div>
+          ${thumbsHtml}
           <div class="font-bold text-sm text-slate-900">${p.nama_proyek || '-'}</div>
           <div class="text-xs text-slate-600">Lokasi: ${p.lokasi || '-'} • Status: <span class="font-semibold text-theme">${p.status || '-'}</span></div>
-          ${p.keterangan ? `<p class="text-xs text-slate-500 line-clamp-2">${p.keterangan}</p>` : ''}
+          <p class="text-xs text-slate-600 whitespace-pre-line line-clamp-3">${desc || 'Belum ada keterangan proyek.'}</p>
+          <div class="text-[11px] font-semibold text-theme">Klik untuk lihat detail &amp; ${imgs.length} foto →</div>
         </article>`;
       }).join('') : `<div class="text-sm text-slate-500">Belum ada data pembangunan.</div>`;
     }
@@ -1883,10 +1906,25 @@
           keterangan: pembKeterangan.value.trim(),
           aspect_ratio: pembRatio.value
         };
+        const filesObj = { foto_1_base64: f1, foto_2_base64: f2, foto_3_base64: f3 };
+        const flatPayload = { ...payload, foto_1_base64: f1, foto_2_base64: f2, foto_3_base64: f3 };
+        let saved = null;
         try {
-          await postApi({ action: 'saveMenuItem', menu: 'pembangunan', role: S.role, pin: S.pin, payload, files: { foto_1_base64: f1, foto_2_base64: f2, foto_3_base64: f3 } });
-        } catch (e) {
-          await postApi({ action: 'savePembangunan', role: S.role, pin: S.pin, payload: { ...payload, foto_1_base64: f1, foto_2_base64: f2, foto_3_base64: f3 } });
+          saved = await postApi({ action: 'saveMenuItem', menu: 'pembangunan', role: S.role, pin: S.pin, payload, files: filesObj });
+        } catch (e1) {
+          try {
+            saved = await postApi({ action: 'savePembangunan', role: S.role, pin: S.pin, payload: flatPayload, files: filesObj });
+          } catch (e2) {
+            saved = await postApi({ action: 'saveMenuItem', menu: 'pembangunan', role: S.role, pin: S.pin, item: flatPayload });
+          }
+        }
+        if (saved && typeof saved === 'object') {
+          S.data.pembangunan = Array.isArray(S.data.pembangunan) ? S.data.pembangunan : [];
+          const idx = S.data.pembangunan.findIndex(x => (saved.id && x.id === saved.id) || (payload.id && x.id === payload.id));
+          const merged = { ...payload, ...saved };
+          if (idx >= 0) S.data.pembangunan[idx] = { ...S.data.pembangunan[idx], ...merged };
+          else S.data.pembangunan.unshift(merged);
+          renderPembangunan();
         }
         btnResetPembangunan.click();
         await loadAll();
