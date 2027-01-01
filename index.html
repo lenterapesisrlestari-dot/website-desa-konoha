@@ -181,6 +181,35 @@
     </div>
   </div>
 
+  <!-- Modal Review / Pratinjau Surat (Sekdes & Kepala Desa) -->
+  <div id="reviewSuratModal" class="no-print fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 bg-theme text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div id="reviewSuratTitle" class="font-bold text-sm sm:text-base truncate">Pratinjau Surat</div>
+          <div id="reviewSuratMeta" class="text-xs text-white/80 truncate"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="printReviewSurat()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">Cetak Draft</button>
+          <button type="button" onclick="closeReviewSuratModal()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-100 flex-1">
+        <div id="reviewLampiranLinks" class="flex flex-wrap items-center gap-3 text-xs bg-white p-3 rounded-xl border"></div>
+        <div id="reviewSuratPaper" class="bg-white p-6 sm:p-8 rounded-xl border shadow-sm max-w-3xl mx-auto text-slate-900"></div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t bg-white flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+        <input id="reviewModalNote" placeholder="Keterangan verifikasi / alasan penolakan (wajib jika tolak)..." class="border rounded-xl px-3 py-2 text-xs sm:text-sm flex-1" />
+        <div class="flex gap-2 shrink-0">
+          <button id="btnReviewApprove" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold cursor-pointer">Setujui</button>
+          <button id="btnReviewReject" type="button" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold cursor-pointer">Tolak</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
     <!-- Hero Background Foto -->
     <section class="no-print relative overflow-hidden rounded-2xl bg-theme text-white min-h-[220px] flex items-end shadow">
@@ -1610,7 +1639,6 @@
     }
 
     function initSurat() {
-      // Gunakan skema lokal v5 agar 12 jenis surat selalu memiliki field spesifik masing-masing
       const schemas = FALLBACK_SURAT_SCHEMAS;
       const sel = document.getElementById('suratJenis');
       const prev = sel.value;
@@ -1693,7 +1721,6 @@
           const kodePos = p.kode_pos ? `Kode Pos: ${p.kode_pos}` : '';
           const tempatSurat = p.nama_desa || 'Konoha';
 
-          // Kop dinamis dari profil
           document.getElementById('suratKopKab').textContent = `PEMERINTAH KABUPATEN ${namaKab}`;
           document.getElementById('suratKopKec').textContent = `KECAMATAN ${namaKec}`;
           document.getElementById('suratKopDesa').textContent = `DESA ${namaDesa}`;
@@ -1753,7 +1780,6 @@
             <p class="pt-1">Demikian ${sc.judul || 'surat keterangan'} ini dibuat dengan yang sebenar-benarnya dan agar dapat dipergunakan sebagaimana mestinya.</p>
           `;
 
-          // Blok TTD sesuai ttd_mode (2 kolom untuk pemohon_kades)
           const ttdMode = sc.ttd_mode || 'pemohon_kades';
           const namaKades = rec.nama_kades || `Kepala Desa ${tempatSurat}`;
           const qrSrc = normImg(rec.foto_kades_url || p.qr_kades_url || '');
@@ -1825,11 +1851,142 @@
       } catch (e) { toast(e.message); }
     };
 
+    function parseSuratData(rec) {
+      if (rec?.data && typeof rec.data === 'object') return rec.data;
+      if (rec?.data_json) { try { return JSON.parse(rec.data_json); } catch (e) {} }
+      return {};
+    }
+
+    function buildDraftSuratHtml(rec, role) {
+      const p = S.data.profil || {};
+      const namaDesa = (p.nama_desa || 'KONOHA').toUpperCase();
+      const namaKec = (p.kecamatan || p.nama_kecamatan || 'KONOHA').toUpperCase();
+      const namaKab = (p.kabupaten || p.nama_kabupaten || 'KONOHA').toUpperCase();
+      const alamatDesa = p.alamat || p.alamat_desa || '';
+      const emailDesa = p.email ? `Email: ${p.email}` : '';
+      const kodePos = p.kode_pos ? `Kode Pos: ${p.kode_pos}` : '';
+      const tempatSurat = p.nama_desa || 'Konoha';
+      const logoSrc = p.logo_url ? normImg(p.logo_url) : '';
+
+      const sc = FALLBACK_SURAT_SCHEMAS[rec.kode_surat] || {};
+      const judulSurat = (rec.judul_surat || sc.judul || rec.kode_surat || 'SURAT KETERANGAN').toUpperCase();
+      const nomorResmi = formatNomorResmi(rec);
+      const tglIndo = formatTanggalIndo(rec.tanggal_surat || new Date());
+      const d = parseSuratData(rec);
+      const rtRw = (d.rt || d.rw) ? `RT ${d.rt || '-'}/RW ${d.rw || '-'}` : '';
+      const alamatFinal = d.alamat_lengkap || [d.alamat, rtRw].filter(Boolean).join(', ');
+
+      const identitasRows = [
+        ['Nama Lengkap', d.nama_pemohon || rec.nama_pemohon || '-'],
+        ['Tempat, Tgl Lahir', d.ttl || '-'],
+        ['NIK', d.nik || rec.nik || '-'],
+        ['Jenis Kelamin', d.jenis_kelamin || '-'],
+        ['Bangsa / Agama', d.bangsa_agama || '-'],
+        ['Pekerjaan', d.pekerjaan || '-'],
+        ['Alamat', alamatFinal || '-']
+      ].filter(([, v]) => v !== '' && v !== null && v !== undefined)
+       .map(([k, v]) => `<tr><td class="py-0.5 pr-3 w-44 align-top">${k}</td><td class="py-0.5 pr-2 w-3 align-top">:</td><td class="py-0.5 align-top">${v}</td></tr>`).join('');
+
+      const extraSchemaFields = Array.isArray(sc.fields) ? sc.fields : [];
+      const baseKeys = new Set(['nama_pemohon','nik','ttl','jenis_kelamin','bangsa_agama','pekerjaan','alamat','rt','rw','alamat_lengkap']);
+      let extraRows = '';
+      if (extraSchemaFields.length) {
+        extraRows = extraSchemaFields
+          .filter((f) => d[f.name] !== undefined && d[f.name] !== '')
+          .map((f) => `<tr><td class="py-0.5 pr-3 w-44 align-top">${f.label}</td><td class="py-0.5 pr-2 w-3 align-top">:</td><td class="py-0.5 align-top">${d[f.name]}</td></tr>`).join('');
+      } else {
+        extraRows = Object.entries(d)
+          .filter(([k, v]) => !baseKeys.has(k) && v)
+          .map(([k, v]) => `<tr><td class="py-0.5 pr-3 w-44 align-top">${k.replaceAll('_', ' ')}</td><td class="py-0.5 pr-2 w-3 align-top">:</td><td class="py-0.5 align-top">${v}</td></tr>`).join('');
+      }
+
+      const isKades = role === 'kades';
+      const badgeRole = isKades ? 'PRATINJAU KEPALA DESA (SIAP TTD)' : 'PRATINJAU SEKDES (VERIFIKASI ISI & BERKAS)';
+      const namaKades = rec.nama_kades || `Kepala Desa ${tempatSurat}`;
+      const qrSrc = isKades ? normImg(rec.foto_kades_url || p.qr_kades_url || '') : '';
+      const ttdHtml = isKades
+        ? (qrSrc
+            ? `<img src="${qrSrc}" alt="QR Kepala Desa" referrerpolicy="no-referrer" class="w-24 h-24 object-contain border rounded p-1 mx-auto" />`
+            : buildQrContohSvg(`QR KADES ${namaDesa}`))
+        : `<div class="w-28 h-20 border-2 border-dashed border-amber-500 rounded flex flex-col items-center justify-center text-[10px] font-bold text-amber-700 mx-auto"><span>DRAFT</span><span>MENUNGGU KADES</span></div>`;
+
+      return `
+        <div class="mb-3 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold text-center">
+          ${badgeRole} • Status: ${rec.status || '-'}
+        </div>
+        <div class="flex items-center gap-4 border-b-4 border-double border-slate-900 pb-3">
+          <div class="w-16 h-16 shrink-0 flex items-center justify-center overflow-hidden">
+            ${logoSrc ? `<img src="${logoSrc}" alt="Logo Desa" referrerpolicy="no-referrer" class="w-16 h-16 object-contain" />` : ''}
+          </div>
+          <div class="flex-1 text-center leading-tight">
+            <div class="text-xs font-bold uppercase">PEMERINTAH KABUPATEN ${namaKab}</div>
+            <div class="text-xs font-bold uppercase">KECAMATAN ${namaKec}</div>
+            <div class="text-lg font-extrabold uppercase">DESA ${namaDesa}</div>
+            ${(alamatDesa || emailDesa || kodePos) ? `<div class="text-[11px] text-slate-700 mt-0.5">${[alamatDesa, emailDesa, kodePos].filter(Boolean).join(' • ')}</div>` : ''}
+          </div>
+        </div>
+        <div class="text-sm leading-relaxed space-y-3 pt-3">
+          <div class="text-center space-y-0.5 pb-1">
+            <div class="font-bold underline text-base tracking-wide">${judulSurat}</div>
+            <div class="text-xs">Nomor: ${nomorResmi}</div>
+          </div>
+          <p>Yang bertanda tangan di bawah ini, Kepala Desa ${tempatSurat}, Kecamatan ${p.kecamatan || p.nama_kecamatan || tempatSurat}, Kabupaten ${p.kabupaten || p.nama_kabupaten || tempatSurat}, dengan ini menerangkan bahwa:</p>
+          <table class="w-full text-sm">${identitasRows}</table>
+          ${extraRows ? `<div class="pt-1 font-semibold text-xs uppercase text-slate-600">Rincian Keterangan / Keperluan:</div><table class="w-full text-sm">${extraRows}</table>` : ''}
+          ${rec.catatan_terakhir ? `<div class="pt-2 text-xs text-slate-600"><strong>Catatan terakhir:</strong> ${rec.catatan_terakhir}</div>` : ''}
+        </div>
+        <div class="pt-6 flex justify-end">
+          <div class="w-64 text-center text-sm space-y-1">
+            <div>${tempatSurat}, ${tglIndo}</div>
+            <div>Kepala Desa ${tempatSurat}</div>
+            <div class="h-24 flex items-center justify-center">${ttdHtml}</div>
+            <div class="font-bold underline">${namaKades}</div>
+          </div>
+        </div>`;
+    }
+
+    function openReviewSuratModal(id) {
+      const rec = (S.arsip || []).find((x) => String(x.id) === String(id));
+      if (!rec) return toast('Data surat tidak ditemukan.');
+      document.getElementById('reviewSuratTitle').textContent = `Review / Pratinjau Surat — ${rec.nomor_surat || '-'}`;
+      document.getElementById('reviewSuratMeta').textContent = `Pemohon: ${rec.nama_pemohon || '-'} • NIK: ${rec.nik || '-'} • Role: ${S.role.toUpperCase()} • Status: ${rec.status || '-'}`;
+      const links = [];
+      if (rec.foto_ktp_url) links.push(`<a href="${rec.foto_ktp_url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-theme font-bold border border-emerald-200 underline">Lihat KTP</a>`);
+      if (rec.foto_kk_url) links.push(`<a href="${rec.foto_kk_url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-theme font-bold border border-emerald-200 underline">Lihat KK</a>`);
+      if (!links.length) links.push(`<span class="text-slate-500">Tidak ada lampiran KTP/KK.</span>`);
+      document.getElementById('reviewLampiranLinks').innerHTML = links.join('');
+      const rowNote = document.getElementById('note-' + rec.id);
+      document.getElementById('reviewModalNote').value = (rowNote && rowNote.value) ? rowNote.value : (rec.catatan_terakhir || '');
+      document.getElementById('reviewSuratPaper').innerHTML = buildDraftSuratHtml(rec, S.role);
+      document.getElementById('btnReviewApprove').onclick = async () => {
+        const note = document.getElementById('reviewModalNote').value.trim();
+        if (rowNote) rowNote.value = note;
+        await reviewS(rec.id, 'approve');
+        closeReviewSuratModal();
+      };
+      document.getElementById('btnReviewReject').onclick = async () => {
+        const note = document.getElementById('reviewModalNote').value.trim();
+        if (!note) return toast('Isi keterangan / alasan penolakan terlebih dahulu.');
+        if (rowNote) rowNote.value = note;
+        await reviewS(rec.id, 'reject');
+        closeReviewSuratModal();
+      };
+      const m = document.getElementById('reviewSuratModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeReviewSuratModal() {
+      const m = document.getElementById('reviewSuratModal'); m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function printReviewSurat() {
+      const paperHtml = document.getElementById('reviewSuratPaper').innerHTML;
+      const w = window.open('', '_blank', 'width=860,height=900');
+      if (!w) return toast('Izinkan pop-up untuk mencetak draft.');
+      w.document.write(`<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\/script><style>@page{size:A4;margin:12mm 14mm;}body{background:#fff;padding:12px;}</style></head><body>${paperHtml}</body></html>`);
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+    }
+
     function renderQueue() {
       document.getElementById('adminSuratQueue').innerHTML = (S.arsip || []).map((s) => {
-        let extraObj = {};
-        if (s.data && typeof s.data === 'object') extraObj = s.data;
-        else if (s.data_json) { try { extraObj = JSON.parse(s.data_json); } catch (e) {} }
+        const extraObj = parseSuratData(s);
         const sc = FALLBACK_SURAT_SCHEMAS[s.kode_surat] || {};
         const detailLines = (sc.fields || [])
           .filter((f) => extraObj[f.name])
@@ -1837,7 +1994,10 @@
           .join('');
         return `
         <div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-2">
-          <div><strong>${s.nomor_surat}</strong> • ${s.kode_surat || ''} • ${s.nama_pemohon} • Status: <strong>${s.status}</strong></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><strong>${s.nomor_surat}</strong> • ${s.kode_surat || ''} • ${s.nama_pemohon} • Status: <strong>${s.status}</strong></div>
+            <button type="button" onclick="openReviewSuratModal('${s.id}')" class="px-3 py-1 rounded-lg bg-theme text-white font-semibold cursor-pointer">Review / Pratinjau Surat</button>
+          </div>
           ${detailLines ? `<div class="pt-0.5">${detailLines}</div>` : ''}
           <div class="flex gap-3">
             ${s.foto_ktp_url ? `<a href="${s.foto_ktp_url}" target="_blank" class="text-theme underline">Lihat KTP</a>` : ''}
@@ -1972,7 +2132,7 @@
         const foto = await toBase64(bgFile.files[0]);
         if (logoB64) {
           setHeaderLogo(logoB64);
-          const up = await postApi({ action: 'uploadLogoDesa', role: S.role, pin: S.pin, foto_base64: logoB64 });
+          await postApi({ action: 'uploadLogoDesa', role: S.role, pin: S.pin, foto_base64: logoB64 });
         }
         if (foto) {
           await postApi({ action: 'uploadHeroBackground', role: S.role, pin: S.pin, aspect_ratio: bgRatio.value, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
@@ -2055,10 +2215,11 @@
       if (!this.dataset.fb1 && this.dataset.raw) { this.dataset.fb1 = '1'; const id = extractDriveId(this.dataset.raw); this.src = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1600` : this.dataset.raw; }
     };
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeCart(); closeKegiatanModal(); closeGaleriModal(); closeLapakModal(); closePdfModal(); }
+      if (e.key === 'Escape') { closeCart(); closeKegiatanModal(); closeGaleriModal(); closeLapakModal(); closePdfModal(); closeReviewSuratModal(); }
     });
     document.getElementById('lapakModal').onclick = (e) => { if (e.target.id === 'lapakModal') closeLapakModal(); };
     document.getElementById('pdfModal').onclick = (e) => { if (e.target.id === 'pdfModal') closePdfModal(); };
+    document.getElementById('reviewSuratModal').onclick = (e) => { if (e.target.id === 'reviewSuratModal') closeReviewSuratModal(); };
     document.getElementById('themeSwitcher').onchange = (e) => applyTheme(e.target.value);
     document.getElementById('btnMenu').onclick = openMenu;
     document.getElementById('btnCloseMenu').onclick = closeMenu;
