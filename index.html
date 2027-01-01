@@ -23,20 +23,7 @@
     .cart-drawer.is-open { transform: translateX(0); }
     .card-elevated { transition: transform .2s ease, box-shadow .2s ease; }
     .card-elevated:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(15, 23, 42, .22); }
-    @media print {
-      @page { size: A4; margin: 14mm 16mm; }
-      .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; }
-      main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
-      #suratDownloadCard {
-        border: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-      }
-    }
+    @media print { .no-print { display: none !important; } body { background: #fff !important; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
@@ -298,49 +285,31 @@
       <div id="modulGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch"></div>
     </section>
 
-    <!-- PEMBUATAN SURAT (v5: Form Dinamis Per Jenis Surat) -->
+    <!-- PEMBUATAN SURAT -->
     <section id="view-surat" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-xl font-bold">Pembuatan Surat (Wajib KTP &amp; KK)</h2>
         <span id="suratSchemaMeta" class="text-xs font-semibold text-theme"></span>
       </div>
-
-      <div class="space-y-1">
-        <label for="suratJenis" class="text-xs font-bold text-slate-700">Pilih Jenis Surat</label>
-        <select id="suratJenis" class="border rounded-xl px-3 py-2.5 text-sm bg-white w-full sm:max-w-lg font-medium"></select>
+      <select id="suratJenis" class="border rounded-xl px-3 py-2 text-sm bg-white w-full sm:w-auto"></select>
+      <div id="suratFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="text-xs font-semibold p-3 rounded-xl border bg-slate-50">
+          Foto KTP (Wajib)
+          <input id="ktpFile" type="file" accept="image/*" class="block mt-1 w-full" />
+        </label>
+        <label class="text-xs font-semibold p-3 rounded-xl border bg-slate-50">
+          Foto KK (Wajib)
+          <input id="kkFile" type="file" accept="image/*" class="block mt-1 w-full" />
+        </label>
       </div>
-
-      <div class="space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 border-b pb-1">1. Data Identitas Pemohon</div>
-        <div id="suratBaseFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      </div>
-
-      <div class="space-y-3 pt-1">
-        <div id="suratExtraTitle" class="text-xs font-bold uppercase tracking-wider text-theme border-b border-emerald-200 pb-1">2. Data Khusus Surat</div>
-        <div id="suratExtraFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      </div>
-
-      <div class="space-y-2 pt-1">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 border-b pb-1">3. Lampiran Berkas</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="text-xs font-semibold p-3 rounded-xl border bg-slate-50">
-            Foto KTP (Wajib)
-            <input id="ktpFile" type="file" accept="image/*" class="block mt-1 w-full" />
-          </label>
-          <label class="text-xs font-semibold p-3 rounded-xl border bg-slate-50">
-            Foto KK (Wajib)
-            <input id="kkFile" type="file" accept="image/*" class="block mt-1 w-full" />
-          </label>
-        </div>
-      </div>
-
       <button id="btnKirimSurat" type="button" class="px-5 py-2.5 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">
         Kirim Permohonan Surat
       </button>
       <div id="suratHasilSubmit" class="text-sm font-semibold text-emerald-800"></div>
     </section>
 
-    <!-- CEK SURAT (v5: Format Resmi + Kop Dinamis + QR Contoh) -->
+    <!-- CEK SURAT -->
     <section id="view-cek_surat" class="hidden space-y-4">
       <div class="no-print bg-white p-6 rounded-2xl border shadow-sm space-y-3">
         <h2 class="text-xl font-bold">Cek Surat</h2>
@@ -352,32 +321,29 @@
         <div id="cekKeterangan" class="text-sm text-slate-700"></div>
       </div>
 
-      <div id="suratDownloadCard" class="hidden bg-white p-8 sm:p-10 rounded-2xl border shadow-sm max-w-3xl mx-auto space-y-5 text-slate-900">
+      <div id="suratDownloadCard" class="hidden bg-white p-8 rounded-2xl border shadow-sm max-w-3xl mx-auto space-y-5">
         <div class="flex justify-between items-center border-b pb-3 no-print">
           <span class="font-bold text-emerald-800">Surat Selesai &amp; Siap Diunduh</span>
           <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
             Download / Cetak Surat
           </button>
         </div>
-
-        <!-- Kop Surat Dinamis -->
-        <div class="flex items-center gap-4 border-b-4 border-double border-slate-900 pb-3">
-          <div class="w-16 h-16 shrink-0 flex items-center justify-center overflow-hidden">
-            <img id="suratKopLogo" src="" alt="Logo Desa" referrerpolicy="no-referrer" class="w-16 h-16 object-contain hidden" />
-          </div>
-          <div class="flex-1 text-center pr-0 sm:pr-16 leading-tight">
-            <div id="suratKopKab" class="text-xs sm:text-sm font-bold uppercase tracking-wide">PEMERINTAH KABUPATEN KONOHA</div>
-            <div id="suratKopKec" class="text-xs sm:text-sm font-bold uppercase tracking-wide">KECAMATAN KONOHA</div>
-            <div id="suratKopDesa" class="text-lg sm:text-xl font-extrabold uppercase tracking-wide">DESA KONOHA</div>
-            <div id="suratKopAlamat" class="text-[11px] text-slate-700 mt-0.5"></div>
+        <div class="text-center border-b-4 border-double border-slate-900 pb-3">
+          <div class="text-xs font-bold">PEMERINTAH KABUPATEN KONOHA</div>
+          <div class="text-sm font-bold">KECAMATAN KONOHA</div>
+          <div class="text-xl font-extrabold">DESA KONOHA</div>
+        </div>
+        <div id="suratCetakIsi" class="text-sm space-y-2"></div>
+        <div class="pt-6 flex justify-end">
+          <div class="w-64 text-center text-sm space-y-2">
+            <div>Kepala Desa Konoha</div>
+            <div class="h-24 flex items-center justify-center">
+              <img id="suratQrImg" src="" alt="QR Kepala Desa" referrerpolicy="no-referrer" class="w-24 h-24 object-contain border rounded p-1 hidden" />
+              <div id="suratQrFallback" class="w-24 h-24 border-2 border-dashed border-slate-400 rounded flex items-center justify-center text-[10px] text-slate-500">QR KADES</div>
+            </div>
+            <div id="suratTtdNama" class="font-bold underline">Kepala Desa Konoha</div>
           </div>
         </div>
-
-        <!-- Isi Surat Dinamis -->
-        <div id="suratCetakIsi" class="text-sm leading-relaxed space-y-3"></div>
-
-        <!-- Blok Tanda Tangan Dinamis (1 atau 2 kolom sesuai ttd_mode) -->
-        <div id="suratTtdBlock" class="pt-6 text-sm"></div>
       </div>
     </section>
 
@@ -714,161 +680,29 @@
       ['produk_hukum', 'Produk Hukum'], ['idm_sdgs', 'IDM & SDGs'],
       ['surat', 'Pembuatan Surat'], ['cek_surat', 'Cek Surat'], ['admin', 'Admin Desa']
     ];
-
-    /* Identitas dasar pemohon yang muncul di semua jenis surat */
     const BASE_SURAT_FIELDS = [
-      { name: 'nama_pemohon', label: 'Nama Lengkap', type: 'text', required: true },
+      { name: 'nama_pemohon', label: 'Nama Pemohon', type: 'text', required: true },
       { name: 'nik', label: 'NIK (16 digit)', type: 'text', required: true },
-      { name: 'ttl', label: 'Tempat, Tanggal Lahir', type: 'text', required: true, placeholder: 'Contoh: Bekasi, 02-01-1983' },
-      { name: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'], required: true },
-      { name: 'bangsa_agama', label: 'Bangsa / Agama', type: 'text', required: false, placeholder: 'Contoh: Indonesia / Islam' },
-      { name: 'pekerjaan', label: 'Pekerjaan', type: 'text', required: false, placeholder: 'Contoh: Buruh Harian Lepas' },
-      { name: 'alamat', label: 'Alamat (Kp./Jl.)', type: 'text', required: true },
-      { name: 'rt', label: 'RT', type: 'text', required: true, placeholder: '001' },
-      { name: 'rw', label: 'RW', type: 'text', required: true, placeholder: '001' }
+      { name: 'ttl', label: 'Tempat, Tanggal Lahir', type: 'text', required: true },
+      { name: 'alamat', label: 'Alamat', type: 'text', required: true },
+      { name: 'rt', label: 'RT', type: 'text', required: true },
+      { name: 'rw', label: 'RW', type: 'text', required: true },
+      { name: 'jenis_kelamin', label: 'Jenis Kelamin', type: 'select', options: ['Laki-laki', 'Perempuan'], required: true }
     ];
-
-    /* 12 Skema Surat dengan field khusus masing-masing (v5) */
     const FALLBACK_SURAT_SCHEMAS = {
-      SKU: {
-        judul: 'Surat Keterangan Usaha',
-        prefix_nomor: 'UK.03.03',
-        tier: 'minimal',
-        ttd_mode: 'pemohon_kades',
-        fields: [
-          { name: 'nama_usaha', label: 'Nama Usaha', type: 'text', required: true, placeholder: 'Contoh: Warung Sembako' },
-          { name: 'jenis_usaha', label: 'Jenis Usaha', type: 'text', required: true, placeholder: 'Contoh: Perdagangan / Jasa / Kuliner' },
-          { name: 'jumlah_karyawan', label: 'Jumlah Karyawan', type: 'text', required: false, placeholder: 'Contoh: 2 Orang' },
-          { name: 'lama_usaha', label: 'Lama Usaha', type: 'text', required: true, placeholder: 'Contoh: 10 Tahun' },
-          { name: 'alamat_usaha', label: 'Alamat Usaha', type: 'textarea', required: true, placeholder: 'Alamat lengkap lokasi usaha' }
-        ]
-      },
-      DOMISILI: {
-        judul: 'Surat Keterangan Domisili',
-        prefix_nomor: '474.1',
-        tier: 'minimal',
-        ttd_mode: 'pemohon_kades',
-        fields: [
-          { name: 'status_tempat_tinggal', label: 'Status Tempat Tinggal', type: 'select', options: ['Milik Sendiri', 'Sewa / Kontrak', 'Menumpang', 'Dinas'], required: true },
-          { name: 'alamat_domisili', label: 'Alamat Domisili Saat Ini', type: 'textarea', required: true, placeholder: 'Alamat lengkap tempat tinggal saat ini' },
-          { name: 'lama_tinggal', label: 'Sejak Tahun / Lama Tinggal', type: 'text', required: true, placeholder: 'Contoh: Sejak 2018 / 8 Tahun' },
-          { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Persyaratan pekerjaan / bank / sekolah' }
-        ]
-      },
-      SKP: {
-        judul: 'Surat Keterangan Pemakaman',
-        prefix_nomor: '474.3',
-        tier: 'minimal',
-        ttd_mode: 'kades_only',
-        fields: [
-          { name: 'nama_almarhum', label: 'Nama Almarhum / Almarhumah', type: 'text', required: true },
-          { name: 'tanggal_wafat', label: 'Tanggal Meninggal', type: 'date', required: true },
-          { name: 'tempat_tpu', label: 'Tempat / TPU Pemakaman', type: 'text', required: true },
-          { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
-        ]
-      },
-      SKD: {
-        judul: 'Surat Keterangan Desa / Beda Identitas',
-        prefix_nomor: '470',
-        tier: 'minimal',
-        ttd_mode: 'kades_only',
-        fields: [
-          { name: 'nama_pembanding', label: 'Nama Dokumen Pembanding', type: 'text', required: true, placeholder: 'Contoh: KTP / KK / Ijazah' },
-          { name: 'keterangan_beda', label: 'Uraian Keterangan', type: 'textarea', required: true }
-        ]
-      },
-      RUMAH: {
-        judul: 'Surat Keterangan Rumah',
-        prefix_nomor: '474.1',
-        tier: 'minimal',
-        ttd_mode: 'kades_only',
-        fields: [
-          { name: 'status_rumah', label: 'Status Kepemilikan Rumah', type: 'select', options: ['Milik Sendiri', 'Sewa / Kontrak', 'Menumpang'], required: true },
-          { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
-        ]
-      },
-      PENGANTAR_SKCK: {
-        judul: 'Surat Pengantar Pembuatan SKCK',
-        prefix_nomor: '300',
-        tier: 'minimal',
-        ttd_mode: 'kades_camat',
-        fields: [
-          { name: 'keperluan', label: 'Keperluan SKCK', type: 'text', required: true, placeholder: 'Contoh: Melamar Pekerjaan' }
-        ]
-      },
-      SK_TIDAK_MEMILIKI_DOKUMEN: {
-        judul: 'Surat Keterangan Tidak Memiliki Dokumen',
-        prefix_nomor: '470',
-        tier: 'minimal',
-        ttd_mode: 'kades_camat',
-        fields: [
-          { name: 'dokumen_dimaksud', label: 'Jenis Dokumen', type: 'text', required: true, placeholder: 'Contoh: Akta Lahir / Ijazah' },
-          { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
-        ]
-      },
-      SKTM: {
-        judul: 'Surat Keterangan Tidak Mampu',
-        prefix_nomor: '401',
-        tier: 'penyesuaian',
-        ttd_mode: 'kades_camat',
-        fields: [
-          { name: 'nama_kk', label: 'Nama KK / Orang Tua', type: 'text', required: true },
-          { name: 'penghasilan_perbulan', label: 'Penghasilan / Bulan', type: 'text', required: true, placeholder: 'Contoh: Rp 1.200.000' },
-          { name: 'jumlah_tanggungan', label: 'Jumlah Tanggungan', type: 'number', required: true },
-          { name: 'instansi_tujuan', label: 'Instansi / Lembaga Tujuan', type: 'text', required: false },
-          { name: 'keperluan', label: 'Keperluan', type: 'text', required: true, placeholder: 'Contoh: Beasiswa / BPJS / Bantuan' }
-        ]
-      },
-      SKM_WAFAT: {
-        judul: 'Surat Keterangan Kematian',
-        prefix_nomor: '474.3',
-        tier: 'penyesuaian',
-        ttd_mode: 'kades_pelapor',
-        fields: [
-          { name: 'nama_almarhum', label: 'Nama Almarhum / Almarhumah', type: 'text', required: true },
-          { name: 'hari_wafat', label: 'Hari Meninggal', type: 'text', required: true },
-          { name: 'tanggal_wafat', label: 'Tanggal Meninggal', type: 'date', required: true },
-          { name: 'sebab_meninggal', label: 'Sebab Meninggal', type: 'text', required: true },
-          { name: 'nama_pelapor', label: 'Nama Pelapor', type: 'text', required: true },
-          { name: 'hubungan_pelapor', label: 'Hubungan Pelapor dg Almarhum/ah', type: 'text', required: true }
-        ]
-      },
-      SK_NIKAH: {
-        judul: 'Surat Keterangan Menikah',
-        prefix_nomor: '474.2',
-        tier: 'penyesuaian',
-        ttd_mode: 'kades_only',
-        fields: [
-          { name: 'status_pernikahan', label: 'Status Pernikahan Saat Ini', type: 'text', required: true },
-          { name: 'tanggal_nikah', label: 'Tanggal Menikah', type: 'date', required: true },
-          { name: 'nama_pasangan', label: 'Nama Pasangan', type: 'text', required: true }
-        ]
-      },
-      PENGHASILAN_ORTU: {
-        judul: 'Surat Keterangan Penghasilan Orang Tua',
-        prefix_nomor: '400',
-        tier: 'penyesuaian',
-        ttd_mode: 'pemohon_kades',
-        fields: [
-          { name: 'penghasilan_perbulan', label: 'Penghasilan / Bulan', type: 'text', required: true, placeholder: 'Contoh: Rp 2.500.000' },
-          { name: 'nama_anak', label: 'Nama Anak / Siswa', type: 'text', required: true },
-          { name: 'asal_sekolah', label: 'Sekolah / Kampus', type: 'text', required: true },
-          { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
-        ]
-      },
-      PENGANTAR_RT: {
-        judul: 'Surat Pengantar Kawin / Nikah RT-RW',
-        prefix_nomor: '474.2',
-        tier: 'penyesuaian',
-        kopRt: 'KETUA RT / RW',
-        ttd_mode: 'rt_rw_kades',
-        fields: [
-          { name: 'numpang_nikah', label: 'Numpang Nikah Ke', type: 'text', required: true },
-          { name: 'nama_pasangan', label: 'Nama Calon Pasangan', type: 'text', required: true }
-        ]
-      }
+      SKU: { judul: 'Surat Keterangan Usaha', tier: 'minimal', ttd_mode: 'pemohon_kades', fields: [{ name: 'nama_usaha', label: 'Nama Usaha' }, { name: 'jenis_usaha', label: 'Jenis Usaha' }, { name: 'alamat_usaha', label: 'Alamat Usaha' }] },
+      DOMISILI: { judul: 'Surat Keterangan Domisili', tier: 'minimal', ttd_mode: 'pemohon_kades', fields: [{ name: 'keperluan', label: 'Keperluan' }] },
+      SKP: { judul: 'Surat Keterangan Pemakaman', tier: 'minimal', ttd_mode: 'kades_only', fields: [{ name: 'tanggal_wafat', label: 'Tanggal Meninggal' }, { name: 'tempat_tpu', label: 'Tempat / TPU' }, { name: 'keperluan', label: 'Keperluan' }] },
+      SKD: { judul: 'Surat Keterangan Desa / Beda Identitas', tier: 'minimal', ttd_mode: 'kades_only', fields: [{ name: 'nama_pembanding', label: 'Nama Dokumen Pembanding' }, { name: 'keterangan_beda', label: 'Uraian Keterangan' }] },
+      RUMAH: { judul: 'Surat Keterangan Rumah', tier: 'minimal', ttd_mode: 'kades_only', fields: [{ name: 'keperluan', label: 'Keperluan' }] },
+      PENGANTAR_SKCK: { judul: 'Surat Pengantar Pembuatan SKCK', tier: 'minimal', ttd_mode: 'kades_camat', fields: [{ name: 'keperluan', label: 'Keperluan' }] },
+      SK_TIDAK_MEMILIKI_DOKUMEN: { judul: 'Surat Keterangan Tidak Memiliki Dokumen', tier: 'minimal', ttd_mode: 'kades_camat', fields: [{ name: 'keperluan', label: 'Keperluan' }] },
+      SKTM: { judul: 'Surat Keterangan Tidak Mampu', tier: 'penyesuaian', ttd_mode: 'kades_camat', fields: [{ name: 'nama_kk', label: 'Nama KK / Orang Tua' }, { name: 'jumlah_tanggungan', label: 'Jumlah Tanggungan' }, { name: 'instansi_tujuan', label: 'Instansi / Lembaga Tujuan' }, { name: 'keperluan', label: 'Keperluan' }] },
+      SKM_WAFAT: { judul: 'Surat Keterangan Kematian', tier: 'penyesuaian', ttd_mode: 'kades_pelapor', fields: [{ name: 'hari_wafat', label: 'Hari Meninggal' }, { name: 'tanggal_wafat', label: 'Tanggal Meninggal' }, { name: 'sebab_meninggal', label: 'Sebab Meninggal' }, { name: 'nama_pelapor', label: 'Nama Pelapor' }, { name: 'hubungan_pelapor', label: 'Hubungan Pelapor dg Almarhum/ah' }] },
+      SK_NIKAH: { judul: 'Surat Keterangan Menikah', tier: 'penyesuaian', ttd_mode: 'kades_only', fields: [{ name: 'status_pernikahan', label: 'Status Pernikahan Saat Ini' }, { name: 'tanggal_nikah', label: 'Tanggal Menikah' }, { name: 'nama_pasangan', label: 'Nama Pasangan' }] },
+      PENGHASILAN_ORTU: { judul: 'Surat Keterangan Penghasilan Orang Tua', tier: 'penyesuaian', ttd_mode: 'pemohon_kades', fields: [{ name: 'penghasilan_perbulan', label: 'Penghasilan / Bulan' }, { name: 'nama_anak', label: 'Nama Anak / Siswa' }, { name: 'asal_sekolah', label: 'Sekolah / Kampus' }, { name: 'keperluan', label: 'Keperluan' }] },
+      PENGANTAR_RT: { judul: 'Surat Pengantar Kawin / Nikah RT-RW', tier: 'penyesuaian', kopRt: 'KETUA RT / RW', ttd_mode: 'rt_rw_kades', fields: [{ name: 'numpang_nikah', label: 'Numpang Nikah Ke' }, { name: 'nama_pasangan', label: 'Nama Calon Pasangan' }] }
     };
-
     const MODUL_CACHE = { perpustakaan: [], lembaga: [], lapak: [], produk_hukum: [], idm_sdgs: [] };
     let GALERI_CACHE = [];
     let CART = [];
@@ -889,39 +723,6 @@
     const formatRupiah = (val) => {
       const num = typeof val === 'number' ? val : parseRupiah(val);
       return 'Rp ' + Math.max(0, Math.round(num)).toLocaleString('id-ID');
-    };
-    const bulanRomawi = (m) => ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][m] || 'I';
-    const formatTanggalIndo = (raw) => {
-      if (!raw) return '-';
-      const d = new Date(raw);
-      if (isNaN(d.getTime())) return String(raw);
-      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-      return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
-    };
-    const buildQrContohSvg = (label = 'QR KADES KONOHA') => `
-      <div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px;">
-        <svg width="88" height="88" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-label="${label}" style="border:1px solid #cbd5e1;padding:3px;border-radius:6px;background:#fff;">
-          <rect width="21" height="21" fill="#ffffff"/>
-          <path fill="#111827" d="M1 1h7v7H1zm1 1v5h5V2zm1 1h3v3H3z"/>
-          <path fill="#111827" d="M13 1h7v7h-7zm1 1v5h5V2zm1 1h3v3h-3z"/>
-          <path fill="#111827" d="M1 13h7v7H1zm1 1v5h5v-5zm1 1h3v3H3z"/>
-          <path fill="#111827" d="M10 2h1v2h-1zm0 4h2v1h-2zm-1 3h3v1H9zm4 0h2v2h-2zm3 0h3v1h-3zM9 11h1v2H9zm2 1h3v1h-3zm4 0h1v3h-1zm2 1h2v2h-2zm-7 2h2v2h-2zm3 1h1v3h-1zm2 2h4v1h-4z"/>
-        </svg>
-        <span style="font-size:9px;letter-spacing:0.4px;color:#475569;font-weight:700;">${label}</span>
-      </div>`;
-    const formatNomorResmi = (rec) => {
-      const no = String(rec.nomor_surat || '').trim();
-      const kode = rec.kode_surat || '';
-      const sc = FALLBACK_SURAT_SCHEMAS[kode] || {};
-      const prefix = sc.prefix_nomor || '470';
-      if (!no) return `${prefix} / ... / ${bulanRomawi(new Date().getMonth())} / ${new Date().getFullYear()}`;
-      if (/^\d{3}\.\d+/.test(no) || /^UK\./i.test(no)) return no;
-      const d = rec.tanggal_surat ? new Date(rec.tanggal_surat) : new Date();
-      const m = isNaN(d.getTime()) ? new Date().getMonth() : d.getMonth();
-      const y = isNaN(d.getTime()) ? new Date().getFullYear() : d.getFullYear();
-      const seqMatch = no.match(/(\d+)$/);
-      const seq = seqMatch ? seqMatch[1].padStart(3, '0') : no;
-      return `${prefix} / ${seq} / ${bulanRomawi(m)} / ${y}`;
     };
     const extractDriveId = (u) => {
       const s = String(u || '').trim();
@@ -1587,88 +1388,71 @@
       }
     }
 
-    /* Render helper field surat (input / textarea / select) */
-    function renderSuratFieldHtml(f) {
-      const req = f.required ? ' <span class="text-rose-600">*</span>' : '';
-      const ph = f.placeholder ? `placeholder="${f.placeholder}"` : `placeholder="${f.label}"`;
-      const cls = 'w-full border rounded-xl px-3 py-2 text-sm bg-white';
-      let ctrl = '';
-      if (f.type === 'select' || Array.isArray(f.options)) {
-        const opts = f.options || ['Laki-laki', 'Perempuan'];
-        ctrl = `<select name="${f.name}" data-label="${f.label}" ${f.required ? 'data-required="1"' : ''} class="${cls}">
-          <option value="">-- Pilih ${f.label} --</option>
-          ${opts.map((o) => `<option value="${o}">${o}</option>`).join('')}
-        </select>`;
-      } else if (f.type === 'textarea') {
-        ctrl = `<textarea name="${f.name}" data-label="${f.label}" ${f.required ? 'data-required="1"' : ''} rows="2" ${ph} class="${cls}"></textarea>`;
-      } else {
-        const t = f.type || 'text';
-        ctrl = `<input type="${t}" name="${f.name}" data-label="${f.label}" ${f.required ? 'data-required="1"' : ''} ${ph} class="${cls}" />`;
-      }
-      const span = f.type === 'textarea' ? 'sm:col-span-2' : '';
-      return `<label class="block space-y-1 ${span}"><span class="text-xs font-semibold text-slate-700">${f.label}${req}</span>${ctrl}</label>`;
-    }
-
     function initSurat() {
-      // Gunakan skema lokal v5 agar 12 jenis surat selalu memiliki field spesifik masing-masing
-      const schemas = FALLBACK_SURAT_SCHEMAS;
+      const srvSchemas = S.data.suratSchemas || {};
+      const baseKeys = Object.keys(FALLBACK_SURAT_SCHEMAS);
+      const schemas = {};
+      // Selalu muat 12 skema surat lengkap lebih dulu, lalu merge field/meta dari server jika ada
+      baseKeys.forEach((k) => {
+        const fb = FALLBACK_SURAT_SCHEMAS[k] || {};
+        const sv = srvSchemas[k] || {};
+        schemas[k] = {
+          ...fb,
+          ...sv,
+          judul: sv.judul || fb.judul || k,
+          tier: sv.tier || fb.tier || 'minimal',
+          ttd_mode: sv.ttd_mode || fb.ttd_mode || 'pemohon_kades',
+          fields: (Array.isArray(sv.fields) && sv.fields.length) ? sv.fields : (fb.fields || [])
+        };
+      });
+      Object.keys(srvSchemas).forEach((k) => {
+        if (!schemas[k]) schemas[k] = srvSchemas[k];
+      });
+
       const sel = document.getElementById('suratJenis');
       const prev = sel.value;
       sel.innerHTML = Object.keys(schemas).map((k) => {
         const sc = schemas[k] || {};
-        return `<option value="${k}">${sc.judul || k} (${k})</option>`;
+        const tag = sc.tier === 'penyesuaian' ? 'Penyesuaian' : 'Minimal';
+        return `<option value="${k}">${k} — ${sc.judul || k} (${tag})</option>`;
       }).join('');
       if (prev && schemas[prev]) sel.value = prev;
 
-      document.getElementById('suratBaseFields').innerHTML = BASE_SURAT_FIELDS.map(renderSuratFieldHtml).join('');
-
-      const drawExtra = () => {
+      const draw = () => {
         const sc = schemas[sel.value]; if (!sc) return;
         const meta = document.getElementById('suratSchemaMeta');
         if (meta) {
-          meta.textContent = `Kode: ${sc.prefix_nomor || '-'} • TTD: ${sc.ttd_mode || 'pemohon_kades'}`;
-        }
-        const extraTitle = document.getElementById('suratExtraTitle');
-        if (extraTitle) {
-          extraTitle.textContent = `2. Data Khusus — ${sc.judul}`;
+          meta.textContent = `Tier: ${sc.tier || 'minimal'} • TTD: ${sc.ttd_mode || 'pemohon_kades'}${sc.kopRt ? ' • ' + sc.kopRt : ''}`;
         }
         const extra = Array.isArray(sc.fields) ? sc.fields : [];
-        document.getElementById('suratExtraFields').innerHTML = extra.length
-          ? extra.map(renderSuratFieldHtml).join('')
-          : `<div class="text-xs text-slate-500 sm:col-span-2">Tidak ada isian tambahan untuk jenis surat ini.</div>`;
+        const baseNames = new Set(BASE_SURAT_FIELDS.map((f) => f.name));
+        const merged = BASE_SURAT_FIELDS.concat(extra.filter((f) => !baseNames.has(f.name)));
+
+        document.getElementById('suratFields').innerHTML = merged.map((f) => {
+          if (f.type === 'select' || Array.isArray(f.options)) {
+            const opts = f.options || ['Laki-laki', 'Perempuan'];
+            return `
+              <select name="${f.name}" class="border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="">-- Pilih ${f.label} --</option>
+                ${opts.map((o) => `<option value="${o}">${o}</option>`).join('')}
+              </select>`;
+          }
+          return `<input name="${f.name}" placeholder="${f.label}" class="border rounded-xl px-3 py-2 text-sm" />`;
+        }).join('');
       };
-      sel.onchange = drawExtra;
-      drawExtra();
+      sel.onchange = draw; draw();
     }
 
     document.getElementById('btnKirimSurat').onclick = async () => {
       try {
-        const missing = [];
-        document.querySelectorAll('#view-surat [data-required="1"]').forEach((el) => {
-          if (!String(el.value || '').trim()) missing.push(el.dataset.label || el.name);
-        });
-        if (missing.length) throw new Error('Wajib diisi: ' + missing.slice(0, 4).join(', '));
-
         const ktp = await toBase64(document.getElementById('ktpFile').files[0]);
         const kk = await toBase64(document.getElementById('kkFile').files[0]);
         if (!ktp || !kk) throw new Error('Foto KTP dan KK wajib diupload.');
-
         const data = {};
-        document.querySelectorAll('#suratBaseFields [name], #suratExtraFields [name]').forEach((i) => {
-          data[i.name] = String(i.value || '').trim();
-        });
+        document.querySelectorAll('#suratFields [name]').forEach((i) => data[i.name] = i.value.trim());
         const rtRw = (data.rt || data.rw) ? `RT ${data.rt || '-'}/RW ${data.rw || '-'}` : '';
         data.alamat_lengkap = [data.alamat, rtRw].filter(Boolean).join(', ');
-
-        const res = await postApi({
-          action: 'createSurat',
-          payload: {
-            kode_surat: document.getElementById('suratJenis').value,
-            data,
-            foto_ktp_base64: ktp,
-            foto_kk_base64: kk
-          }
-        });
+        const res = await postApi({ action: 'createSurat', payload: { kode_surat: document.getElementById('suratJenis').value, data, foto_ktp_base64: ktp, foto_kk_base64: kk } });
         document.getElementById('suratHasilSubmit').textContent = `Terkirim! Nomor Surat: ${res.nomor_surat} (Status: ${res.status})`;
         toast('Permohonan surat terkirim.');
       } catch (e) { toast(e.message); }
@@ -1681,116 +1465,38 @@
         const rec = await getApi(`action=cekSurat&nomor_surat=${encodeURIComponent(no)}&nik=${encodeURIComponent(nik)}`);
         document.getElementById('cekKeterangan').innerHTML = `Status: <strong>${rec.status}</strong> — ${rec.catatan_terakhir || ''}`;
         const card = document.getElementById('suratDownloadCard');
-
         if (rec.status === 'DISETUJUI') {
           card.classList.remove('hidden');
-          const p = S.data.profil || {};
-          const namaDesa = (p.nama_desa || 'KONOHA').toUpperCase();
-          const namaKec = (p.kecamatan || p.nama_kecamatan || 'KONOHA').toUpperCase();
-          const namaKab = (p.kabupaten || p.nama_kabupaten || 'KONOHA').toUpperCase();
-          const alamatDesa = p.alamat || p.alamat_desa || '';
-          const emailDesa = p.email ? `Email: ${p.email}` : '';
-          const kodePos = p.kode_pos ? `Kode Pos: ${p.kode_pos}` : '';
-          const tempatSurat = p.nama_desa || 'Konoha';
-
-          // Kop dinamis dari profil
-          document.getElementById('suratKopKab').textContent = `PEMERINTAH KABUPATEN ${namaKab}`;
-          document.getElementById('suratKopKec').textContent = `KECAMATAN ${namaKec}`;
-          document.getElementById('suratKopDesa').textContent = `DESA ${namaDesa}`;
-          document.getElementById('suratKopAlamat').textContent = [alamatDesa, emailDesa, kodePos].filter(Boolean).join(' • ');
-          const kopLogo = document.getElementById('suratKopLogo');
-          if (p.logo_url) { kopLogo.src = normImg(p.logo_url); kopLogo.classList.remove('hidden'); }
-          else { kopLogo.classList.add('hidden'); }
-
-          const sc = FALLBACK_SURAT_SCHEMAS[rec.kode_surat] || {};
-          const judulSurat = (rec.judul_surat || sc.judul || rec.kode_surat || 'SURAT KETERANGAN').toUpperCase();
-          const nomorResmi = formatNomorResmi(rec);
-          const tglIndo = formatTanggalIndo(rec.tanggal_surat || new Date());
+          document.getElementById('suratTtdNama').textContent = rec.nama_kades || 'Kepala Desa Konoha';
           const d = rec.data || {};
           const rtRw = (d.rt || d.rw) ? `RT ${d.rt || '-'}/RW ${d.rw || '-'}` : '';
           const alamatFinal = d.alamat_lengkap || [d.alamat, rtRw].filter(Boolean).join(', ');
-
-          const identitasRows = [
-            ['Nama Lengkap', d.nama_pemohon || rec.nama_pemohon || '-'],
-            ['Tempat, Tgl Lahir', d.ttl || '-'],
-            ['NIK', d.nik || rec.nik || '-'],
-            ['Jenis Kelamin', d.jenis_kelamin || '-'],
-            ['Bangsa / Agama', d.bangsa_agama || '-'],
-            ['Pekerjaan', d.pekerjaan || '-'],
-            ['Alamat', alamatFinal || '-']
-          ].filter(([, v]) => v !== '' && v !== null && v !== undefined)
-           .map(([k, v]) => `<tr><td class="py-0.5 pr-3 w-44 align-top">${k}</td><td class="py-0.5 pr-2 w-3 align-top">:</td><td class="py-0.5 align-top">${v}</td></tr>`).join('');
-
-          const extraSchemaFields = Array.isArray(sc.fields) ? sc.fields : [];
-          const baseKeys = new Set(['nama_pemohon','nik','ttl','jenis_kelamin','bangsa_agama','pekerjaan','alamat','rt','rw','alamat_lengkap']);
-          let extraRows = '';
-          if (extraSchemaFields.length) {
-            extraRows = extraSchemaFields
-              .filter((f) => d[f.name] !== undefined && d[f.name] !== '')
-              .map((f) => `<tr><td class="py-0.5 pr-3 w-44 align-top">${f.label}</td><td class="py-0.5 pr-2 w-3 align-top">:</td><td class="py-0.5 align-top">${d[f.name]}</td></tr>`).join('');
-          } else {
-            extraRows = Object.entries(d)
-              .filter(([k, v]) => !baseKeys.has(k) && v)
-              .map(([k, v]) => `<tr><td class="py-0.5 pr-3 w-44 align-top">${k.replaceAll('_', ' ')}</td><td class="py-0.5 pr-2 w-3 align-top">:</td><td class="py-0.5 align-top">${v}</td></tr>`).join('');
-          }
-
-          let paragrafTengah = `Bahwa nama tersebut di atas benar adalah warga Desa ${tempatSurat} Kecamatan ${p.kecamatan || p.nama_kecamatan || tempatSurat}, dengan rincian keterangan sebagai berikut:`;
-          if (rec.kode_surat === 'SKU') {
-            paragrafTengah = `Bahwa nama tersebut di atas adalah warga Desa ${tempatSurat} Kecamatan ${p.kecamatan || p.nama_kecamatan || tempatSurat}, sepengetahuan kami nama tersebut mempunyai usaha sebagai berikut:`;
-          } else if (rec.kode_surat === 'DOMISILI') {
-            paragrafTengah = `Bahwa nama tersebut di atas benar adalah warga yang saat ini <strong>berdomisili</strong> di wilayah Desa ${tempatSurat} Kecamatan ${p.kecamatan || p.nama_kecamatan || tempatSurat}, dengan rincian sebagai berikut:`;
-          }
-
+          const ordered = [
+            ['nama_pemohon', d.nama_pemohon || rec.nama_pemohon],
+            ['nik', d.nik || rec.nik],
+            ['ttl', d.ttl],
+            ['jenis_kelamin', d.jenis_kelamin],
+            ['alamat_lengkap', alamatFinal]
+          ];
+          const shown = new Set(['alamat', 'rt', 'rw']);
+          const detailRows = ordered
+            .concat(Object.entries(d).filter(([k]) => !ordered.some(([ok]) => ok === k) && !shown.has(k)))
+            .filter(([, v]) => v)
+            .map(([k, v]) => `<tr><td class="py-1 pr-3 font-semibold w-44 align-top">${k.replaceAll('_', ' ')}</td><td class="py-1">: ${v}</td></tr>`).join('');
           document.getElementById('suratCetakIsi').innerHTML = `
-            <div class="text-center space-y-0.5 pb-2">
-              <div class="font-bold underline text-base tracking-wide">${judulSurat}</div>
-              <div class="text-xs sm:text-sm">Nomor: ${nomorResmi}</div>
-            </div>
-            <p class="pt-1">Yang bertanda tangan di bawah ini, Kepala Desa ${tempatSurat}, Kecamatan ${p.kecamatan || p.nama_kecamatan || tempatSurat}, Kabupaten ${p.kabupaten || p.nama_kabupaten || tempatSurat}, dengan ini menerangkan bahwa:</p>
-            <table class="w-full text-sm my-2">${identitasRows}</table>
-            <p>${paragrafTengah}</p>
-            ${extraRows ? `<table class="w-full text-sm my-2">${extraRows}</table>` : ''}
-            <p class="pt-1">Demikian ${sc.judul || 'surat keterangan'} ini dibuat dengan yang sebenar-benarnya dan agar dapat dipergunakan sebagaimana mestinya.</p>
+            <div class="text-center font-bold underline text-base mb-3">${rec.judul_surat || rec.kode_surat}</div>
+            <div><strong>Nomor:</strong> ${rec.nomor_surat}</div>
+            <div><strong>Tanggal:</strong> ${rec.tanggal_surat || '-'}</div>
+            <div><strong>Pemohon:</strong> ${rec.nama_pemohon} (NIK: ${rec.nik})</div>
+            <table class="w-full text-sm mt-2">${detailRows}</table>
+            <div class="pt-2"><strong>Keterangan:</strong> ${rec.catatan_terakhir || 'Disetujui Kepala Desa'}</div>
           `;
-
-          // Blok TTD sesuai ttd_mode (2 kolom untuk pemohon_kades)
-          const ttdMode = sc.ttd_mode || 'pemohon_kades';
-          const namaKades = rec.nama_kades || `Kepala Desa ${tempatSurat}`;
-          const qrSrc = normImg(rec.foto_kades_url || p.qr_kades_url || '');
-          const qrHtml = qrSrc
-            ? `<img src="${qrSrc}" alt="QR Kepala Desa" referrerpolicy="no-referrer" class="w-24 h-24 object-contain border rounded p-1 mx-auto" />`
-            : buildQrContohSvg(`QR KADES ${namaDesa}`);
-
-          if (ttdMode === 'pemohon_kades') {
-            document.getElementById('suratTtdBlock').innerHTML = `
-              <div class="grid grid-cols-2 gap-6 text-center items-start">
-                <div class="space-y-1">
-                  <div class="invisible">Tanggal</div>
-                  <div>Yang berkepentingan,</div>
-                  <div class="h-24"></div>
-                  <div class="font-bold underline">( ${rec.nama_pemohon || d.nama_pemohon || '............................'} )</div>
-                </div>
-                <div class="space-y-1">
-                  <div>${tempatSurat}, ${tglIndo}</div>
-                  <div>Kepala Desa ${tempatSurat}</div>
-                  <div class="h-24 flex items-center justify-center">${qrHtml}</div>
-                  <div class="font-bold underline">${namaKades}</div>
-                </div>
-              </div>`;
-          } else {
-            document.getElementById('suratTtdBlock').innerHTML = `
-              <div class="flex justify-end">
-                <div class="w-64 text-center space-y-1">
-                  <div>${tempatSurat}, ${tglIndo}</div>
-                  <div>Kepala Desa ${tempatSurat}</div>
-                  <div class="h-24 flex items-center justify-center">${qrHtml}</div>
-                  <div class="font-bold underline">${namaKades}</div>
-                </div>
-              </div>`;
-          }
-        } else {
-          card.classList.add('hidden');
-        }
+          const qrSrc = normImg(rec.foto_kades_url || S.data.profil?.qr_kades_url || '');
+          const qrImg = document.getElementById('suratQrImg');
+          const qrFb = document.getElementById('suratQrFallback');
+          if (qrSrc) { qrImg.src = qrSrc; qrImg.classList.remove('hidden'); qrFb.classList.add('hidden'); }
+          else { qrImg.classList.add('hidden'); qrFb.classList.remove('hidden'); }
+        } else card.classList.add('hidden');
       } catch (e) { toast(e.message); }
     };
 
@@ -1826,19 +1532,9 @@
     };
 
     function renderQueue() {
-      document.getElementById('adminSuratQueue').innerHTML = (S.arsip || []).map((s) => {
-        let extraObj = {};
-        if (s.data && typeof s.data === 'object') extraObj = s.data;
-        else if (s.data_json) { try { extraObj = JSON.parse(s.data_json); } catch (e) {} }
-        const sc = FALLBACK_SURAT_SCHEMAS[s.kode_surat] || {};
-        const detailLines = (sc.fields || [])
-          .filter((f) => extraObj[f.name])
-          .map((f) => `<span class="inline-block bg-white border rounded px-2 py-0.5 mr-1 mb-1"><strong>${f.label}:</strong> ${extraObj[f.name]}</span>`)
-          .join('');
-        return `
+      document.getElementById('adminSuratQueue').innerHTML = (S.arsip || []).map((s) => `
         <div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-2">
-          <div><strong>${s.nomor_surat}</strong> • ${s.kode_surat || ''} • ${s.nama_pemohon} • Status: <strong>${s.status}</strong></div>
-          ${detailLines ? `<div class="pt-0.5">${detailLines}</div>` : ''}
+          <div><strong>${s.nomor_surat}</strong> • ${s.nama_pemohon} • Status: <strong>${s.status}</strong></div>
           <div class="flex gap-3">
             ${s.foto_ktp_url ? `<a href="${s.foto_ktp_url}" target="_blank" class="text-theme underline">Lihat KTP</a>` : ''}
             ${s.foto_kk_url ? `<a href="${s.foto_kk_url}" target="_blank" class="text-theme underline">Lihat KK</a>` : ''}
@@ -1848,8 +1544,8 @@
             <button type="button" onclick="reviewS('${s.id}','approve')" class="px-3 py-1 rounded bg-emerald-700 text-white font-semibold cursor-pointer">Setujui</button>
             <button type="button" onclick="reviewS('${s.id}','reject')" class="px-3 py-1 rounded bg-rose-700 text-white font-semibold cursor-pointer">Tolak</button>
           </div>
-        </div>`;
-      }).join('');
+        </div>
+      `).join('');
     }
 
     async function reviewS(id, keputusan) {
@@ -1973,6 +1669,7 @@
         if (logoB64) {
           setHeaderLogo(logoB64);
           const up = await postApi({ action: 'uploadLogoDesa', role: S.role, pin: S.pin, foto_base64: logoB64 });
+          
         }
         if (foto) {
           await postApi({ action: 'uploadHeroBackground', role: S.role, pin: S.pin, aspect_ratio: bgRatio.value, banner_judul: bgJudul.value.trim(), banner_subjudul: bgTeks.value.trim(), foto_base64: foto });
