@@ -330,9 +330,15 @@
     <!-- ANGGARAN PER BIDANG -->
     <section id="view-anggaran" class="hidden space-y-5">
       <div class="relative overflow-hidden rounded-2xl bg-theme text-white min-h-[175px] flex items-end shadow">
-        <img id="angBannerImg" src="" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-40 hidden" />
-        <div class="relative z-10 p-6 bg-gradient-to-t from-slate-950/80 to-transparent w-full">
-          <h2 id="angBannerTitle" class="text-2xl font-bold">APBDes Per Bidang Desa Konoha</h2>
+        <img id="angBannerImg" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 420'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='55%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='420' fill='url(%23bg)'/%3E%3Ccircle cx='1360' cy='70' r='220' fill='%2334d399' opacity='0.12'/%3E%3Ccircle cx='1180' cy='390' r='170' fill='%23fbbf24' opacity='0.10'/%3E%3Cpath d='M0 355 Q 340 270 720 340 T 1600 315 L 1600 420 L 0 420 Z' fill='%23022c22' opacity='0.55'/%3E%3C/svg%3E" alt="Banner APBDes" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-90" />
+        <div class="relative z-10 p-6 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent w-full flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold mb-1">Transparansi Anggaran Desa</p>
+            <h2 id="angBannerTitle" class="text-2xl font-bold">APBDes Per Bidang Desa Konoha</h2>
+          </div>
+          <button id="btnBukaInfografisApbdes" type="button" onclick="openInfografisApbdesModal()" class="hidden px-3.5 py-2 rounded-xl bg-white/95 text-slate-900 text-xs font-bold hover:bg-white shadow cursor-pointer">
+            Lihat Infografis Penuh (2:3)
+          </button>
         </div>
       </div>
 
@@ -342,6 +348,21 @@
           <div id="apbdesSilpa" class="text-xs font-bold text-theme"></div>
         </div>
         <div id="apbdesKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+      </div>
+
+      <div id="apbdesInfografisWrap" class="hidden bg-white p-5 rounded-2xl border shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900">Infografis APBDes (Rasio Asli 2:3)</h3>
+            <p class="text-xs text-slate-500">Ditampilkan penuh tanpa terpotong banner</p>
+          </div>
+          <button type="button" onclick="openInfografisApbdesModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Perbesar
+          </button>
+        </div>
+        <div class="max-w-xl mx-auto rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img id="angInfografisImg" src="" alt="Infografis APBDes" referrerpolicy="no-referrer" class="w-full h-auto object-contain block" />
+        </div>
       </div>
 
       <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
@@ -1135,7 +1156,32 @@
       setHeaderLogo(p.logo_url || '');
 
       if (p.banner_url) { const i = document.getElementById('heroBgImg'); i.src = normImg(p.banner_url); i.classList.remove('hidden'); const bp = document.getElementById('bgPreview'); bp.src = normImg(p.banner_url); bp.classList.remove('hidden'); }
-      if (p.anggaran_banner_url) { const i = document.getElementById('angBannerImg'); i.src = normImg(p.anggaran_banner_url); i.classList.remove('hidden'); const ap = document.getElementById('angBannerPreview'); ap.src = normImg(p.anggaran_banner_url); ap.classList.remove('hidden'); }
+      if (p.anggaran_banner_url) {
+        const cleanUrl = normImg(p.anggaran_banner_url);
+        const ap = document.getElementById('angBannerPreview');
+        if (ap) { ap.src = cleanUrl; ap.classList.remove('hidden'); }
+        const infWrap = document.getElementById('apbdesInfografisWrap');
+        const infImg = document.getElementById('angInfografisImg');
+        const infBtn = document.getElementById('btnBukaInfografisApbdes');
+        const modalImg = document.getElementById('infografisApbdesModalImg');
+        if (infImg) { infImg.src = cleanUrl; }
+        if (modalImg) { modalImg.src = cleanUrl; }
+        if (infWrap) { infWrap.classList.remove('hidden'); }
+        if (infBtn) { infBtn.classList.remove('hidden'); }
+        const probe = new Image();
+        probe.referrerPolicy = 'no-referrer';
+        probe.onload = () => {
+          const angBanner = document.getElementById('angBannerImg');
+          if (!angBanner) return;
+          if (probe.naturalHeight > probe.naturalWidth * 1.15) {
+            angBanner.src = 'data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 420'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='55%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='420' fill='url(%23bg)'/%3E%3Ccircle cx='1360' cy='70' r='220' fill='%2334d399' opacity='0.12'/%3E%3Ccircle cx='1180' cy='390' r='170' fill='%23fbbf24' opacity='0.10'/%3E%3Cpath d='M0 355 Q 340 270 720 340 T 1600 315 L 1600 420 L 0 420 Z' fill='%23022c22' opacity='0.55'/%3E%3C/svg%3E';
+          } else {
+            angBanner.src = cleanUrl;
+          }
+          angBanner.classList.remove('hidden');
+        };
+        probe.src = cleanUrl;
+      }
       document.getElementById('angBannerTitle').textContent = p.anggaran_banner_judul || 'APBDes Per Bidang Desa Konoha';
 
       document.getElementById('drawerList').innerHTML = MENUS.map(([k, l]) =>
@@ -1724,6 +1770,32 @@
 
     loadCart();
     loadAll();
-  </script>
+  
+    function openInfografisApbdesModal() {
+      const m = document.getElementById('infografisApbdesModal');
+      const srcImg = document.getElementById('angInfografisImg');
+      const dstImg = document.getElementById('infografisApbdesModalImg');
+      if (srcImg && dstImg && srcImg.src) dstImg.src = srcImg.src;
+      if (m) m.classList.remove('hidden');
+    }
+    function closeInfografisApbdesModal() {
+      const m = document.getElementById('infografisApbdesModal');
+      if (m) m.classList.add('hidden');
+    }
+</script>
+
+  <!-- MODAL INFOGRAFIS APBDES FULL -->
+  <div id="infografisApbdesModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 p-4 flex items-center justify-center" onclick="if(event.target===this)closeInfografisApbdesModal()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
+      <div class="px-4 py-3 border-b flex items-center justify-between">
+        <div class="font-bold text-slate-900 text-sm">Infografis APBDes (Ukuran Penuh)</div>
+        <button type="button" onclick="closeInfografisApbdesModal()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold cursor-pointer">Tutup</button>
+      </div>
+      <div class="p-4 overflow-y-auto bg-slate-100 flex justify-center">
+        <img id="infografisApbdesModalImg" src="" alt="Infografis APBDes Penuh" referrerpolicy="no-referrer" class="max-w-full h-auto object-contain rounded-xl bg-white shadow" />
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
