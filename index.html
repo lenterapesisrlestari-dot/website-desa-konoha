@@ -111,7 +111,7 @@
     </div>
   </aside>
 
-  <!-- Modal PDF Viewer (Baca Saja) -->
+  <!-- Modal PDF Viewer -->
   <div id="pdfModal" class="no-print fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-3 bg-theme text-white flex flex-wrap items-center justify-between gap-2">
@@ -182,7 +182,7 @@
     </div>
   </div>
 
-  <!-- Modal Review / Pratinjau Surat (Sekdes & Kepala Desa) -->
+  <!-- Modal Review / Pratinjau Surat -->
   <div id="reviewSuratModal" class="no-print fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-3 sm:p-5">
     <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 bg-theme text-white flex items-center justify-between gap-3">
@@ -212,7 +212,7 @@
   </div>
 
   <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
-    <!-- Hero Background Foto -->
+    <!-- Hero -->
     <section class="no-print relative overflow-hidden rounded-2xl bg-theme text-white min-h-[220px] flex items-end shadow">
       <img id="heroBgImg" src="" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-40 hidden" />
       <div class="relative z-10 w-full p-6 sm:p-8 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent flex flex-col md:flex-row md:items-end md:justify-between gap-4">
@@ -277,14 +277,14 @@
       <div id="pegawaiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- KEPENDUDUKAN (Menu Baru sesuai permintaan) -->
+    <!-- KEPENDUDUKAN -->
     <section id="view-kependudukan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <h2 class="text-xl font-bold">Kependudukan &amp; Demografi Desa Konoha</h2>
+          <h2 id="kependudukanJudul" class="text-xl font-bold">Kependudukan &amp; Demografi Desa Konoha</h2>
           <p id="kependudukanPeriode" class="text-xs text-slate-500">Rekapitulasi data penduduk, KK, jenis kelamin, umur, pendidikan &amp; pekerjaan.</p>
         </div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-theme border border-emerald-200">Statistik Desa</span>
+        <span id="kependudukanMeta" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-theme border border-emerald-200">Statistik Desa</span>
       </div>
 
       <div id="kependudukanKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
@@ -309,6 +309,7 @@
       </div>
 
       <div id="kependudukanRingkasan" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
+      <div id="kependudukanKawasanSarana" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
     </section>
 
     <!-- KEGIATAN -->
@@ -326,17 +327,25 @@
       <div id="galeriGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- ANGGARAN + REALISASI + PEMBANGUNAN + PERSENTASE OTOMATIS -->
+    <!-- ANGGARAN PER BIDANG -->
     <section id="view-anggaran" class="hidden space-y-5">
       <div class="relative overflow-hidden rounded-2xl bg-theme text-white min-h-[175px] flex items-end shadow">
         <img id="angBannerImg" src="" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-40 hidden" />
         <div class="relative z-10 p-6 bg-gradient-to-t from-slate-950/80 to-transparent w-full">
-          <h2 id="angBannerTitle" class="text-2xl font-bold">APBDes, Realisasi &amp; Pembangunan Desa Konoha</h2>
+          <h2 id="angBannerTitle" class="text-2xl font-bold">APBDes Per Bidang Desa Konoha</h2>
         </div>
       </div>
 
+      <div id="apbdesSummaryWrap" class="hidden bg-white p-5 rounded-2xl border shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-slate-900">Ringkasan APBDes TA <span id="apbdesTahun">-</span></div>
+          <div id="apbdesSilpa" class="text-xs font-bold text-theme"></div>
+        </div>
+        <div id="apbdesKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+      </div>
+
       <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
-        <h3 class="text-lg font-bold">Anggaran &amp; Realisasi</h3>
+        <h3 class="text-lg font-bold">Anggaran &amp; Realisasi Per Bidang</h3>
         <div id="anggaranGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
@@ -365,7 +374,7 @@
       <div id="modulGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch"></div>
     </section>
 
-    <!-- PEMBUATAN SURAT (v5: Form Dinamis Per Jenis Surat) -->
+    <!-- PEMBUATAN SURAT -->
     <section id="view-surat" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-xl font-bold">Pembuatan Surat (Wajib KTP &amp; KK)</h2>
@@ -407,7 +416,7 @@
       <div id="suratHasilSubmit" class="text-sm font-semibold text-emerald-800"></div>
     </section>
 
-    <!-- CEK SURAT (v5: Format Resmi + Kop Dinamis + QR Contoh) -->
+    <!-- CEK SURAT -->
     <section id="view-cek_surat" class="hidden space-y-4">
       <div class="no-print bg-white p-6 rounded-2xl border shadow-sm space-y-3">
         <h2 class="text-xl font-bold">Cek Surat</h2>
@@ -427,7 +436,6 @@
           </button>
         </div>
 
-        <!-- Kop Surat Dinamis -->
         <div class="flex items-center gap-4 border-b-4 border-double border-slate-900 pb-3">
           <div class="w-16 h-16 shrink-0 flex items-center justify-center overflow-hidden">
             <img id="suratKopLogo" src="" alt="Logo Desa" referrerpolicy="no-referrer" class="w-16 h-16 object-contain hidden" />
@@ -440,10 +448,7 @@
           </div>
         </div>
 
-        <!-- Isi Surat Dinamis -->
         <div id="suratCetakIsi" class="text-sm leading-relaxed space-y-3"></div>
-
-        <!-- Blok Tanda Tangan Dinamis (1 atau 2 kolom sesuai ttd_mode) -->
         <div id="suratTtdBlock" class="pt-6 text-sm"></div>
       </div>
     </section>
@@ -498,7 +503,7 @@
 
         <!-- 2. Pemerintahan -->
         <div data-panel="pemerintahan" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Pemerintahan (Nama, Jabatan, NIP, TTL, Rasio &amp; Upload Foto Bebas)</h3>
+          <h3 class="font-bold">Pemerintahan</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="pegId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="pegNama" placeholder="Nama" class="border rounded-xl px-3 py-2 text-sm" />
@@ -522,13 +527,17 @@
 
         <!-- Kependudukan Admin -->
         <div data-panel="kependudukan" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Kelola Statistik Kependudukan</h3>
+          <h3 class="font-bold">Kelola Statistik Kependudukan (Sheet `demografi`)</h3>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <input id="pendTahun" placeholder="Tahun (2027)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="pendTotal" type="number" placeholder="Total Penduduk" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="pendKk" type="number" placeholder="Jumlah KK" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="pendLaki" type="number" placeholder="Laki-laki" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="pendPerempuan" type="number" placeholder="Perempuan" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="pendProduktif" type="number" placeholder="Usia Produktif" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="pendNonProduktif" type="number" placeholder="Usia Non-Produktif" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
+            <input id="pendJudul" placeholder="Judul Dokumen Demografi" class="border rounded-xl px-3 py-2 text-sm sm:col-span-3" />
+            <textarea id="pendKesimpulan" placeholder="Kesimpulan demografi" class="border rounded-xl px-3 py-2 text-sm sm:col-span-3"></textarea>
           </div>
           <button id="btnSavePenduduk" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Statistik Kependudukan</button>
         </div>
@@ -556,7 +565,7 @@
           <div id="adminKegiatanList" class="divide-y border rounded-xl bg-slate-50"></div>
         </div>
 
-        <!-- 4. Anggaran & Pembangunan -->
+        <!-- 4. Anggaran Per Bidang -->
         <div data-panel="anggaran" class="admin-p hidden space-y-4">
           <div class="p-4 rounded-xl border bg-slate-50 space-y-3">
             <h4 class="font-bold text-sm">Banner Foto Menu Anggaran</h4>
@@ -573,22 +582,23 @@
             <button id="btnSaveAngBanner" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">Upload &amp; Pasang Banner Anggaran</button>
           </div>
 
-          <h3 class="font-bold">Anggaran, Realisasi &amp; Pembangunan</h3>
+          <h3 class="font-bold">Kelola APBDes Per Bidang</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input id="angId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="angUraian" placeholder="Uraian / Proyek Pembangunan" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="angTahun" placeholder="Tahun (2027)" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="angTotal" type="number" placeholder="Anggaran (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="angRealisasi" type="number" placeholder="Realisasi (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
-            <select id="angRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="16/9">Rasio 16:9</option>
-              <option value="4/3">Rasio 4:3</option>
-              <option value="auto">Rasio Asli (Bebas)</option>
+            <select id="angBidang" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="1|Penyelenggaraan Pemerintahan Desa">1 - Penyelenggaraan Pemerintahan Desa</option>
+              <option value="2|Pelaksanaan Pembangunan Desa">2 - Pelaksanaan Pembangunan Desa</option>
+              <option value="3|Pembinaan Kemasyarakatan Desa">3 - Pembinaan Kemasyarakatan Desa</option>
+              <option value="4|Pemberdayaan Masyarakat Desa">4 - Pemberdayaan Masyarakat Desa</option>
+              <option value="5|Penanggulangan Bencana, Darurat & Mendesak Desa">5 - Penanggulangan Bencana, Darurat &amp; Mendesak Desa</option>
             </select>
-            <input id="angFoto" type="file" accept="image/*" class="text-xs self-center sm:col-span-3" />
+            <input id="angTahun" type="number" placeholder="Tahun (2027)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angTotal" type="number" placeholder="Anggaran Bidang (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angRealisasi" type="number" placeholder="Realisasi Bidang (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angSumber" placeholder="Sumber Dana (DDS / ADD / PBH)" class="border rounded-xl px-3 py-2 text-sm" />
           </div>
           <div class="flex gap-2">
-            <button id="btnSaveAnggaran" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Anggaran</button>
+            <button id="btnSaveAnggaran" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Bidang</button>
             <button id="btnResetAnggaran" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
           </div>
           <div id="adminAnggaranList" class="divide-y border rounded-xl bg-slate-50"></div>
@@ -614,7 +624,7 @@
 
         <!-- Modul 1: Perpustakaan -->
         <div data-panel="perpustakaan" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Perpustakaan (Judul, Sampul, Keterangan Isi &amp; PDF)</h3>
+          <h3 class="font-bold">Perpustakaan</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="perpusId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="perpusJudul" placeholder="Judul Buku" class="border rounded-xl px-3 py-2 text-sm" />
@@ -637,7 +647,7 @@
 
         <!-- Modul 2: Lembaga -->
         <div data-panel="lembaga" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Lembaga (Nama, Periode, Kegiatan &amp; Foto)</h3>
+          <h3 class="font-bold">Lembaga</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="lembId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="lembNama" placeholder="Nama Lembaga" class="border rounded-xl px-3 py-2 text-sm" />
@@ -657,7 +667,7 @@
 
         <!-- Modul 3: Lapak -->
         <div data-panel="lapak" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Lapak (Nama Produk, Deskripsi, 3 Foto Produk &amp; Harga Otomatis Rupiah)</h3>
+          <h3 class="font-bold">Lapak</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="lapakId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="lapakNama" placeholder="Nama Produk" class="border rounded-xl px-3 py-2 text-sm" />
@@ -690,7 +700,7 @@
 
         <!-- Modul 4: Produk Hukum -->
         <div data-panel="produk_hukum" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Produk Hukum (Nama Produk, Nomor Surat, Rangkuman Isi &amp; PDF)</h3>
+          <h3 class="font-bold">Produk Hukum</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="hukumId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="hukumNama" placeholder="Nama Produk Hukum" class="border rounded-xl px-3 py-2 text-sm" />
@@ -710,7 +720,7 @@
 
         <!-- Modul 5: IDM & SDGs -->
         <div data-panel="idm_sdgs" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">IDM &amp; SDGs (Keterangan &amp; Kesimpulan)</h3>
+          <h3 class="font-bold">IDM &amp; SDGs</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="idmId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
             <textarea id="idmKet" placeholder="Keterangan IDM" class="border rounded-xl px-3 py-2 text-sm"></textarea>
@@ -725,7 +735,7 @@
           <div id="adminIdmList" class="divide-y border rounded-xl bg-slate-50"></div>
         </div>
 
-        <!-- Verifikasi Surat (Sekdes & Kepala Desa) -->
+        <!-- Verifikasi Surat -->
         <div data-panel="surat" class="admin-p hidden space-y-3">
           <h3 class="font-bold">Verifikasi &amp; Penandatanganan Surat (Sekdes → Kepala Desa)</h3>
           <div id="adminSuratQueue" class="space-y-3"></div>
@@ -734,7 +744,7 @@
     </section>
   </main>
 
-  <!-- Footer Hak Cipta & Info Pemesanan -->
+  <!-- Footer -->
   <footer class="no-print mt-10 bg-slate-900 text-slate-200 border-t-4 border-theme">
     <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
       <div class="md:col-span-7 space-y-1.5">
@@ -777,9 +787,8 @@
   </footer>
 
   <script>
-    const API = 'https://script.google.com/macros/s/AKfycbzIWXoQCOSySlx94WGh5rlX7u9YPtDJhGpH-kilAP5OKa4F1dM40Iwh8ghbM1ux9ZxL/exec';
+    const API = 'https://script.google.com/macros/s/AKfycbz75ZgaVQBRexl5jQZkPDCx3YOtP2pfJvp-blcZAgAKoTrM1BRTgcsMsDoM-B9LC13K/exec';
     const ADMIN_WA = '6282122935162';
-    const LOGO_CACHE_KEY = 'sid_logo_cache_v1';
     const PENDUDUK_CACHE_KEY = 'sid_penduduk_v5_3_cache';
     const THEMES = {
       emerald: { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b' },
@@ -789,7 +798,6 @@
       slate:   { primary: '#1e293b', dark: '#0f172a', accent: '#10b981' }
     };
 
-    /* Susunan menu sesuai permintaan (dengan Kependudukan & urutan rapi) */
     const MENUS = [
       ['beranda', 'Beranda'],
       ['pemerintahan', 'Pemerintahan'],
@@ -809,17 +817,28 @@
     ];
 
     const DEFAULT_PENDUDUK = {
-      tahun: '2026',
-      total: 4820,
-      kk: 1410,
-      laki: 2445,
-      perempuan: 2375,
-      kelompok_umur: { labels: ['0–14 Thn', '15–24 Thn', '25–44 Thn', '45–64 Thn', '65+ Thn'], values: [1080, 790, 1520, 1010, 420] },
-      pendidikan: { labels: ['SD/Sederajat', 'SMP/Sederajat', 'SMA/SMK', 'Diploma/S1+'], values: [1640, 1280, 1420, 480] },
-      pekerjaan: { labels: ['Petani/Nelayan', 'Wiraswasta/UMKM', 'Karyawan/Jasa', 'Pelajar/Mahasiswa', 'Lainnya'], values: [1120, 890, 740, 1190, 880] }
+      tahun: 2026,
+      judul_dokumen: 'Profil Demografi dan Data Kependudukan Desa Konohagakure',
+      ringkasan: { total_penduduk: 48500, kk: 12400, laki_laki: 24800, perempuan: 23700, usia_produktif: 33465, usia_nonproduktif: 15035 },
+      kelompok_umur: [
+        { label: '0-14 thn', jumlah: 10670 }, { label: '15-24 thn', jumlah: 8700 },
+        { label: '25-44 thn', jumlah: 14700 }, { label: '45-64 thn', jumlah: 10065 },
+        { label: '65+ thn', jumlah: 4365 }
+      ],
+      pendidikan: [
+        { label: 'Dasar/SD/SMP', jumlah: 20000 }, { label: 'SMA/SMK', jumlah: 12000 },
+        { label: 'Diploma/S1', jumlah: 11000 }, { label: 'Pascasarjana/Lain', jumlah: 5500 }
+      ],
+      pekerjaan: [
+        { label: 'Shinobi/Ninja', jumlah: 8500 }, { label: 'Pedagang & Jasa', jumlah: 9000 },
+        { label: 'Petani/Peternak', jumlah: 4500 }, { label: 'ASN/Medis/Guru', jumlah: 6500 },
+        { label: 'Lainnya/Belum', jumlah: 20000 }
+      ],
+      kawasan: [],
+      sarana_prasarana: [],
+      kesimpulan: ''
     };
 
-    /* Identitas dasar pemohon yang muncul di semua jenis surat */
     const BASE_SURAT_FIELDS = [
       { name: 'nama_pemohon', label: 'Nama Lengkap', type: 'text', required: true },
       { name: 'nik', label: 'NIK (16 digit)', type: 'text', required: true },
@@ -833,51 +852,51 @@
     ];
 
     const FALLBACK_SURAT_SCHEMAS = {
-      SKU: { judul: 'Surat Keterangan Usaha', prefix_nomor: 'UK.03.03', tier: 'minimal', ttd_mode: 'pemohon_kades', fields: [
+      SKU: { judul: 'Surat Keterangan Usaha', prefix_nomor: 'UK.03.03', ttd_mode: 'pemohon_kades', fields: [
         { name: 'nama_usaha', label: 'Nama Usaha', type: 'text', required: true }, { name: 'jenis_usaha', label: 'Jenis Usaha', type: 'text', required: true },
         { name: 'jumlah_karyawan', label: 'Jumlah Karyawan', type: 'text', required: false }, { name: 'lama_usaha', label: 'Lama Usaha', type: 'text', required: true },
         { name: 'alamat_usaha', label: 'Alamat Usaha', type: 'textarea', required: true }
       ]},
-      DOMISILI: { judul: 'Surat Keterangan Domisili', prefix_nomor: '474.1', tier: 'minimal', ttd_mode: 'pemohon_kades', fields: [
+      DOMISILI: { judul: 'Surat Keterangan Domisili', prefix_nomor: '474.1', ttd_mode: 'pemohon_kades', fields: [
         { name: 'status_tempat_tinggal', label: 'Status Tempat Tinggal', type: 'select', options: ['Milik Sendiri', 'Sewa / Kontrak', 'Menumpang', 'Dinas'], required: true },
         { name: 'alamat_domisili', label: 'Alamat Domisili Saat Ini', type: 'textarea', required: true },
         { name: 'lama_tinggal', label: 'Sejak Tahun / Lama Tinggal', type: 'text', required: true }, { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
       ]},
-      SKP: { judul: 'Surat Keterangan Pemakaman', prefix_nomor: '474.3', tier: 'minimal', ttd_mode: 'kades_only', fields: [
+      SKP: { judul: 'Surat Keterangan Pemakaman', prefix_nomor: '474.3', ttd_mode: 'kades_only', fields: [
         { name: 'nama_almarhum', label: 'Nama Almarhum / Almarhumah', type: 'text', required: true }, { name: 'tanggal_wafat', label: 'Tanggal Meninggal', type: 'date', required: true },
         { name: 'tempat_tpu', label: 'Tempat / TPU Pemakaman', type: 'text', required: true }, { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
       ]},
-      SKD: { judul: 'Surat Keterangan Desa / Beda Identitas', prefix_nomor: '470', tier: 'minimal', ttd_mode: 'kades_only', fields: [
+      SKD: { judul: 'Surat Keterangan Desa / Beda Identitas', prefix_nomor: '470', ttd_mode: 'kades_only', fields: [
         { name: 'nama_pembanding', label: 'Nama Dokumen Pembanding', type: 'text', required: true }, { name: 'keterangan_beda', label: 'Uraian Keterangan', type: 'textarea', required: true }
       ]},
-      RUMAH: { judul: 'Surat Keterangan Rumah', prefix_nomor: '474.1', tier: 'minimal', ttd_mode: 'kades_only', fields: [
+      RUMAH: { judul: 'Surat Keterangan Rumah', prefix_nomor: '474.1', ttd_mode: 'kades_only', fields: [
         { name: 'status_rumah', label: 'Status Kepemilikan Rumah', type: 'select', options: ['Milik Sendiri', 'Sewa / Kontrak', 'Menumpang'], required: true }, { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
       ]},
-      PENGANTAR_SKCK: { judul: 'Surat Pengantar Pembuatan SKCK', prefix_nomor: '300', tier: 'minimal', ttd_mode: 'kades_camat', fields: [
+      PENGANTAR_SKCK: { judul: 'Surat Pengantar Pembuatan SKCK', prefix_nomor: '300', ttd_mode: 'kades_camat', fields: [
         { name: 'keperluan', label: 'Keperluan SKCK', type: 'text', required: true }
       ]},
-      SK_TIDAK_MEMILIKI_DOKUMEN: { judul: 'Surat Keterangan Tidak Memiliki Dokumen', prefix_nomor: '470', tier: 'minimal', ttd_mode: 'kades_camat', fields: [
+      SK_TIDAK_MEMILIKI_DOKUMEN: { judul: 'Surat Keterangan Tidak Memiliki Dokumen', prefix_nomor: '470', ttd_mode: 'kades_camat', fields: [
         { name: 'dokumen_dimaksud', label: 'Jenis Dokumen', type: 'text', required: true }, { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
       ]},
-      SKTM: { judul: 'Surat Keterangan Tidak Mampu', prefix_nomor: '401', tier: 'penyesuaian', ttd_mode: 'kades_camat', fields: [
+      SKTM: { judul: 'Surat Keterangan Tidak Mampu', prefix_nomor: '401', ttd_mode: 'kades_camat', fields: [
         { name: 'nama_kk', label: 'Nama KK / Orang Tua', type: 'text', required: true }, { name: 'penghasilan_perbulan', label: 'Penghasilan / Bulan', type: 'text', required: true },
         { name: 'jumlah_tanggungan', label: 'Jumlah Tanggungan', type: 'number', required: true }, { name: 'instansi_tujuan', label: 'Instansi / Lembaga Tujuan', type: 'text', required: false },
         { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
       ]},
-      SKM_WAFAT: { judul: 'Surat Keterangan Kematian', prefix_nomor: '474.3', tier: 'penyesuaian', ttd_mode: 'kades_pelapor', fields: [
+      SKM_WAFAT: { judul: 'Surat Keterangan Kematian', prefix_nomor: '474.3', ttd_mode: 'kades_pelapor', fields: [
         { name: 'nama_almarhum', label: 'Nama Almarhum / Almarhumah', type: 'text', required: true }, { name: 'hari_wafat', label: 'Hari Meninggal', type: 'text', required: true },
         { name: 'tanggal_wafat', label: 'Tanggal Meninggal', type: 'date', required: true }, { name: 'sebab_meninggal', label: 'Sebab Meninggal', type: 'text', required: true },
         { name: 'nama_pelapor', label: 'Nama Pelapor', type: 'text', required: true }, { name: 'hubungan_pelapor', label: 'Hubungan Pelapor dg Almarhum/ah', type: 'text', required: true }
       ]},
-      SK_NIKAH: { judul: 'Surat Keterangan Menikah', prefix_nomor: '474.2', tier: 'penyesuaian', ttd_mode: 'kades_only', fields: [
+      SK_NIKAH: { judul: 'Surat Keterangan Menikah', prefix_nomor: '474.2', ttd_mode: 'kades_only', fields: [
         { name: 'status_pernikahan', label: 'Status Pernikahan Saat Ini', type: 'text', required: true }, { name: 'tanggal_nikah', label: 'Tanggal Menikah', type: 'date', required: true },
         { name: 'nama_pasangan', label: 'Nama Pasangan', type: 'text', required: true }
       ]},
-      PENGHASILAN_ORTU: { judul: 'Surat Keterangan Penghasilan Orang Tua', prefix_nomor: '400', tier: 'penyesuaian', ttd_mode: 'pemohon_kades', fields: [
+      PENGHASILAN_ORTU: { judul: 'Surat Keterangan Penghasilan Orang Tua', prefix_nomor: '400', ttd_mode: 'pemohon_kades', fields: [
         { name: 'penghasilan_perbulan', label: 'Penghasilan / Bulan', type: 'text', required: true }, { name: 'nama_anak', label: 'Nama Anak / Siswa', type: 'text', required: true },
         { name: 'asal_sekolah', label: 'Sekolah / Kampus', type: 'text', required: true }, { name: 'keperluan', label: 'Keperluan', type: 'text', required: true }
       ]},
-      PENGANTAR_RT: { judul: 'Surat Pengantar Kawin / Nikah RT-RW', prefix_nomor: '474.2', tier: 'penyesuaian', kopRt: 'KETUA RT / RW', ttd_mode: 'rt_rw_kades', fields: [
+      PENGANTAR_RT: { judul: 'Surat Pengantar Kawin / Nikah RT-RW', prefix_nomor: '474.2', ttd_mode: 'rt_rw_kades', fields: [
         { name: 'numpang_nikah', label: 'Numpang Nikah Ke', type: 'text', required: true }, { name: 'nama_pasangan', label: 'Nama Calon Pasangan', type: 'text', required: true }
       ]}
     };
@@ -889,7 +908,7 @@
     let PDF_PAGE = 1;
     let PDF_RENDER_TOKEN = 0;
     let PENDUDUK_CHARTS = {};
-    const S = { data: { kependudukan: { ...DEFAULT_PENDUDUK } }, pin: '', role: 'sekdes', arsip: [] };
+    const S = { data: { demografi: { ...DEFAULT_PENDUDUK } }, pin: '', role: 'sekdes', arsip: [] };
 
     const toast = (m) => {
       const el = document.getElementById('toast');
@@ -1045,6 +1064,7 @@
       } else {
         document.getElementById('view-' + key).classList.remove('hidden');
         if (key === 'kependudukan') renderKependudukan();
+        if (key === 'anggaran') loadAnggaranBundle();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1067,13 +1087,32 @@
       return { ...DEFAULT_PENDUDUK };
     }
 
+    function normalizeDemografi(raw) {
+      const cached = loadCachedPenduduk();
+      const d = { ...DEFAULT_PENDUDUK, ...cached, ...(raw || {}) };
+      const r = { ...DEFAULT_PENDUDUK.ringkasan, ...(d.ringkasan || {}) };
+      const toSeries = (arr, fb) => Array.isArray(arr) && arr.length
+        ? { labels: arr.map(x => x.label || '-'), values: arr.map(x => Number(x.jumlah || 0)) }
+        : (arr && Array.isArray(arr.labels) ? arr : fb);
+      return {
+        ...d,
+        ringkasan: r,
+        umurSeries: toSeries(d.kelompok_umur, { labels: DEFAULT_PENDUDUK.kelompok_umur.map(x => x.label), values: DEFAULT_PENDUDUK.kelompok_umur.map(x => x.jumlah) }),
+        pendSeries: toSeries(d.pendidikan, { labels: DEFAULT_PENDUDUK.pendidikan.map(x => x.label), values: DEFAULT_PENDUDUK.pendidikan.map(x => x.jumlah) }),
+        kerjaSeries: toSeries(d.pekerjaan, { labels: DEFAULT_PENDUDUK.pekerjaan.map(x => x.label), values: DEFAULT_PENDUDUK.pekerjaan.map(x => x.jumlah) })
+      };
+    }
+
     async function loadAll() {
       let boot = {};
       try { boot = await getApi('action=bootstrap&_t=' + Date.now()); } catch (e) { boot = {}; }
-      const cachedPenduduk = loadCachedPenduduk();
+      let demo = boot.demografi;
+      if (!demo) {
+        try { demo = await getApi('action=getDemografi&_t=' + Date.now()); } catch (e) { demo = null; }
+      }
       S.data = {
         ...boot,
-        kependudukan: { ...cachedPenduduk, ...(boot.kependudukan || {}) }
+        demografi: normalizeDemografi(demo)
       };
       const p = S.data.profil || {};
       applyTheme(p.tema_warna || 'emerald');
@@ -1097,7 +1136,7 @@
 
       if (p.banner_url) { const i = document.getElementById('heroBgImg'); i.src = normImg(p.banner_url); i.classList.remove('hidden'); const bp = document.getElementById('bgPreview'); bp.src = normImg(p.banner_url); bp.classList.remove('hidden'); }
       if (p.anggaran_banner_url) { const i = document.getElementById('angBannerImg'); i.src = normImg(p.anggaran_banner_url); i.classList.remove('hidden'); const ap = document.getElementById('angBannerPreview'); ap.src = normImg(p.anggaran_banner_url); ap.classList.remove('hidden'); }
-      document.getElementById('angBannerTitle').textContent = p.anggaran_banner_judul || 'APBDes, Realisasi & Pembangunan Desa Konoha';
+      document.getElementById('angBannerTitle').textContent = p.anggaran_banner_judul || 'APBDes Per Bidang Desa Konoha';
 
       document.getElementById('drawerList').innerHTML = MENUS.map(([k, l]) =>
         `<button type="button" onclick="nav('${k}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 font-medium cursor-pointer">${l}</button>`
@@ -1109,13 +1148,18 @@
     }
 
     function fillPendudukAdminForm() {
-      const k = S.data.kependudukan || DEFAULT_PENDUDUK;
+      const d = normalizeDemografi(S.data.demografi);
+      const r = d.ringkasan || {};
       const el = (id) => document.getElementById(id);
-      if (el('pendTahun')) el('pendTahun').value = k.tahun || '2026';
-      if (el('pendTotal')) el('pendTotal').value = k.total ?? 4820;
-      if (el('pendKk')) el('pendKk').value = k.kk ?? 1410;
-      if (el('pendLaki')) el('pendLaki').value = k.laki ?? 2445;
-      if (el('pendPerempuan')) el('pendPerempuan').value = k.perempuan ?? 2375;
+      if (el('pendTahun')) el('pendTahun').value = d.tahun || 2026;
+      if (el('pendTotal')) el('pendTotal').value = r.total_penduduk ?? 0;
+      if (el('pendKk')) el('pendKk').value = r.kk ?? 0;
+      if (el('pendLaki')) el('pendLaki').value = r.laki_laki ?? 0;
+      if (el('pendPerempuan')) el('pendPerempuan').value = r.perempuan ?? 0;
+      if (el('pendProduktif')) el('pendProduktif').value = r.usia_produktif ?? 0;
+      if (el('pendNonProduktif')) el('pendNonProduktif').value = r.usia_nonproduktif ?? 0;
+      if (el('pendJudul')) el('pendJudul').value = d.judul_dokumen || '';
+      if (el('pendKesimpulan')) el('pendKesimpulan').value = d.kesimpulan || '';
     }
 
     function destroyPendudukCharts() {
@@ -1124,17 +1168,21 @@
     }
 
     function renderKependudukan() {
-      const k = { ...DEFAULT_PENDUDUK, ...(S.data.kependudukan || {}) };
-      const total = Math.max(1, Number(k.total || (Number(k.laki || 0) + Number(k.perempuan || 0)) || 1));
-      const laki = Number(k.laki || 0);
-      const perempuan = Number(k.perempuan || 0);
-      const kk = Number(k.kk || 0);
+      const d = normalizeDemografi(S.data.demografi);
+      const r = d.ringkasan;
+      const total = Math.max(1, Number(r.total_penduduk || (Number(r.laki_laki || 0) + Number(r.perempuan || 0)) || 1));
+      const laki = Number(r.laki_laki || 0);
+      const perempuan = Number(r.perempuan || 0);
+      const kk = Number(r.kk || 0);
       const pctL = ((laki / total) * 100).toFixed(1);
       const pctP = ((perempuan / total) * 100).toFixed(1);
 
-      document.getElementById('kependudukanPeriode').textContent = `Data Tahun ${k.tahun || '2026'} • Rekapitulasi penduduk, KK, umur, pendidikan & pekerjaan.`;
+      document.getElementById('kependudukanJudul').textContent = d.judul_dokumen || 'Kependudukan & Demografi Desa Konoha';
+      document.getElementById('kependudukanPeriode').textContent = `Data Tahun ${d.tahun || 2026} • Rekapitulasi penduduk, KK, umur, pendidikan & pekerjaan.`;
+      document.getElementById('kependudukanMeta').textContent = d.is_seed ? 'Seed Konoha' : (d.updated_at ? `Update ${d.updated_at}` : 'Statistik Desa');
+
       document.getElementById('kependudukanKpi').innerHTML = [
-        ['Total Penduduk', total.toLocaleString('id-ID'), 'Jiwa terdaftar'],
+        ['Total Penduduk', Number(r.total_penduduk || 0).toLocaleString('id-ID'), 'Jiwa terdaftar'],
         ['Kepala Keluarga', kk.toLocaleString('id-ID'), 'KK aktif'],
         ['Laki-Laki', laki.toLocaleString('id-ID'), `${pctL}%`],
         ['Perempuan', perempuan.toLocaleString('id-ID'), `${pctP}%`]
@@ -1146,22 +1194,31 @@
         </div>
       `).join('');
 
-      const umur = k.kelompok_umur || DEFAULT_PENDUDUK.kelompok_umur;
-      const pend = k.pendidikan || DEFAULT_PENDUDUK.pendidikan;
-      const kerja = k.pekerjaan || DEFAULT_PENDUDUK.pekerjaan;
-
       document.getElementById('kependudukanRingkasan').innerHTML = `
         <div class="p-4 rounded-xl border bg-slate-50 space-y-1">
-          <div class="font-bold text-slate-900">Kelompok Umur Dominan</div>
-          <div class="text-slate-600">${umur.labels[2] || '25–44 Thn'}: <strong>${(umur.values[2] || 0).toLocaleString('id-ID')} jiwa</strong></div>
+          <div class="font-bold text-slate-900">Usia Produktif</div>
+          <div class="text-slate-600"><strong>${Number(r.usia_produktif || 0).toLocaleString('id-ID')} jiwa</strong></div>
         </div>
         <div class="p-4 rounded-xl border bg-slate-50 space-y-1">
-          <div class="font-bold text-slate-900">Pendidikan Terbanyak</div>
-          <div class="text-slate-600">${pend.labels[0] || 'SD/Sederajat'}: <strong>${(pend.values[0] || 0).toLocaleString('id-ID')} jiwa</strong></div>
+          <div class="font-bold text-slate-900">Usia Non-Produktif</div>
+          <div class="text-slate-600"><strong>${Number(r.usia_nonproduktif || 0).toLocaleString('id-ID')} jiwa</strong></div>
         </div>
         <div class="p-4 rounded-xl border bg-slate-50 space-y-1">
-          <div class="font-bold text-slate-900">Rasio Jenis Kelamin</div>
-          <div class="text-slate-600">L : P = <strong>${pctL}% : ${pctP}%</strong></div>
+          <div class="font-bold text-slate-900">Kesimpulan</div>
+          <div class="text-slate-600">${d.kesimpulan || `Rasio L:P ${pctL}% : ${pctP}%`}</div>
+        </div>
+      `;
+
+      const kawasan = Array.isArray(d.kawasan) ? d.kawasan : [];
+      const sarana = Array.isArray(d.sarana_prasarana) ? d.sarana_prasarana : [];
+      document.getElementById('kependudukanKawasanSarana').innerHTML = `
+        <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+          <div class="font-bold text-slate-900">Kawasan / Wilayah</div>
+          ${kawasan.length ? kawasan.map(k => `<div class="text-slate-600">• <strong>${k.nama || '-'}:</strong> ${k.karakteristik || ''}</div>`).join('') : '<div class="text-slate-400">Belum ada data kawasan.</div>'}
+        </div>
+        <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+          <div class="font-bold text-slate-900">Sarana &amp; Prasarana</div>
+          ${sarana.length ? sarana.map(s => `<div class="text-slate-600">• <strong>${s.bidang || '-'}:</strong> ${s.fungsi || ''}</div>`).join('') : '<div class="text-slate-400">Belum ada data sarana.</div>'}
         </div>
       `;
 
@@ -1174,17 +1231,17 @@
       });
       PENDUDUK_CHARTS.umur = new Chart(document.getElementById('chartPendudukUmur'), {
         type: 'bar',
-        data: { labels: umur.labels, datasets: [{ label: 'Jiwa', data: umur.values, backgroundColor: '#047857', borderRadius: 6 }] },
+        data: { labels: d.umurSeries.labels, datasets: [{ label: 'Jiwa', data: d.umurSeries.values, backgroundColor: '#047857', borderRadius: 6 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
       PENDUDUK_CHARTS.pend = new Chart(document.getElementById('chartPendudukPendidikan'), {
         type: 'bar',
-        data: { labels: pend.labels, datasets: [{ label: 'Jiwa', data: pend.values, backgroundColor: '#0d9488', borderRadius: 6 }] },
+        data: { labels: d.pendSeries.labels, datasets: [{ label: 'Jiwa', data: d.pendSeries.values, backgroundColor: '#0d9488', borderRadius: 6 }] },
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
       PENDUDUK_CHARTS.kerja = new Chart(document.getElementById('chartPendudukKerja'), {
         type: 'bar',
-        data: { labels: kerja.labels, datasets: [{ label: 'Jiwa', data: kerja.values, backgroundColor: '#f59e0b', borderRadius: 6 }] },
+        data: { labels: d.kerjaSeries.labels, datasets: [{ label: 'Jiwa', data: d.kerjaSeries.values, backgroundColor: '#f59e0b', borderRadius: 6 }] },
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
     }
@@ -1268,18 +1325,56 @@
       }).join('');
     }
 
+    async function loadAnggaranBundle() {
+      try {
+        const b = await getApi('action=getAnggaranBundle&_t=' + Date.now());
+        if (!b || !b.ringkasan) return;
+        const r = b.ringkasan;
+        document.getElementById('apbdesSummaryWrap').classList.remove('hidden');
+        document.getElementById('apbdesTahun').textContent = b.tahun || '-';
+        document.getElementById('apbdesSilpa').textContent = `SiLPA: ${formatRupiah(r.silpa_perkiraan || 0)}`;
+        document.getElementById('apbdesKpi').innerHTML = [
+          ['Pendapatan', formatRupiah(r.pendapatan_anggaran || 0), `${r.pendapatan_persen || 0}% realisasi`],
+          ['Belanja', formatRupiah(r.belanja_anggaran || 0), `${r.belanja_persen || 0}% realisasi`],
+          ['Pembiayaan Neto', formatRupiah(r.pembiayaan_neto || 0), 'Masuk - Keluar'],
+          ['Sisa Belanja', formatRupiah(r.sisa_belanja || 0), 'Belum terealisasi']
+        ].map(([l, v, s]) => `<div class="p-3 rounded-xl border bg-slate-50"><div class="text-slate-500">${l}</div><div class="font-extrabold text-sm text-slate-900 mt-0.5">${v}</div><div class="text-theme font-semibold">${s}</div></div>`).join('');
+      } catch (e) {}
+    }
+
     function renderAnggaran() {
       const rows = S.data.anggaran || [];
-      document.getElementById('anggaranGrid').innerHTML = rows.length ? rows.map((a) => {
-        const ang = Number(a.anggaran || 0), real = Number(a.realisasi || 0);
-        const pct = a.persentase !== undefined ? Number(a.persentase) : (ang > 0 ? Math.min(100, Math.round((real / ang) * 1000) / 10) : 0);
+      const map = {};
+      rows.forEach((a) => {
+        const kode = String(a.kode_bidang || 'LAIN').trim();
+        const nama = String(a.nama_bidang || a.uraian || ('Bidang ' + kode)).trim();
+        const key = `${kode}|${nama}`;
+        if (!map[key]) {
+          map[key] = {
+            id: a.id || '',
+            kode_bidang: kode,
+            nama_bidang: nama,
+            tahun: a.tahun || new Date().getFullYear(),
+            anggaran: 0,
+            realisasi: 0
+          };
+        }
+        map[key].anggaran += Number(a.anggaran || 0);
+        map[key].realisasi += Number(a.realisasi || 0);
+      });
+      const bidangList = Object.values(map);
+      document.getElementById('anggaranGrid').innerHTML = bidangList.length ? bidangList.map((b) => {
+        const pct = b.anggaran > 0 ? Math.min(100, Math.round((b.realisasi / b.anggaran) * 1000) / 10) : 0;
         return `<div class="p-4 rounded-xl border bg-slate-50 space-y-2">
-          <div class="font-bold">${a.uraian || '-'}</div>
-          <div class="text-xs text-slate-600">Anggaran: Rp ${ang.toLocaleString('id-ID')} • Realisasi: Rp ${real.toLocaleString('id-ID')}</div>
-          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-theme" style="width:${Math.min(100, pct)}%"></div></div>
-          <div class="text-xs font-bold text-theme">Persentase: ${pct}%</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-sm text-slate-900">${b.kode_bidang ? b.kode_bidang + ' • ' : ''}${b.nama_bidang}</div>
+            <span class="text-xs font-semibold text-slate-500">TA ${b.tahun}</span>
+          </div>
+          <div class="text-xs text-slate-600">Anggaran: ${formatRupiah(b.anggaran)} • Realisasi: ${formatRupiah(b.realisasi)}</div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-theme" style="width:${pct}%"></div></div>
+          <div class="text-xs font-bold text-theme">Realisasi: ${pct}%</div>
         </div>`;
-      }).join('') : `<div class="text-sm text-slate-500">Belum ada data anggaran.</div>`;
+      }).join('') : `<div class="text-sm text-slate-500">Belum ada data anggaran per bidang.</div>`;
     }
 
     function renderPembangunan() {
@@ -1326,7 +1421,7 @@
     document.getElementById('pdfPrevPage').onclick = () => { if (PDF_DOC && PDF_PAGE > 1) renderPdfPage(PDF_PAGE - 1); };
     document.getElementById('pdfNextPage').onclick = () => { if (PDF_DOC && PDF_PAGE < PDF_DOC.numPages) renderPdfPage(PDF_PAGE + 1); };
 
-    function setLapakSlide(id, nextIdx) { const el = document.getElementById('lapak-track-' + id); if (!el) return; const total = Number(el.dataset.total || 1); const idx = ((nextIdx % total) + total) % total; el.dataset.idx = idx; el.style.transform = `translateX(-${idx * 100}%)`; document.querySelectorAll(`[data-lapak-dots="${id}"] button`).forEach((d, i) => { d.className = i === idx ? 'w-4 h-1.5 rounded-full bg-white transition-all cursor-pointer' : 'w-1.5 h-1.5 rounded-full bg-white/60 hover:bg-white transition-all cursor-pointer'; }); }
+    function setLapakSlide(id, nextIdx) { const el = document.getElementById('lapak-track-' + id); if (!el) return; const total = Number(el.dataset.total || 1); const idx = ((nextIdx % total) + total) % total; el.dataset.idx = idx; el.style.transform = `translateX(-${idx * 100}%)`; }
     function slideLapak(id, dir) { const el = document.getElementById('lapak-track-' + id); if (!el) return; setLapakSlide(id, Number(el.dataset.idx || 0) + dir); }
     function openLapakModal(index) {
       const r = (MODUL_CACHE.lapak || [])[index]; if (!r) return;
@@ -1455,20 +1550,28 @@
     });
 
     document.getElementById('btnSavePenduduk').onclick = async () => {
-      const next = {
-        ...DEFAULT_PENDUDUK,
-        ...(S.data.kependudukan || {}),
-        tahun: document.getElementById('pendTahun').value.trim() || '2026',
-        total: Number(document.getElementById('pendTotal').value || 0),
-        kk: Number(document.getElementById('pendKk').value || 0),
-        laki: Number(document.getElementById('pendLaki').value || 0),
-        perempuan: Number(document.getElementById('pendPerempuan').value || 0)
-      };
-      S.data.kependudukan = next;
-      try { localStorage.setItem(PENDUDUK_CACHE_KEY, JSON.stringify(next)); } catch (e) {}
-      renderKependudukan();
-      try { await postApi({ action: 'saveKependudukan', role: S.role, pin: S.pin, payload: next }); } catch (e) {}
-      toast('Statistik kependudukan disimpan.');
+      try {
+        const current = normalizeDemografi(S.data.demografi);
+        const payload = {
+          tahun: Number(document.getElementById('pendTahun').value || 2026),
+          judul_dokumen: document.getElementById('pendJudul').value.trim() || current.judul_dokumen,
+          kesimpulan: document.getElementById('pendKesimpulan').value.trim(),
+          ringkasan: {
+            ...current.ringkasan,
+            total_penduduk: Number(document.getElementById('pendTotal').value || 0),
+            kk: Number(document.getElementById('pendKk').value || 0),
+            laki_laki: Number(document.getElementById('pendLaki').value || 0),
+            perempuan: Number(document.getElementById('pendPerempuan').value || 0),
+            usia_produktif: Number(document.getElementById('pendProduktif').value || 0),
+            usia_nonproduktif: Number(document.getElementById('pendNonProduktif').value || 0)
+          }
+        };
+        const saved = await postApi({ action: 'saveDemografi', role: S.role, pin: S.pin, payload });
+        S.data.demografi = normalizeDemografi(saved || { ...current, ...payload });
+        try { localStorage.setItem(PENDUDUK_CACHE_KEY, JSON.stringify(S.data.demografi)); } catch (e) {}
+        renderKependudukan();
+        toast('Statistik kependudukan tersimpan ke sheet demografi.');
+      } catch (e) { toast(e.message); }
     };
 
     document.getElementById('lapakHarga').addEventListener('input', function () { const raw = parseRupiah(this.value); this.value = raw ? formatRupiah(raw) : ''; });
@@ -1497,23 +1600,55 @@
     function printReviewSurat() { const w = window.open('', '_blank', 'width=860,height=900'); if (!w) return; w.document.write(document.getElementById('reviewSuratPaper').innerHTML); w.document.close(); w.print(); }
 
     function renderQueue() {
-      document.getElementById('adminSuratQueue').innerHTML = (S.arsip || []).map((s) => `<div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><div><strong>${s.nomor_surat}</strong> • ${s.nama_pemohon} • <strong>${s.status}</strong></div><button type="button" onclick="openReviewSuratModal('${s.id}')" class="px-3 py-1 rounded-lg bg-theme text-white font-semibold cursor-pointer">Review</button></div><div class="flex gap-2"><input id="note-${s.id}" placeholder="Keterangan" class="border rounded px-2 py-1 flex-1 bg-white" /><button type="button" onclick="reviewS('${s.id}','approve')" class="px-3 py-1 rounded bg-emerald-700 text-white font-semibold cursor-pointer">Setujui</button><button type="button" onclick="reviewS('${s.id}','reject')" class="px-3 py-1 rounded bg-rose-700 text-white font-semibold cursor-pointer">Tolak</button></div></div>`).join('');
+      document.getElementById('adminSuratQueue').innerHTML = (S.arsip || []).map((s) => `<div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><div><strong>${s.nomor_surat}</strong> • ${s.nama_pemohon} • <strong>${s.status}</strong></div><button type="button" onclick="openReviewSuratModal('${s.id}')" class="px-3 py-1 rounded-lg bg-theme text-white font-semibold cursor-pointer">Review</button></div><div class="flex gap-2"><input id="note-${s.id}" placeholder="Keterangan" class="border rounded px-2 py-1 flex-1 bg-white" /><button type="button" onclick="reviewS('${s.id}','approve')" class="px-3 py-1 rounded bg-emerald-700 text-white font-semibold cursor-pointer">${S.role === 'sekdes' ? 'Verifikasi' : 'Setujui'}</button><button type="button" onclick="reviewS('${s.id}','reject')" class="px-3 py-1 rounded bg-rose-700 text-white font-semibold cursor-pointer">Tolak</button></div></div>`).join('');
     }
     async function reviewS(id, keputusan) {
-      try { const catatan = document.getElementById('note-' + id).value.trim(); await postApi({ action: 'reviewSuratSekdesKades', role: S.role, pin: S.pin, payload: { id, role: S.role, keputusan, catatan, pin: S.pin } }); S.arsip = await getApi(`action=arsipSurat&role=${encodeURIComponent(S.role)}&pin=${encodeURIComponent(S.pin)}`); renderQueue(); toast('Status surat diperbarui.'); } catch (e) { toast(e.message); }
+      try {
+        const catatan = (document.getElementById('note-' + id)?.value || document.getElementById('reviewModalNote')?.value || '').trim();
+        const action = S.role === 'sekdes' ? 'verifySuratSekdes' : 'approveSuratKades';
+        const payload = { id, role: S.role, keputusan: keputusan === 'approve' ? (S.role === 'sekdes' ? 'verify' : 'approve') : 'reject', catatan, pin: S.pin };
+        try {
+          await postApi({ action, role: S.role, pin: S.pin, payload });
+        } catch (e) {
+          await postApi({ action: 'reviewSuratSekdesKades', role: S.role, pin: S.pin, payload: { id, role: S.role, keputusan, catatan, pin: S.pin } });
+        }
+        S.arsip = await getApi(`action=arsipSurat&role=${encodeURIComponent(S.role)}&pin=${encodeURIComponent(S.pin)}`);
+        renderQueue(); toast('Status surat diperbarui.');
+      } catch (e) { toast(e.message); }
     }
 
     function renderAdminLists() {
       adminPegawaiList.innerHTML = (S.data.perangkat || []).map((r, i) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama || '-'}</strong> • ${r.jabatan || '-'}</div><div class="flex gap-2"><button type="button" onclick="editPeg(${i})" class="px-2.5 py-1 rounded bg-amber-100 font-semibold cursor-pointer">Edit</button><button type="button" onclick="delItem('perangkat','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div></div>`).join('');
       adminKegiatanList.innerHTML = (S.data.kegiatan || []).map((k, i) => `<div class="p-3 flex justify-between text-xs"><div><strong>${k.judul || '-'}</strong></div><div class="flex gap-2"><button type="button" onclick="editKeg(${i})" class="px-2.5 py-1 rounded bg-amber-100 font-semibold cursor-pointer">Edit</button><button type="button" onclick="delItem('kegiatan','${k.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div></div>`).join('');
-      adminAnggaranList.innerHTML = (S.data.anggaran || []).map((a, i) => `<div class="p-3 flex justify-between text-xs"><div><strong>${a.uraian || '-'}</strong></div><div class="flex gap-2"><button type="button" onclick="editAng(${i})" class="px-2.5 py-1 rounded bg-amber-100 font-semibold cursor-pointer">Edit</button><button type="button" onclick="delItem('anggaran','${a.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div></div>`).join('');
+      const angRows = S.data.anggaran || [];
+      adminAnggaranList.innerHTML = angRows.map((a, i) => `<div class="p-3 flex justify-between items-center text-xs"><div><strong>${a.kode_bidang ? a.kode_bidang + ' • ' : ''}${a.nama_bidang || a.uraian || '-'}</strong> • TA ${a.tahun || '-'} • ${formatRupiah(a.realisasi || 0)} / ${formatRupiah(a.anggaran || 0)}</div><div class="flex gap-2"><button type="button" onclick="editAng(${i})" class="px-2.5 py-1 rounded bg-amber-100 font-semibold cursor-pointer">Edit</button><button type="button" onclick="delAngBidang('${a.id}', ${a.tahun || ''})" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div></div>`).join('');
       adminBantuanList.innerHTML = (S.data.menuBantuan || []).map((b, i) => `<div class="p-3 flex justify-between text-xs"><div><strong>${b.judul || '-'}</strong></div><div class="flex gap-2"><button type="button" onclick="editBan(${i})" class="px-2.5 py-1 rounded bg-amber-100 font-semibold cursor-pointer">Edit</button><button type="button" onclick="delItem('bantuan','${b.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div></div>`).join('');
     }
     function editPeg(i) { const r = S.data.perangkat[i]; pegId.value = r.id || ''; pegNama.value = r.nama || ''; pegJabatan.value = r.jabatan || ''; pegNip.value = r.nip || ''; pegTtl.value = r.ttl || ''; }
     function editKeg(i) { const k = S.data.kegiatan[i]; kegId.value = k.id || ''; kegJudul.value = k.judul || ''; kegTanggal.value = k.tanggal || ''; kegIsi.value = k.isi || k.ringkasan || ''; }
-    function editAng(i) { const a = S.data.anggaran[i]; angId.value = a.id || ''; angUraian.value = a.uraian || ''; angTahun.value = a.tahun || ''; angTotal.value = a.anggaran || ''; angRealisasi.value = a.realisasi || ''; }
+    function editAng(i) {
+      const a = S.data.anggaran[i]; if (!a) return;
+      angId.value = a.id || '';
+      const kode = String(a.kode_bidang || '1');
+      const nama = String(a.nama_bidang || a.uraian || 'Penyelenggaraan Pemerintahan Desa');
+      const optVal = `${kode}|${nama}`;
+      const exists = Array.from(angBidang.options).some(o => o.value === optVal);
+      if (exists) angBidang.value = optVal;
+      angTahun.value = a.tahun || new Date().getFullYear();
+      angTotal.value = a.anggaran || 0;
+      angRealisasi.value = a.realisasi || 0;
+      angSumber.value = a.sumber_dana || 'DDS';
+    }
     function editBan(i) { const b = S.data.menuBantuan[i]; banId.value = b.id || ''; banJudul.value = b.judul || ''; banKuota.value = b.kuota || ''; banSyarat.value = b.syarat || ''; banKategori.value = b.kategori || ''; banDeskripsi.value = b.deskripsi || ''; }
     async function delItem(menu, id) { try { await postApi({ action: 'deleteMenuItem', menu, id, role: S.role, pin: S.pin }); await loadAll(); toast('Data dihapus.'); } catch (e) { toast(e.message); } }
+    async function delAngBidang(id, tahun) {
+      try {
+        await postApi({ action: 'deleteAnggaran', id, tahun, role: S.role, pin: S.pin });
+        await loadAll();
+        await loadAnggaranBundle();
+        toast('Bidang anggaran dihapus.');
+      } catch (e) { toast(e.message); }
+    }
 
     async function loadAllModulAdmin() {
       await Promise.all(Object.keys(MODUL_CACHE).map(async (k) => { try { MODUL_CACHE[k] = await getApi(`action=listMenuItems&menu=${encodeURIComponent(k)}`); } catch (e) { MODUL_CACHE[k] = []; } }));
@@ -1527,7 +1662,7 @@
 
     btnResetPegawai.onclick = () => [pegId,pegNama,pegJabatan,pegNip,pegTtl,pegFoto].forEach((x) => x.value = '');
     btnResetKegiatan.onclick = () => [kegId,kegJudul,kegTanggal,kegIsi,kegFoto].forEach((x) => x.value = '');
-    btnResetAnggaran.onclick = () => [angId,angUraian,angTahun,angTotal,angRealisasi,angFoto].forEach((x) => x.value = '');
+    btnResetAnggaran.onclick = () => [angId,angTahun,angTotal,angRealisasi,angSumber].forEach((x) => x.value = '');
     btnResetBantuan.onclick = () => [banId,banJudul,banKuota,banSyarat,banKategori,banDeskripsi].forEach((x) => x.value = '');
     btnResetPerpus.onclick = () => [perpusId,perpusJudul,perpusKeterangan,perpusSampul,perpusPdf].forEach((x) => x.value = '');
     btnResetLembaga.onclick = () => [lembId,lembNama,lembPeriode,lembKegiatan,lembFoto].forEach((x) => x.value = '');
@@ -1539,7 +1674,35 @@
     document.getElementById('btnSavePegawai').onclick = async () => { try { await postApi({ action: 'savePegawaiWithPhoto', role: S.role, pin: S.pin, aspect_ratio: pegRatio.value, foto_base64: await toBase64(pegFoto.files[0]), payload: { id: pegId.value.trim(), nama: pegNama.value.trim(), jabatan: pegJabatan.value.trim(), nip: pegNip.value.trim(), ttl: pegTtl.value.trim(), aspect_ratio: pegRatio.value } }); btnResetPegawai.click(); await loadAll(); toast('Pegawai tersimpan.'); } catch (e) { toast(e.message); } };
     document.getElementById('btnSaveKegiatan').onclick = async () => { try { await postApi({ action: 'saveKegiatanAndGaleri', role: S.role, pin: S.pin, aspect_ratio: kegRatio.value, foto_base64: await toBase64(kegFoto.files[0]), payload: { id: kegId.value.trim(), judul: kegJudul.value.trim(), tanggal: kegTanggal.value, isi: kegIsi.value.trim(), ringkasan: kegIsi.value.trim().slice(0,120), aspect_ratio: kegRatio.value, aktif: true } }); btnResetKegiatan.click(); await loadAll(); toast('Kegiatan tersimpan & dipost ke Galeri.'); } catch (e) { toast(e.message); } };
     document.getElementById('btnSaveAngBanner').onclick = async () => { try { const foto = await toBase64(angBannerFile.files[0]); await postApi({ action: 'uploadBannerAnggaran', role: S.role, pin: S.pin, aspect_ratio: angBannerRatio.value, judul: angBannerJudul.value.trim(), foto_base64: foto }); await loadAll(); toast('Banner Anggaran tersimpan.'); } catch (e) { toast(e.message); } };
-    document.getElementById('btnSaveAnggaran').onclick = async () => { try { await postApi({ action: 'saveAnggaranItem', role: S.role, pin: S.pin, aspect_ratio: angRatio.value, foto_base64: await toBase64(angFoto.files[0]), payload: { id: angId.value.trim(), uraian: angUraian.value.trim(), tahun: angTahun.value.trim() || new Date().getFullYear(), anggaran: Number(angTotal.value || 0), realisasi: Number(angRealisasi.value || 0), aspect_ratio: angRatio.value } }); btnResetAnggaran.click(); await loadAll(); toast('Anggaran tersimpan.'); } catch (e) { toast(e.message); } };
+    document.getElementById('btnSaveAnggaran').onclick = async () => {
+      try {
+        const [kodeBidang, namaBidang] = String(document.getElementById('angBidang').value || '1|Penyelenggaraan Pemerintahan Desa').split('|');
+        const tahun = Number(document.getElementById('angTahun').value || new Date().getFullYear());
+        const anggaran = Number(document.getElementById('angTotal').value || 0);
+        const realisasi = Number(document.getElementById('angRealisasi').value || 0);
+        const id = document.getElementById('angId').value.trim() || `BID_${tahun}_${kodeBidang}`;
+        await postApi({
+          action: 'saveAnggaran',
+          role: S.role,
+          pin: S.pin,
+          item: {
+            id,
+            kode_bidang: kodeBidang,
+            nama_bidang: namaBidang,
+            uraian: namaBidang,
+            jenis_akun: 'BELANJA',
+            tahun,
+            anggaran,
+            realisasi,
+            sumber_dana: document.getElementById('angSumber').value.trim() || 'DDS'
+          }
+        });
+        btnResetAnggaran.click();
+        await loadAll();
+        await loadAnggaranBundle();
+        toast('Anggaran per bidang tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
     document.getElementById('btnSaveBantuan').onclick = async () => { try { await postApi({ action: 'saveMenuBantuan', role: S.role, pin: S.pin, payload: { id: banId.value.trim(), judul: banJudul.value.trim(), kuota: banKuota.value.trim(), syarat: banSyarat.value.trim(), kategori: banKategori.value.trim(), deskripsi: banDeskripsi.value.trim(), aktif: true } }); btnResetBantuan.click(); await loadAll(); toast('Bantuan tersimpan.'); } catch (e) { toast(e.message); } };
     btnSavePerpus.onclick = async () => { try { await postApi({ action: 'saveMenuItem', menu: 'perpustakaan', role: S.role, pin: S.pin, payload: { id: perpusId.value.trim(), judul: perpusJudul.value.trim(), keterangan: perpusKeterangan.value.trim() }, files: { sampul_base64: await toBase64(perpusSampul.files[0]), pdf_base64: await toBase64(perpusPdf.files[0]) } }); btnResetPerpus.click(); await loadAllModulAdmin(); toast('Buku perpustakaan tersimpan.'); } catch (e) { toast(e.message); } };
     btnSaveLembaga.onclick = async () => { try { await postApi({ action: 'saveMenuItem', menu: 'lembaga', role: S.role, pin: S.pin, payload: { id: lembId.value.trim(), nama: lembNama.value.trim(), periode: lembPeriode.value.trim(), kegiatan: lembKegiatan.value.trim() }, files: { foto_base64: await toBase64(lembFoto.files[0]) } }); btnResetLembaga.click(); await loadAllModulAdmin(); toast('Lembaga tersimpan.'); } catch (e) { toast(e.message); } };
