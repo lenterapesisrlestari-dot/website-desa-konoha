@@ -1174,7 +1174,7 @@
           const angBanner = document.getElementById('angBannerImg');
           if (!angBanner) return;
           if (probe.naturalHeight > probe.naturalWidth * 1.15) {
-            angBanner.src = 'data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 420'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='55%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='420' fill='url(%23bg)'/%3E%3Ccircle cx='1360' cy='70' r='220' fill='%2334d399' opacity='0.12'/%3E%3Ccircle cx='1180' cy='390' r='170' fill='%23fbbf24' opacity='0.10'/%3E%3Cpath d='M0 355 Q 340 270 720 340 T 1600 315 L 1600 420 L 0 420 Z' fill='%23022c22' opacity='0.55'/%3E%3C/svg%3E';
+            angBanner.src = document.getElementById('angBannerImg')?.getAttribute('src') || '';
           } else {
             angBanner.src = cleanUrl;
           }
@@ -1638,8 +1638,8 @@
       const rec = (S.arsip || []).find((x) => String(x.id) === String(id)); if (!rec) return;
       document.getElementById('reviewSuratTitle').textContent = `Review Surat — ${rec.nomor_surat || '-'}`;
       document.getElementById('reviewSuratPaper').innerHTML = buildDraftSuratHtml(rec, S.role);
-      document.getElementById('btnReviewApprove').onclick = async () => { await reviewS(rec.id, 'approve'); closeReviewSuratModal(); };
-      document.getElementById('btnReviewReject').onclick = async () => { await reviewS(rec.id, 'reject'); closeReviewSuratModal(); };
+      document.getElementById('btnReviewApprove').onclick = async () => { await reviewS(rec.id, 'approve'); closeReviewSuratModal(); closeInfografisApbdesModal(); };
+      document.getElementById('btnReviewReject').onclick = async () => { await reviewS(rec.id, 'reject'); closeReviewSuratModal(); closeInfografisApbdesModal(); };
       const m = document.getElementById('reviewSuratModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeReviewSuratModal() { const m = document.getElementById('reviewSuratModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
@@ -1759,10 +1759,10 @@
     document.getElementById('cartBg').onclick = closeCart;
     document.getElementById('kegiatanModal').onclick = (e) => { if (e.target.id === 'kegiatanModal') closeKegiatanModal(); };
     document.getElementById('galeriModal').onclick = (e) => { if (e.target.id === 'galeriModal') closeGaleriModal(); };
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeCart(); closeKegiatanModal(); closeGaleriModal(); closeLapakModal(); closePdfModal(); closeReviewSuratModal(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeCart(); closeKegiatanModal(); closeGaleriModal(); closeLapakModal(); closePdfModal(); closeReviewSuratModal(); closeInfografisApbdesModal(); } });
     document.getElementById('lapakModal').onclick = (e) => { if (e.target.id === 'lapakModal') closeLapakModal(); };
     document.getElementById('pdfModal').onclick = (e) => { if (e.target.id === 'pdfModal') closePdfModal(); };
-    document.getElementById('reviewSuratModal').onclick = (e) => { if (e.target.id === 'reviewSuratModal') closeReviewSuratModal(); };
+    document.getElementById('reviewSuratModal').onclick = (e) => { if (e.target.id === 'reviewSuratModal') closeReviewSuratModal(); closeInfografisApbdesModal(); };
     document.getElementById('themeSwitcher').onchange = (e) => applyTheme(e.target.value);
     document.getElementById('btnMenu').onclick = openMenu;
     document.getElementById('btnCloseMenu').onclick = closeMenu;
