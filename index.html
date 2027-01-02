@@ -380,16 +380,28 @@
         </div>
       </div>
 
-      <div id="apbdesSummaryWrap" class="hidden bg-white p-5 rounded-2xl border shadow-sm space-y-3">
+      <div id="apbdesSummaryWrap" class="hidden bg-white p-5 rounded-2xl border shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="font-bold text-slate-900">Ringkasan APBDes TA <span id="apbdesTahun">-</span></div>
           <div id="apbdesSilpa" class="text-xs font-bold text-theme"></div>
         </div>
         <div id="apbdesKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+        <div class="space-y-2 pt-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-700">Rincian 7 Pos Pendapatan Desa</div>
+          <div id="pendapatanPosGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs"></div>
+        </div>
       </div>
 
       <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
-        <h3 class="text-lg font-bold">Anggaran &amp; Realisasi Per Bidang</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold">Anggaran &amp; Realisasi Per Bidang / Akun</h3>
+          <div id="angFilterBar" class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" data-ang-filter="semua" onclick="setAngFilter('semua')" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">Semua</button>
+            <button type="button" data-ang-filter="PENDAPATAN" onclick="setAngFilter('PENDAPATAN')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">Pendapatan</button>
+            <button type="button" data-ang-filter="BELANJA" onclick="setAngFilter('BELANJA')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">Belanja</button>
+            <button type="button" data-ang-filter="PEMBIAYAAN" onclick="setAngFilter('PEMBIAYAAN')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">Pembiayaan</button>
+          </div>
+        </div>
         <div id="anggaranGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
@@ -626,10 +638,24 @@
             <button id="btnSaveAngBanner" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">Upload &amp; Pasang Banner Anggaran</button>
           </div>
 
-          <h3 class="font-bold">Kelola APBDes Per Bidang</h3>
+          <h3 class="font-bold">Kelola APBDes (Pendapatan + Pos, Belanja per Bidang &amp; Pembiayaan)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input id="angId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
-            <select id="angBidang" class="border rounded-xl px-3 py-2 text-sm bg-white">
+            <select id="angJenis" class="border rounded-xl px-3 py-2 text-sm bg-white font-semibold">
+              <option value="BELANJA">BELANJA (Per Bidang)</option>
+              <option value="PENDAPATAN">PENDAPATAN (7 Pos Desa)</option>
+              <option value="PEMBIAYAAN">PEMBIAYAAN (Masuk &amp; Keluar)</option>
+            </select>
+            <select id="angPos" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="PADes">PADes (Pendapatan Asli Desa)</option>
+              <option value="DDS">DDS (Dana Desa)</option>
+              <option value="ADD">ADD (Alokasi Dana Desa)</option>
+              <option value="PBH">PBH (Bagi Hasil Pajak &amp; Retribusi)</option>
+              <option value="Bankab">Bankab (Bantuan Kabupaten)</option>
+              <option value="Banprov">Banprov (Bantuan Provinsi)</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <select id="angBidang" class="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2">
               <option value="1|Penyelenggaraan Pemerintahan Desa">1 - Penyelenggaraan Pemerintahan Desa</option>
               <option value="2|Pelaksanaan Pembangunan Desa">2 - Pelaksanaan Pembangunan Desa</option>
               <option value="3|Pembinaan Kemasyarakatan Desa">3 - Pembinaan Kemasyarakatan Desa</option>
@@ -637,12 +663,31 @@
               <option value="5|Penanggulangan Bencana, Darurat & Mendesak Desa">5 - Penanggulangan Bencana, Darurat &amp; Mendesak Desa</option>
             </select>
             <input id="angTahun" type="number" placeholder="Tahun (2027)" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="angTotal" type="number" placeholder="Anggaran Bidang (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="angRealisasi" type="number" placeholder="Realisasi Bidang (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="angUraian" placeholder="Uraian / Nama Akun (opsional, otomatis dari Bidang/Pos)" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
             <input id="angSumber" placeholder="Sumber Dana (DDS / ADD / PBH)" class="border rounded-xl px-3 py-2 text-sm" />
+
+            <div id="angNormalAmounts" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:col-span-3">
+              <input id="angTotal" type="number" placeholder="Anggaran / Pagu (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
+              <input id="angRealisasi" type="number" placeholder="Realisasi (Rp)" class="border rounded-xl px-3 py-2 text-sm" />
+            </div>
+
+            <div id="angPembiayaanAmounts" class="hidden grid-cols-1 sm:grid-cols-3 gap-3 sm:col-span-3 p-3 rounded-xl border bg-amber-50/70">
+              <label class="text-xs font-semibold text-slate-700 space-y-1">
+                <span>Penerimaan Pembiayaan (Masuk - Rp)</span>
+                <input id="angPembiayaanMasuk" type="number" placeholder="0" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
+              </label>
+              <label class="text-xs font-semibold text-slate-700 space-y-1">
+                <span>Pengeluaran Pembiayaan (Keluar - Rp)</span>
+                <input id="angPembiayaanKeluar" type="number" placeholder="0" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
+              </label>
+              <div class="flex flex-col justify-center p-2.5 rounded-xl bg-white border">
+                <span class="text-[11px] text-slate-500 font-semibold">Pembiayaan Neto (Masuk - Keluar)</span>
+                <span id="angPembiayaanNetoPreview" class="text-sm font-extrabold text-theme">Rp 0</span>
+              </div>
+            </div>
           </div>
           <div class="flex gap-2">
-            <button id="btnSaveAnggaran" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Bidang</button>
+            <button id="btnSaveAnggaran" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Anggaran</button>
             <button id="btnResetAnggaran" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
           </div>
           <div id="adminAnggaranList" class="divide-y border rounded-xl bg-slate-50"></div>
@@ -870,7 +915,7 @@
   </footer>
 
   <script>
-    const API = 'https://script.google.com/macros/s/AKfycbzGXrkMYZzh2S3jAa9N8H-6R-RFGpXbRzx6u38N5WwhLsVG6CE4S2DY-f_0cMot1llB/exec';
+    const API = 'https://script.google.com/macros/s/AKfycbz75ZgaVQBRexl5jQZkPDCx3YOtP2pfJvp-blcZAgAKoTrM1BRTgcsMsDoM-B9LC13K/exec';
     const ADMIN_WA = '6282122935162';
     const PENDUDUK_CACHE_KEY = 'sid_penduduk_v5_3_cache';
     const THEMES = {
@@ -991,7 +1036,8 @@
     let PDF_PAGE = 1;
     let PDF_RENDER_TOKEN = 0;
     let PENDUDUK_CHARTS = {};
-    const S = { data: { demografi: { ...DEFAULT_PENDUDUK } }, pin: '', role: 'sekdes', arsip: [] };
+    const PENDAPATAN_POS = ['PADes', 'DDS', 'ADD', 'PBH', 'Bankab', 'Banprov', 'Lainnya'];
+    const S = { data: { demografi: { ...DEFAULT_PENDUDUK } }, pin: '', role: 'sekdes', arsip: [], angFilter: 'semua', angBundle: null };
 
     const toast = (m) => {
       const el = document.getElementById('toast');
@@ -1430,46 +1476,132 @@
       }).join('');
     }
 
+    function computeFallbackAnggaranBundle(rows) {
+      let pAng = 0, pReal = 0, bAng = 0, bReal = 0, pemMasuk = 0, pemKeluar = 0, tahun = new Date().getFullYear();
+      const posMap = {};
+      PENDAPATAN_POS.forEach((k) => { posMap[k] = { anggaran: 0, realisasi: 0 }; });
+      (rows || []).forEach((r) => {
+        if (r.tahun) tahun = r.tahun;
+        const jenis = String(r.jenis_akun || r.jenis || 'BELANJA').toUpperCase();
+        const ang = Number(r.anggaran || 0);
+        const real = Number(r.realisasi || 0);
+        if (jenis.includes('PENDAPATAN')) {
+          pAng += ang; pReal += real;
+          const k = PENDAPATAN_POS.includes(r.pos_pendapatan) ? r.pos_pendapatan : 'Lainnya';
+          posMap[k].anggaran += ang; posMap[k].realisasi += real;
+        } else if (jenis.includes('PEMBIAYAAN')) {
+          const m = Number(r.pembiayaan_masuk ?? (ang || 0));
+          const kl = Number(r.pembiayaan_keluar ?? (real || 0));
+          pemMasuk += m; pemKeluar += kl;
+        } else {
+          bAng += ang; bReal += real;
+        }
+      });
+      const pemNeto = pemMasuk - pemKeluar;
+      const silpa = (pReal - bReal) + pemNeto;
+      return {
+        tahun,
+        ringkasan: {
+          pendapatan_anggaran: pAng,
+          pendapatan_realisasi: pReal,
+          pendapatan_persen: pAng > 0 ? Math.min(100, Math.round((pReal / pAng) * 1000) / 10) : 0,
+          belanja_anggaran: bAng,
+          belanja_realisasi: bReal,
+          belanja_persen: bAng > 0 ? Math.min(100, Math.round((bReal / bAng) * 1000) / 10) : 0,
+          pembiayaan_masuk: pemMasuk,
+          pembiayaan_keluar: pemKeluar,
+          pembiayaan_neto: pemNeto,
+          sisa_belanja: Math.max(0, bAng - bReal),
+          silpa_perkiraan: silpa
+        },
+        pendapatan_per_pos: posMap
+      };
+    }
+
+    function renderApbdesBundle(b) {
+      const bundle = b || S.data.anggaran_bundle || computeFallbackAnggaranBundle(S.data.anggaran || []);
+      S.angBundle = bundle;
+      const r = bundle.ringkasan || {};
+      const pemMasuk = Number(r.pembiayaan_masuk ?? 0);
+      const pemKeluar = Number(r.pembiayaan_keluar ?? 0);
+      const pemNeto = r.pembiayaan_neto !== undefined ? Number(r.pembiayaan_neto) : (pemMasuk - pemKeluar);
+      const pReal = Number(r.pendapatan_realisasi || 0);
+      const bReal = Number(r.belanja_realisasi || 0);
+      const silpa = r.silpa_perkiraan !== undefined ? Number(r.silpa_perkiraan) : ((pReal - bReal) + pemNeto);
+
+      document.getElementById('apbdesSummaryWrap').classList.remove('hidden');
+      document.getElementById('apbdesTahun').textContent = bundle.tahun || '-';
+      document.getElementById('apbdesSilpa').textContent = `SiLPA: ${formatRupiah(silpa)}`;
+      document.getElementById('apbdesKpi').innerHTML = [
+        ['Pendapatan', formatRupiah(r.pendapatan_anggaran || 0), `${r.pendapatan_persen || 0}% realisasi (${formatRupiah(pReal)})`],
+        ['Belanja', formatRupiah(r.belanja_anggaran || 0), `${r.belanja_persen || 0}% realisasi (${formatRupiah(bReal)})`],
+        ['Pembiayaan Neto', formatRupiah(pemNeto), `Masuk ${formatRupiah(pemMasuk)} • Keluar ${formatRupiah(pemKeluar)}`],
+        ['Sisa / SiLPA', formatRupiah(silpa), 'Perkiraan kas']
+      ].map(([l, v, s]) => `<div class="p-3 rounded-xl border bg-slate-50"><div class="text-slate-500">${l}</div><div class="font-extrabold text-sm text-slate-900 mt-0.5">${v}</div><div class="text-theme font-semibold">${s}</div></div>`).join('');
+
+      const perPos = bundle.pendapatan_per_pos || {};
+      document.getElementById('pendapatanPosGrid').innerHTML = PENDAPATAN_POS.map((pos) => {
+        const v = perPos[pos] || { anggaran: 0, realisasi: 0 };
+        return `<div class="p-2.5 rounded-xl border bg-slate-50 space-y-0.5">
+          <div class="font-bold text-slate-900">${pos}</div>
+          <div class="text-slate-600">Pag: ${formatRupiah(v.anggaran || 0)}</div>
+          <div class="text-theme font-semibold">Real: ${formatRupiah(v.realisasi || 0)}</div>
+        </div>`;
+      }).join('');
+    }
+
     async function loadAnggaranBundle() {
       try {
         const b = await getApi('action=getAnggaranBundle&_t=' + Date.now());
-        if (!b || !b.ringkasan) return;
-        const r = b.ringkasan;
-        document.getElementById('apbdesSummaryWrap').classList.remove('hidden');
-        document.getElementById('apbdesTahun').textContent = b.tahun || '-';
-        document.getElementById('apbdesSilpa').textContent = `SiLPA: ${formatRupiah(r.silpa_perkiraan || 0)}`;
-        document.getElementById('apbdesKpi').innerHTML = [
-          ['Pendapatan', formatRupiah(r.pendapatan_anggaran || 0), `${r.pendapatan_persen || 0}% realisasi`],
-          ['Belanja', formatRupiah(r.belanja_anggaran || 0), `${r.belanja_persen || 0}% realisasi`],
-          ['Pembiayaan Neto', formatRupiah(r.pembiayaan_neto || 0), 'Masuk - Keluar'],
-          ['Sisa Belanja', formatRupiah(r.sisa_belanja || 0), 'Belum terealisasi']
-        ].map(([l, v, s]) => `<div class="p-3 rounded-xl border bg-slate-50"><div class="text-slate-500">${l}</div><div class="font-extrabold text-sm text-slate-900 mt-0.5">${v}</div><div class="text-theme font-semibold">${s}</div></div>`).join('');
+        if (b && b.ringkasan) { renderApbdesBundle(b); return; }
       } catch (e) {}
+      renderApbdesBundle(computeFallbackAnggaranBundle(S.data.anggaran || []));
+    }
+
+    function setAngFilter(f) {
+      S.angFilter = f;
+      document.querySelectorAll('#angFilterBar button').forEach((btn) => {
+        const active = btn.dataset.angFilter === f;
+        btn.className = active
+          ? 'px-3 py-1 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer'
+          : 'px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer';
+      });
+      renderAnggaran();
     }
 
     function renderAnggaran() {
       const rows = S.data.anggaran || [];
+      renderApbdesBundle(S.data.anggaran_bundle || null);
       const map = {};
       rows.forEach((a) => {
-        const kode = String(a.kode_bidang || 'LAIN').trim();
-        const nama = String(a.nama_bidang || a.uraian || ('Bidang ' + kode)).trim();
-        const key = `${kode}|${nama}`;
+        const jenis = String(a.jenis_akun || a.jenis || 'BELANJA').toUpperCase();
+        const kode = String(a.kode_bidang || '').trim();
+        const pos = String(a.pos_pendapatan || '').trim();
+        const nama = String(a.nama_bidang || a.uraian || (pos ? `Pendapatan ${pos}` : (jenis.includes('PEMBIAYAAN') ? 'Pembiayaan Desa' : ('Bidang ' + kode)))).trim();
+        const key = `${jenis}|${kode}|${pos}|${nama}`;
         if (!map[key]) {
           map[key] = {
             id: a.id || '',
+            jenis_akun: jenis,
+            pos_pendapatan: pos,
             kode_bidang: kode,
             nama_bidang: nama,
             tahun: a.tahun || new Date().getFullYear(),
             anggaran: 0,
-            realisasi: 0
+            realisasi: 0,
+            pembiayaan_masuk: 0,
+            pembiayaan_keluar: 0
           };
         }
         map[key].anggaran += Number(a.anggaran || 0);
         map[key].realisasi += Number(a.realisasi || 0);
+        map[key].pembiayaan_masuk += Number(a.pembiayaan_masuk ?? (jenis.includes('PEMBIAYAAN') ? (a.anggaran || 0) : 0));
+        map[key].pembiayaan_keluar += Number(a.pembiayaan_keluar ?? (jenis.includes('PEMBIAYAAN') ? (a.realisasi || 0) : 0));
       });
-      const bidangList = Object.values(map);
-      const totAng = bidangList.reduce((s, x) => s + Number(x.anggaran || 0), 0);
-      const totReal = bidangList.reduce((s, x) => s + Number(x.realisasi || 0), 0);
+      const allList = Object.values(map);
+      const belanjaList = allList.filter(x => x.jenis_akun.includes('BELANJA'));
+      const totAng = belanjaList.reduce((s, x) => s + Number(x.anggaran || 0), 0);
+      const totReal = belanjaList.reduce((s, x) => s + Number(x.realisasi || 0), 0);
       const pctTot = totAng > 0 ? Math.min(100, Math.round((totReal / totAng) * 1000) / 10) : 0;
       const bAng = document.getElementById('bannerTotalAnggaran');
       const bReal = document.getElementById('bannerTotalRealisasi');
@@ -1478,19 +1610,37 @@
       if (bAng) bAng.textContent = formatRupiah(totAng);
       if (bReal) bReal.textContent = formatRupiah(totReal);
       if (bPct) bPct.textContent = pctTot + '%';
-      if (bThn && bidangList[0]?.tahun) bThn.textContent = bidangList[0].tahun;
-      document.getElementById('anggaranGrid').innerHTML = bidangList.length ? bidangList.map((b) => {
+      if (bThn && allList[0]?.tahun) bThn.textContent = allList[0].tahun;
+
+      const filtered = allList.filter((b) => {
+        if (S.angFilter === 'semua') return true;
+        return b.jenis_akun.includes(S.angFilter);
+      });
+
+      document.getElementById('anggaranGrid').innerHTML = filtered.length ? filtered.map((b) => {
+        if (b.jenis_akun.includes('PEMBIAYAAN')) {
+          const neto = b.pembiayaan_masuk - b.pembiayaan_keluar;
+          return `<div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-sm text-slate-900">${b.nama_bidang}</div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">PEMBIAYAAN</span>
+            </div>
+            <div class="text-xs text-slate-600">Masuk: ${formatRupiah(b.pembiayaan_masuk)} • Keluar: ${formatRupiah(b.pembiayaan_keluar)}</div>
+            <div class="text-xs font-bold text-theme">Neto: ${formatRupiah(neto)} • TA ${b.tahun}</div>
+          </div>`;
+        }
         const pct = b.anggaran > 0 ? Math.min(100, Math.round((b.realisasi / b.anggaran) * 1000) / 10) : 0;
+        const badge = b.pos_pendapatan ? `${b.jenis_akun} • ${b.pos_pendapatan}` : b.jenis_akun;
         return `<div class="p-4 rounded-xl border bg-slate-50 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="font-bold text-sm text-slate-900">${b.kode_bidang ? b.kode_bidang + ' • ' : ''}${b.nama_bidang}</div>
-            <span class="text-xs font-semibold text-slate-500">TA ${b.tahun}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 shrink-0">${badge}</span>
           </div>
           <div class="text-xs text-slate-600">Anggaran: ${formatRupiah(b.anggaran)} • Realisasi: ${formatRupiah(b.realisasi)}</div>
           <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-theme" style="width:${pct}%"></div></div>
-          <div class="text-xs font-bold text-theme">Realisasi: ${pct}%</div>
+          <div class="text-xs font-bold text-theme">Realisasi: ${pct}% • TA ${b.tahun}</div>
         </div>`;
-      }).join('') : `<div class="text-sm text-slate-500">Belum ada data anggaran per bidang.</div>`;
+      }).join('') : `<div class="text-sm text-slate-500 col-span-full">Belum ada data anggaran untuk filter ini.</div>`;
     }
 
     function getPembangunanPhotos(p) {
@@ -1803,18 +1953,53 @@
     }
     function editPeg(i) { const r = S.data.perangkat[i]; pegId.value = r.id || ''; pegNama.value = r.nama || ''; pegJabatan.value = r.jabatan || ''; pegNip.value = r.nip || ''; pegTtl.value = r.ttl || ''; }
     function editKeg(i) { const k = S.data.kegiatan[i]; kegId.value = k.id || ''; kegJudul.value = k.judul || ''; kegTanggal.value = k.tanggal || ''; kegIsi.value = k.isi || k.ringkasan || ''; }
+    function syncAngFormMode() {
+      const jenis = document.getElementById('angJenis').value;
+      const isPend = jenis === 'PENDAPATAN';
+      const isPemb = jenis === 'PEMBIAYAAN';
+      const posEl = document.getElementById('angPos');
+      const bidEl = document.getElementById('angBidang');
+      const normEl = document.getElementById('angNormalAmounts');
+      const pembEl = document.getElementById('angPembiayaanAmounts');
+      posEl.disabled = !isPend;
+      posEl.classList.toggle('opacity-50', !isPend);
+      bidEl.disabled = isPend || isPemb;
+      bidEl.classList.toggle('opacity-50', isPend || isPemb);
+      normEl.classList.toggle('hidden', isPemb);
+      pembEl.classList.toggle('hidden', !isPemb);
+      pembEl.classList.toggle('grid', isPemb);
+      updatePembiayaanNetoPreview();
+    }
+    function updatePembiayaanNetoPreview() {
+      const m = Number(document.getElementById('angPembiayaanMasuk')?.value || 0);
+      const k = Number(document.getElementById('angPembiayaanKeluar')?.value || 0);
+      const el = document.getElementById('angPembiayaanNetoPreview');
+      if (el) el.textContent = formatRupiah(m - k);
+    }
+    document.getElementById('angJenis').onchange = syncAngFormMode;
+    document.getElementById('angPembiayaanMasuk').oninput = updatePembiayaanNetoPreview;
+    document.getElementById('angPembiayaanKeluar').oninput = updatePembiayaanNetoPreview;
+    syncAngFormMode();
+
     function editAng(i) {
       const a = S.data.anggaran[i]; if (!a) return;
       angId.value = a.id || '';
+      const jenis = String(a.jenis_akun || a.jenis || 'BELANJA').toUpperCase();
+      angJenis.value = jenis.includes('PENDAPATAN') ? 'PENDAPATAN' : (jenis.includes('PEMBIAYAAN') ? 'PEMBIAYAAN' : 'BELANJA');
+      if (PENDAPATAN_POS.includes(a.pos_pendapatan)) angPos.value = a.pos_pendapatan;
       const kode = String(a.kode_bidang || '1');
       const nama = String(a.nama_bidang || a.uraian || 'Penyelenggaraan Pemerintahan Desa');
       const optVal = `${kode}|${nama}`;
       const exists = Array.from(angBidang.options).some(o => o.value === optVal);
       if (exists) angBidang.value = optVal;
+      angUraian.value = a.uraian || a.nama_bidang || '';
       angTahun.value = a.tahun || new Date().getFullYear();
       angTotal.value = a.anggaran || 0;
       angRealisasi.value = a.realisasi || 0;
+      angPembiayaanMasuk.value = a.pembiayaan_masuk ?? (angJenis.value === 'PEMBIAYAAN' ? (a.anggaran || 0) : 0);
+      angPembiayaanKeluar.value = a.pembiayaan_keluar ?? (angJenis.value === 'PEMBIAYAAN' ? (a.realisasi || 0) : 0);
       angSumber.value = a.sumber_dana || 'DDS';
+      syncAngFormMode();
     }
     function editBan(i) { const b = S.data.menuBantuan[i]; banId.value = b.id || ''; banJudul.value = b.judul || ''; banKuota.value = b.kuota || ''; banSyarat.value = b.syarat || ''; banKategori.value = b.kategori || ''; banDeskripsi.value = b.deskripsi || ''; }
     async function delItem(menu, id) { try { await postApi({ action: 'deleteMenuItem', menu, id, role: S.role, pin: S.pin }); await loadAll(); toast('Data dihapus.'); } catch (e) { toast(e.message); } }
@@ -1839,7 +2024,7 @@
 
     btnResetPegawai.onclick = () => [pegId,pegNama,pegJabatan,pegNip,pegTtl,pegFoto].forEach((x) => x.value = '');
     btnResetKegiatan.onclick = () => [kegId,kegJudul,kegTanggal,kegIsi,kegFoto].forEach((x) => x.value = '');
-    btnResetAnggaran.onclick = () => [angId,angTahun,angTotal,angRealisasi,angSumber].forEach((x) => x.value = '');
+    btnResetAnggaran.onclick = () => { [angId,angUraian,angTahun,angTotal,angRealisasi,angPembiayaanMasuk,angPembiayaanKeluar,angSumber].forEach((x) => x.value = ''); angJenis.value = 'BELANJA'; angPos.value = 'PADes'; syncAngFormMode(); };
     btnResetPembangunan.onclick = () => [pembId,pembNama,pembLokasi,pembKeterangan,pembFoto1,pembFoto2,pembFoto3].forEach((x) => x.value = '');
     btnResetBantuan.onclick = () => [banId,banJudul,banKuota,banSyarat,banKategori,banDeskripsi].forEach((x) => x.value = '');
     btnResetPerpus.onclick = () => [perpusId,perpusJudul,perpusKeterangan,perpusSampul,perpusPdf].forEach((x) => x.value = '');
@@ -1854,31 +2039,70 @@
     document.getElementById('btnSaveAngBanner').onclick = async () => { try { const foto = await toBase64(angBannerFile.files[0]); await postApi({ action: 'uploadBannerAnggaran', role: S.role, pin: S.pin, aspect_ratio: angBannerRatio.value, judul: angBannerJudul.value.trim(), foto_base64: foto }); await loadAll(); toast('Banner Anggaran tersimpan.'); } catch (e) { toast(e.message); } };
     document.getElementById('btnSaveAnggaran').onclick = async () => {
       try {
+        const jenis = document.getElementById('angJenis').value;
+        const pos = document.getElementById('angPos').value;
         const [kodeBidang, namaBidang] = String(document.getElementById('angBidang').value || '1|Penyelenggaraan Pemerintahan Desa').split('|');
         const tahun = Number(document.getElementById('angTahun').value || new Date().getFullYear());
-        const anggaran = Number(document.getElementById('angTotal').value || 0);
-        const realisasi = Number(document.getElementById('angRealisasi').value || 0);
-        const id = document.getElementById('angId').value.trim() || `BID_${tahun}_${kodeBidang}`;
-        await postApi({
-          action: 'saveAnggaran',
-          role: S.role,
-          pin: S.pin,
-          item: {
-            id,
-            kode_bidang: kodeBidang,
-            nama_bidang: namaBidang,
-            uraian: namaBidang,
-            jenis_akun: 'BELANJA',
+        const uraianInput = document.getElementById('angUraian').value.trim();
+        const sumber = document.getElementById('angSumber').value.trim() || (jenis === 'PENDAPATAN' ? pos : 'DDS');
+
+        let item;
+        if (jenis === 'PEMBIAYAAN') {
+          const masuk = Number(document.getElementById('angPembiayaanMasuk').value || 0);
+          const keluar = Number(document.getElementById('angPembiayaanKeluar').value || 0);
+          const neto = masuk - keluar;
+          item = {
+            id: document.getElementById('angId').value.trim() || `PEMB_${tahun}`,
+            jenis_akun: 'PEMBIAYAAN',
+            pos_pendapatan: '',
+            kode_bidang: '6',
+            nama_bidang: uraianInput || 'Pembiayaan Desa',
+            uraian: uraianInput || 'Pembiayaan Desa',
+            tahun,
+            anggaran: masuk,
+            realisasi: keluar,
+            pembiayaan_masuk: masuk,
+            pembiayaan_keluar: keluar,
+            pembiayaan_neto: neto,
+            sumber_dana: sumber
+          };
+        } else if (jenis === 'PENDAPATAN') {
+          const anggaran = Number(document.getElementById('angTotal').value || 0);
+          const realisasi = Number(document.getElementById('angRealisasi').value || 0);
+          item = {
+            id: document.getElementById('angId').value.trim() || `PEND_${tahun}_${pos}`,
+            jenis_akun: 'PENDAPATAN',
+            pos_pendapatan: pos,
+            kode_bidang: '',
+            nama_bidang: uraianInput || `Pendapatan ${pos}`,
+            uraian: uraianInput || `Pendapatan ${pos}`,
             tahun,
             anggaran,
             realisasi,
-            sumber_dana: document.getElementById('angSumber').value.trim() || 'DDS'
-          }
-        });
+            sumber_dana: sumber
+          };
+        } else {
+          const anggaran = Number(document.getElementById('angTotal').value || 0);
+          const realisasi = Number(document.getElementById('angRealisasi').value || 0);
+          item = {
+            id: document.getElementById('angId').value.trim() || `BID_${tahun}_${kodeBidang}`,
+            jenis_akun: 'BELANJA',
+            pos_pendapatan: '',
+            kode_bidang: kodeBidang,
+            nama_bidang: uraianInput || namaBidang,
+            uraian: uraianInput || namaBidang,
+            tahun,
+            anggaran,
+            realisasi,
+            sumber_dana: sumber
+          };
+        }
+
+        await postApi({ action: 'saveAnggaran', role: S.role, pin: S.pin, item });
         btnResetAnggaran.click();
         await loadAll();
         await loadAnggaranBundle();
-        toast('Anggaran per bidang tersimpan.');
+        toast('Anggaran tersimpan & tersinkronisasi.');
       } catch (e) { toast(e.message); }
     };
     function editPemb(i) {
