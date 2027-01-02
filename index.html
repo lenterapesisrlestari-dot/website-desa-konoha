@@ -546,6 +546,83 @@
       </div>
     </section>
 
+    <!-- ADUAN WARGA -->
+    <section id="view-aduan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-xl font-bold">Aduan Warga Desa Konoha</h2>
+          <p class="text-xs text-slate-500">Sampaikan keluhan, laporan kerusakan fasilitas, atau pelayanan publik dengan lampiran foto.</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Layanan Pengaduan</span>
+      </div>
+
+      <form id="formAduan" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="aduanNama" required placeholder="Nama Pelapor" class="border rounded-xl px-3 py-2 text-sm" />
+        <input id="aduanNik" placeholder="NIK / No. HP (WhatsApp)" class="border rounded-xl px-3 py-2 text-sm" />
+        <select id="aduanKategori" class="border rounded-xl px-3 py-2 text-sm bg-white">
+          <option value="Infrastruktur & Jalan">Infrastruktur &amp; Jalan</option>
+          <option value="Pelayanan Administrasi">Pelayanan Administrasi</option>
+          <option value="Kebersihan & Lingkungan">Kebersihan &amp; Lingkungan</option>
+          <option value="Keamanan & Ketertiban">Keamanan &amp; Ketertiban</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+        <input id="aduanLokasi" placeholder="Lokasi Kejadian (RT/RW/Dusun)" class="border rounded-xl px-3 py-2 text-sm" />
+        <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50 sm:col-span-2">
+          Lampiran Foto Aduan (Opsional)
+          <input id="aduanFoto" type="file" accept="image/*" class="block mt-1 w-full" />
+        </label>
+        <textarea id="aduanIsi" required rows="3" placeholder="Uraian lengkap aduan warga..." class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
+        <div class="sm:col-span-2 flex flex-wrap gap-2">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Kirim Aduan</button>
+          <button type="button" onclick="kirimWaLaporan('aduan')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">Kirim via WhatsApp Admin</button>
+        </div>
+      </form>
+      <div id="aduanStatusMsg" class="text-sm font-semibold text-emerald-800"></div>
+
+      <div class="space-y-2 pt-2 border-t">
+        <h3 class="text-sm font-bold text-slate-800">Daftar Aduan Publik Terbaru</h3>
+        <div id="aduanListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- USULAN WARGA -->
+    <section id="view-usulan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-xl font-bold">Usulan Pembangunan &amp; Program Desa</h2>
+          <p class="text-xs text-slate-500">Aspirasi warga untuk MusrenbangDes, pembangunan fisik, maupun pemberdayaan.</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-theme border border-emerald-200">Aspirasi Warga</span>
+      </div>
+
+      <form id="formUsulan" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="usulanNama" required placeholder="Nama Pengusul" class="border rounded-xl px-3 py-2 text-sm" />
+        <input id="usulanKontak" placeholder="No. HP / RT-RW" class="border rounded-xl px-3 py-2 text-sm" />
+        <select id="usulanBidang" class="border rounded-xl px-3 py-2 text-sm bg-white">
+          <option value="Penyelenggaraan Pemerintahan">Penyelenggaraan Pemerintahan</option>
+          <option value="Pembangunan Desa">Pembangunan Desa</option>
+          <option value="Pembinaan Kemasyarakatan">Pembinaan Kemasyarakatan</option>
+          <option value="Pemberdayaan Masyarakat">Pemberdayaan Masyarakat</option>
+        </select>
+        <input id="usulanLokasi" placeholder="Lokasi / Dusun Usulan" class="border rounded-xl px-3 py-2 text-sm" />
+        <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50 sm:col-span-2">
+          Foto Pendukung / Sketsa (Opsional)
+          <input id="usulanFoto" type="file" accept="image/*" class="block mt-1 w-full" />
+        </label>
+        <textarea id="usulanIsi" required rows="3" placeholder="Rincian usulan program / kegiatan..." class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
+        <div class="sm:col-span-2 flex flex-wrap gap-2">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Kirim Usulan</button>
+          <button type="button" onclick="kirimWaLaporan('usulan')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">Kirim via WhatsApp Admin</button>
+        </div>
+      </form>
+      <div id="usulanStatusMsg" class="text-sm font-semibold text-emerald-800"></div>
+
+      <div class="space-y-2 pt-2 border-t">
+        <h3 class="text-sm font-bold text-slate-800">Rekap Usulan Warga</h3>
+        <div id="usulanListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+    </section>
+
     <!-- ADMIN DESA -->
     <section id="view-admin" class="no-print hidden bg-white p-6 rounded-2xl border shadow-sm space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-4">
@@ -932,6 +1009,80 @@
           <div id="adminIdmList" class="divide-y border rounded-xl bg-slate-50"></div>
         </div>
 
+        <!-- Modul BUMDes -->
+        <div data-panel="bumdes" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Kelola BUMDes Desa</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="bumdesId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="bumdesNama" placeholder="Nama Unit Usaha / BUMDes" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="bumdesDirektur" placeholder="Direktur / Pengelola" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="bumdesKontak" placeholder="Kontak / WA Unit Usaha" class="border rounded-xl px-3 py-2 text-sm" />
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50 sm:col-span-2">
+              Foto Unit Usaha / Logo BUMDes
+              <input id="bumdesFoto" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
+            <textarea id="bumdesDeskripsi" placeholder="Deskripsi usaha, omzet, atau layanan BUMDes" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSaveBumdes" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan BUMDes</button>
+            <button id="btnResetBumdes" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
+          </div>
+          <div id="adminBumdesList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
+        <!-- Modul KDMP -->
+        <div data-panel="kdmp" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Kelola KDMP (Koperasi Desa Merah Putih)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="kdmpId" placeholder="ID (kosongkan jika baru)" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="kdmpNama" placeholder="Nama Unit / Program KDMP" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="kdmpKetua" placeholder="Ketua / Pengurus KDMP" class="border rounded-xl px-3 py-2 text-sm" />
+            <input id="kdmpStatus" placeholder="Status (Aktif / Berjalan / Rencana)" class="border rounded-xl px-3 py-2 text-sm" />
+            <label class="text-xs font-semibold p-2.5 rounded-xl border bg-slate-50 sm:col-span-2">
+              Foto Kegiatan / Gerai KDMP
+              <input id="kdmpFoto" type="file" accept="image/*" class="block mt-1 w-full" />
+            </label>
+            <textarea id="kdmpDeskripsi" placeholder="Deskripsi layanan simpan pinjam, sembako, klinik, dll." class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSaveKdmp" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan KDMP</button>
+            <button id="btnResetKdmp" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
+          </div>
+          <div id="adminKdmpList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
+        <!-- Aduan & Usulan Admin -->
+        <div data-panel="aduan_usulan" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">Moderasi Aduan &amp; Usulan Warga</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase text-slate-600">Daftar Aduan Warga</div>
+              <div id="adminAduanList" class="divide-y border rounded-xl bg-slate-50"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase text-slate-600">Daftar Usulan Warga</div>
+              <div id="adminUsulanList" class="divide-y border rounded-xl bg-slate-50"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab PPID Internal Admin -->
+        <div data-panel="ppid" class="admin-p hidden space-y-4">
+          <h3 class="font-bold">PPID (Pejabat Pengelola Informasi &amp; Dokumentasi)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="ppidJudul" placeholder="Judul Informasi Publik / Dokumen PPID" class="border rounded-xl px-3 py-2 text-sm" />
+            <select id="ppidKategori" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="Informasi Berkala">Informasi Berkala</option>
+              <option value="Informasi Serta Merta">Informasi Serta Merta</option>
+              <option value="Informasi Tersedia Setiap Saat">Informasi Tersedia Setiap Saat</option>
+            </select>
+            <input id="ppidLink" placeholder="URL Dokumen / Drive (opsional)" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
+            <textarea id="ppidRingkasan" placeholder="Ringkasan informasi publik / catatan PPID" class="border rounded-xl px-3 py-2 text-sm sm:col-span-2"></textarea>
+          </div>
+          <button id="btnSavePpid" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-sm font-semibold cursor-pointer">Simpan Arsip PPID</button>
+          <div id="adminPpidList" class="divide-y border rounded-xl bg-slate-50"></div>
+        </div>
+
         <!-- Verifikasi Surat -->
         <div data-panel="surat" class="admin-p hidden space-y-3">
           <h3 class="font-bold">Verifikasi &amp; Penandatanganan Surat (Sekdes → Kepala Desa)</h3>
@@ -1010,6 +1161,10 @@
       ['produk_hukum', 'Produk Hukum'],
       ['idm_sdgs', 'IDM & SDGs'],
       ['lapak', 'Lapak'],
+      ['bumdes', 'BUMDes'],
+      ['kdmp', 'KDMP'],
+      ['aduan', 'Aduan Warga'],
+      ['usulan', 'Usulan'],
       ['admin', 'Admin Desa']
     ];
 
@@ -1098,7 +1253,7 @@
       ]}
     };
 
-    const MODUL_CACHE = { perpustakaan: [], lembaga: [], lapak: [], produk_hukum: [], idm_sdgs: [] };
+    const MODUL_CACHE = { perpustakaan: [], lembaga: [], lapak: [], produk_hukum: [], idm_sdgs: [], bumdes: [], kdmp: [], aduan: [], usulan: [] };
     let GALERI_CACHE = [];
     let CART = [];
     let PDF_DOC = null;
@@ -1254,15 +1409,17 @@
 
     function nav(key) {
       closeMenu(); closeCart();
-      ['beranda','pemerintahan','kependudukan','kegiatan','galeri','anggaran','bantuan','modul','surat','cek_surat','admin']
+      ['beranda','pemerintahan','kependudukan','kegiatan','galeri','anggaran','bantuan','modul','surat','cek_surat','aduan','usulan','admin']
         .forEach((v) => document.getElementById('view-' + v).classList.add('hidden'));
-      if (['perpustakaan','lembaga','lapak','produk_hukum','idm_sdgs'].includes(key)) {
+      if (['perpustakaan','lembaga','lapak','produk_hukum','idm_sdgs','bumdes','kdmp'].includes(key)) {
         document.getElementById('view-modul').classList.remove('hidden');
         renderModul(key);
       } else {
         document.getElementById('view-' + key).classList.remove('hidden');
         if (key === 'kependudukan') renderKependudukan();
         if (key === 'anggaran') loadAnggaranBundle();
+        if (key === 'aduan') renderAduanPublic();
+        if (key === 'usulan') renderUsulanPublic();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1972,7 +2129,7 @@
     function closeLapakModal() { const m = document.getElementById('lapakModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
     async function renderModul(key) {
-      const titles = { perpustakaan: 'Perpustakaan Desa', lembaga: 'Lembaga Desa', lapak: 'Lapak Desa', produk_hukum: 'Produk Hukum Desa', idm_sdgs: 'IDM & SDGs Desa' };
+      const titles = { perpustakaan: 'Perpustakaan Desa', lembaga: 'Lembaga Desa', lapak: 'Lapak Desa', produk_hukum: 'Produk Hukum Desa', idm_sdgs: 'IDM & SDGs Desa', bumdes: 'BUMDes Desa', kdmp: 'KDMP (Koperasi Desa Merah Putih)' };
       document.getElementById('modulHeading').textContent = titles[key] || key.toUpperCase();
       const cartBtn = document.getElementById('btnOpenCartModul');
       if (cartBtn) { cartBtn.classList.toggle('hidden', key !== 'lapak'); cartBtn.classList.toggle('flex', key === 'lapak'); }
@@ -2004,6 +2161,10 @@
       }
       if (key === 'idm_sdgs') {
         box.innerHTML = rows.map((r) => `<article class="p-4 rounded-2xl border bg-slate-50 space-y-2 text-xs"><div class="font-bold text-sm text-theme">IDM</div><div><strong>Keterangan:</strong> ${r.idm_keterangan || '-'}</div><div><strong>Kesimpulan:</strong> ${r.idm_kesimpulan || '-'}</div><div class="font-bold text-sm text-theme pt-2">SDGs</div><div><strong>Keterangan:</strong> ${r.sdgs_keterangan || '-'}</div><div><strong>Kesimpulan:</strong> ${r.sdgs_kesimpulan || '-'}</div></article>`).join('');
+      }
+      if (key === 'bumdes' || key === 'kdmp') {
+        const label = key === 'bumdes' ? 'Unit BUMDes' : 'Program KDMP';
+        box.innerHTML = rows.map((r) => `<article class="card-elevated rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col shadow-sm"><div class="relative overflow-hidden bg-slate-100 border-b border-slate-100"><div style="${ratioStyle(r.aspect_ratio || '4/3')}" class="w-full flex items-center justify-center">${r.foto_url ? imgTag(r.foto_url, 'w-full h-full object-cover', r.nama || '', r.aspect_ratio || '4/3') : ''}<span class="${r.foto_url ? 'hidden' : ''} text-xs text-slate-400">Belum ada foto</span></div><span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900/75 text-white backdrop-blur-sm">${r.status || r.periode || label}</span></div><div class="p-5 flex-1 flex flex-col justify-between gap-3"><div class="space-y-1.5"><div class="text-[11px] uppercase tracking-wider font-bold text-theme">${label}</div><h3 class="text-base font-bold text-slate-900 leading-snug">${r.nama || '-'}</h3><div class="text-xs text-slate-500">${r.direktur || r.ketua || r.kontak || ''}</div><p class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">${r.deskripsi || ''}</p></div></div></article>`).join('');
       }
     }
 
@@ -2074,7 +2235,8 @@
       ['bg','Background & Logo'],['pemerintahan','Pemerintahan'],['kependudukan','Kependudukan'],
       ['kegiatan','Kegiatan & Galeri'],['anggaran','Anggaran'],['pembangunan','Pembangunan'],['bantuan','Bantuan'],
       ['perpustakaan','Perpustakaan'],['lembaga','Lembaga'],['lapak','Lapak'],
-      ['produk_hukum','Produk Hukum'],['idm_sdgs','IDM & SDGs'],['surat','Verifikasi Surat']
+      ['produk_hukum','Produk Hukum'],['idm_sdgs','IDM & SDGs'],['bumdes','BUMDes'],['kdmp','KDMP'],
+      ['aduan_usulan','Aduan & Usulan'],['ppid','PPID'],['surat','Verifikasi Surat']
     ];
     document.getElementById('adminTabs').innerHTML = ADMIN_TABS.map(([k,l],i) => `<button type="button" data-at="${k}" class="px-3 py-1.5 rounded-xl cursor-pointer ${i===0?'bg-theme text-white font-semibold':'bg-slate-100'}">${l}</button>`).join('');
     document.querySelectorAll('#adminTabs button').forEach((b) => b.onclick = () => {
@@ -2226,7 +2388,14 @@
       adminLembagaList.innerHTML = MODUL_CACHE.lembaga.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama || '-'}</strong></div><button type="button" onclick="delModulItem('lembaga','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
       adminLapakList.innerHTML = MODUL_CACHE.lapak.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama_produk || '-'}</strong></div><button type="button" onclick="delModulItem('lapak','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
       adminHukumList.innerHTML = MODUL_CACHE.produk_hukum.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama_produk || '-'}</strong></div><button type="button" onclick="delModulItem('produk_hukum','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
-      adminIdmList.innerHTML = MODUL_CACHE.idm_sdgs.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>IDM &amp; SDGs</strong></div><button type="button" onclick="delModulItem('idm_sdgs','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
+      adminIdmList.innerHTML = MODUL_CACHE.idm_sdgs.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>IDM &amp;
+      adminBumdesList.innerHTML = (MODUL_CACHE.bumdes || []).map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama || '-'}</strong></div><button type="button" onclick="delModulItem('bumdes','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
+      adminKdmpList.innerHTML = (MODUL_CACHE.kdmp || []).map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama || '-'}</strong></div><button type="button" onclick="delModulItem('kdmp','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
+      const aduanAll = [...(MODUL_CACHE.aduan || []), ...readLocalList(ADUAN_CACHE_KEY)];
+      adminAduanList.innerHTML = aduanAll.map((r) => `<div class="p-3 text-xs"><strong>${r.nama || '-'}</strong> • ${r.kategori || ''} • ${r.isi || ''}</div>`).join('') || '<div class="p-3 text-xs text-slate-400">Kosong.</div>';
+      const usulanAll = [...(MODUL_CACHE.usulan || []), ...readLocalList(USULAN_CACHE_KEY)];
+      adminUsulanList.innerHTML = usulanAll.map((r) => `<div class="p-3 text-xs"><strong>${r.nama || '-'}</strong> • ${r.bidang || ''} • ${r.isi || ''}</div>`).join('') || '<div class="p-3 text-xs text-slate-400">Kosong.</div>';
+      renderPpidAdminList(); SDGs</strong></div><button type="button" onclick="delModulItem('idm_sdgs','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
     }
     async function delModulItem(menu, id) { await delItem(menu, id); await loadAllModulAdmin(); }
 
@@ -2427,6 +2596,179 @@
       document.getElementById('strPeriode').value = '';
       renderPemerintahanSubViews();
       toast('Data BPD/RW/RT ditambahkan.');
+    };
+
+
+    const ADUAN_CACHE_KEY = 'sid_aduan_v1_cache';
+    const USULAN_CACHE_KEY = 'sid_usulan_v1_cache';
+    const PPID_CACHE_KEY = 'sid_ppid_v1_cache';
+
+    function readLocalList(key) {
+      try { const a = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function writeLocalList(key, list) {
+      try { localStorage.setItem(key, JSON.stringify(list.slice(0, 100))); } catch (e) {}
+    }
+
+    function kirimWaLaporan(jenis) {
+      const namaDesa = S.data?.profil?.nama_desa || 'KONOHA';
+      if (jenis === 'aduan') {
+        const nama = document.getElementById('aduanNama').value.trim() || '-';
+        const kat = document.getElementById('aduanKategori').value;
+        const lok = document.getElementById('aduanLokasi').value.trim() || '-';
+        const isi = document.getElementById('aduanIsi').value.trim() || '-';
+        const txt = `Halo Admin Desa ${namaDesa}, saya ingin menyampaikan ADUAN WARGA:\n- Nama: ${nama}\n- Kategori: ${kat}\n- Lokasi: ${lok}\n- Uraian: ${isi}`;
+        window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+      } else {
+        const nama = document.getElementById('usulanNama').value.trim() || '-';
+        const bid = document.getElementById('usulanBidang').value;
+        const lok = document.getElementById('usulanLokasi').value.trim() || '-';
+        const isi = document.getElementById('usulanIsi').value.trim() || '-';
+        const txt = `Halo Admin Desa ${namaDesa}, saya ingin menyampaikan USULAN WARGA:\n- Pengusul: ${nama}\n- Bidang: ${bid}\n- Lokasi: ${lok}\n- Rincian: ${isi}`;
+        window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+      }
+    }
+
+    async function renderAduanPublic() {
+      let rows = [];
+      try { rows = await getApi('action=listMenuItems&menu=aduan'); } catch (e) { rows = []; }
+      const localRows = readLocalList(ADUAN_CACHE_KEY);
+      const merged = [...(Array.isArray(rows) ? rows : []), ...localRows];
+      MODUL_CACHE.aduan = merged;
+      const box = document.getElementById('aduanListGrid');
+      if (!box) return;
+      box.innerHTML = merged.length ? merged.map((r) => `
+        <div class="p-3.5 rounded-xl border bg-slate-50 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-900">${r.nama || 'Warga'}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">${r.kategori || 'Aduan'}</span>
+          </div>
+          <div class="text-slate-500">Lokasi: ${r.lokasi || '-'} • Status: <strong class="text-theme">${r.status || 'Diterima'}</strong></div>
+          <p class="text-slate-700 whitespace-pre-line">${r.isi || ''}</p>
+        </div>`).join('') : '<div class="text-slate-400">Belum ada aduan publik.</div>';
+    }
+
+    async function renderUsulanPublic() {
+      let rows = [];
+      try { rows = await getApi('action=listMenuItems&menu=usulan'); } catch (e) { rows = []; }
+      const localRows = readLocalList(USULAN_CACHE_KEY);
+      const merged = [...(Array.isArray(rows) ? rows : []), ...localRows];
+      MODUL_CACHE.usulan = merged;
+      const box = document.getElementById('usulanListGrid');
+      if (!box) return;
+      box.innerHTML = merged.length ? merged.map((r) => `
+        <div class="p-3.5 rounded-xl border bg-slate-50 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-900">${r.nama || 'Warga'}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold">${r.bidang || 'Usulan'}</span>
+          </div>
+          <div class="text-slate-500">Lokasi: ${r.lokasi || '-'} • Status: <strong class="text-theme">${r.status || 'Dipertimbangkan'}</strong></div>
+          <p class="text-slate-700 whitespace-pre-line">${r.isi || ''}</p>
+        </div>`).join('') : '<div class="text-slate-400">Belum ada usulan warga.</div>';
+    }
+
+    document.getElementById('formAduan').onsubmit = async (e) => {
+      e.preventDefault();
+      const foto = await toBase64(document.getElementById('aduanFoto').files[0]);
+      const payload = {
+        id: 'ADU_' + Date.now(),
+        nama: document.getElementById('aduanNama').value.trim(),
+        nik: document.getElementById('aduanNik').value.trim(),
+        kategori: document.getElementById('aduanKategori').value,
+        lokasi: document.getElementById('aduanLokasi').value.trim(),
+        isi: document.getElementById('aduanIsi').value.trim(),
+        status: 'Diterima',
+        tanggal: new Date().toISOString().slice(0, 10)
+      };
+      try {
+        await postApi({ action: 'saveMenuItem', menu: 'aduan', payload, files: { foto_base64: foto } });
+      } catch (err) {
+        const list = readLocalList(ADUAN_CACHE_KEY);
+        list.unshift(payload);
+        writeLocalList(ADUAN_CACHE_KEY, list);
+      }
+      document.getElementById('formAduan').reset();
+      document.getElementById('aduanStatusMsg').textContent = `Aduan terkirim (Kode: ${payload.id}).`;
+      toast('Aduan warga berhasil dikirim.');
+      renderAduanPublic();
+    };
+
+    document.getElementById('formUsulan').onsubmit = async (e) => {
+      e.preventDefault();
+      const foto = await toBase64(document.getElementById('usulanFoto').files[0]);
+      const payload = {
+        id: 'USL_' + Date.now(),
+        nama: document.getElementById('usulanNama').value.trim(),
+        kontak: document.getElementById('usulanKontak').value.trim(),
+        bidang: document.getElementById('usulanBidang').value,
+        lokasi: document.getElementById('usulanLokasi').value.trim(),
+        isi: document.getElementById('usulanIsi').value.trim(),
+        status: 'Dipertimbangkan',
+        tanggal: new Date().toISOString().slice(0, 10)
+      };
+      try {
+        await postApi({ action: 'saveMenuItem', menu: 'usulan', payload, files: { foto_base64: foto } });
+      } catch (err) {
+        const list = readLocalList(USULAN_CACHE_KEY);
+        list.unshift(payload);
+        writeLocalList(USULAN_CACHE_KEY, list);
+      }
+      document.getElementById('formUsulan').reset();
+      document.getElementById('usulanStatusMsg').textContent = `Usulan terkirim (Kode: ${payload.id}).`;
+      toast('Usulan warga berhasil dikirim.');
+      renderUsulanPublic();
+    };
+
+    btnResetBumdes.onclick = () => [bumdesId,bumdesNama,bumdesDirektur,bumdesKontak,bumdesDeskripsi,bumdesFoto].forEach((x) => x.value = '');
+    btnResetKdmp.onclick = () => [kdmpId,kdmpNama,kdmpKetua,kdmpStatus,kdmpDeskripsi,kdmpFoto].forEach((x) => x.value = '');
+
+    btnSaveBumdes.onclick = async () => {
+      try {
+        await postApi({
+          action: 'saveMenuItem', menu: 'bumdes', role: S.role, pin: S.pin,
+          payload: { id: bumdesId.value.trim(), nama: bumdesNama.value.trim(), direktur: bumdesDirektur.value.trim(), kontak: bumdesKontak.value.trim(), deskripsi: bumdesDeskripsi.value.trim() },
+          files: { foto_base64: await toBase64(bumdesFoto.files[0]) }
+        });
+        btnResetBumdes.click(); await loadAllModulAdmin(); toast('BUMDes tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+
+    btnSaveKdmp.onclick = async () => {
+      try {
+        await postApi({
+          action: 'saveMenuItem', menu: 'kdmp', role: S.role, pin: S.pin,
+          payload: { id: kdmpId.value.trim(), nama: kdmpNama.value.trim(), ketua: kdmpKetua.value.trim(), status: kdmpStatus.value.trim(), deskripsi: kdmpDeskripsi.value.trim() },
+          files: { foto_base64: await toBase64(kdmpFoto.files[0]) }
+        });
+        btnResetKdmp.click(); await loadAllModulAdmin(); toast('KDMP tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+
+    function renderPpidAdminList() {
+      const rows = readLocalList(PPID_CACHE_KEY);
+      const box = document.getElementById('adminPpidList');
+      if (!box) return;
+      box.innerHTML = rows.length ? rows.map((r, i) => `<div class="p-3 flex justify-between items-center text-xs"><div><strong>[${r.kategori}]</strong> ${r.judul} ${r.link ? `<a href="${r.link}" target="_blank" class="text-theme underline ml-1">Link</a>` : ''}</div><button type="button" onclick="delPpid(${i})" class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button></div>`).join('') : '<div class="p-3 text-xs text-slate-400">Belum ada arsip PPID.</div>';
+    }
+    function delPpid(i) { const rows = readLocalList(PPID_CACHE_KEY); rows.splice(i, 1); writeLocalList(PPID_CACHE_KEY, rows); renderPpidAdminList(); toast('Arsip PPID dihapus.'); }
+
+    document.getElementById('btnSavePpid').onclick = async () => {
+      const judul = document.getElementById('ppidJudul').value.trim();
+      if (!judul) return toast('Judul PPID wajib diisi.');
+      const payload = {
+        id: 'PPID_' + Date.now(),
+        judul,
+        kategori: document.getElementById('ppidKategori').value,
+        link: document.getElementById('ppidLink').value.trim(),
+        ringkasan: document.getElementById('ppidRingkasan').value.trim()
+      };
+      try { await postApi({ action: 'saveMenuItem', menu: 'ppid', role: S.role, pin: S.pin, payload }); } catch (e) {}
+      const rows = readLocalList(PPID_CACHE_KEY);
+      rows.unshift(payload);
+      writeLocalList(PPID_CACHE_KEY, rows);
+      ['ppidJudul','ppidLink','ppidRingkasan'].forEach(id => document.getElementById(id).value = '');
+      renderPpidAdminList();
+      toast('Arsip PPID tersimpan.');
     };
 
     loadAll();
