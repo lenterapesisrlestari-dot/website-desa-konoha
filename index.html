@@ -12,6 +12,9 @@
       --theme-primary: #065f46;
       --theme-primary-dark: #064e3b;
       --theme-accent: #f59e0b;
+      --theme-surface: #f1f5f9;
+      --theme-card-tint: #ecfdf5;
+      --theme-footer-bg: #0f172a;
     }
     .bg-theme { background-color: var(--theme-primary); }
     .bg-theme-dark { background-color: var(--theme-primary-dark); }
@@ -102,9 +105,17 @@
       border-left: 3px solid var(--theme-primary);
     }
 
+
+    .bg-theme {
+      background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-primary-dark) 100%);
+    }
+    .surface-tint {
+      background-color: var(--theme-card-tint);
+    }
+
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body style="background-color: var(--theme-surface);" class="text-slate-800 min-h-screen flex flex-col">
 
   <!-- Toast -->
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
@@ -129,13 +140,7 @@
           <span>Keranjang</span>
           <span id="headerCartBadge" class="px-1.5 py-0.5 rounded-full bg-theme-accent text-slate-950 font-extrabold">0</span>
         </button>
-        <select id="themeSwitcher" class="bg-white/15 text-white text-xs rounded-lg px-2.5 py-1.5 border border-white/25 cursor-pointer">
-          <option value="emerald" class="text-slate-900">Hijau Desa</option>
-          <option value="ocean" class="text-slate-900">Biru Pesisir</option>
-          <option value="royal" class="text-slate-900">Biru Tua</option>
-          <option value="sunset" class="text-slate-900">Senja Hangat</option>
-          <option value="slate" class="text-slate-900">Abu Modern</option>
-        </select>
+
       </div>
     </div>
   </header>
@@ -705,17 +710,46 @@
         <div id="adminTabs" class="segmented-tabs" role="tablist" aria-label="Kategori Panel Admin"></div>
 
         <!-- 1. Background, Logo & Teks Berjalan -->
-        <div data-panel="bg" class="admin-p space-y-3">
-          <h3 class="font-bold">Logo Desa, Background Portal, Teks Berjalan &amp; Tema</h3>
+        <div data-panel="bg" class="admin-p space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold">Logo Desa, Background Portal, Teks Berjalan &amp; Palet Warna (Khusus Admin)</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-theme border border-emerald-200">Kontrol Warna Admin</span>
+          </div>
+
+          <div class="p-4 rounded-2xl border bg-slate-50 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Rekomendasi Palet Warna Desa</div>
+            <div id="colorPresetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs"></div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border text-xs font-semibold">
+                <span>Warna Utama</span>
+                <input id="customPrimary" type="color" value="#065f46" class="w-8 h-7 rounded cursor-pointer border-0 bg-transparent" />
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border text-xs font-semibold">
+                <span>Aksen</span>
+                <input id="customAccent" type="color" value="#f59e0b" class="w-8 h-7 rounded cursor-pointer border-0 bg-transparent" />
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border text-xs font-semibold">
+                <span>Latar Portal</span>
+                <input id="customSurface" type="color" value="#f1f5f9" class="w-8 h-7 rounded cursor-pointer border-0 bg-transparent" />
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border text-xs font-semibold">
+                <span>Footer Gelap</span>
+                <input id="customFooter" type="color" value="#0f172a" class="w-8 h-7 rounded cursor-pointer border-0 bg-transparent" />
+              </label>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input id="bgJudul" placeholder="Judul Portal" class="border rounded-xl px-3 py-2 text-sm" />
             <input id="bgTeks" placeholder="Teks Berjalan" class="border rounded-xl px-3 py-2 text-sm" />
             <select id="bgTema" class="border rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="emerald">Hijau Desa</option>
-              <option value="ocean">Biru Pesisir</option>
-              <option value="royal">Biru Tua</option>
-              <option value="sunset">Senja Hangat</option>
-              <option value="slate">Abu Modern</option>
+              <option value="emerald">Hijau Desa (Rekomendasi)</option>
+              <option value="ocean">Biru Pesisir (Rekomendasi)</option>
+              <option value="royal">Biru Tua (Rekomendasi)</option>
+              <option value="sunset">Senja Hangat (Rekomendasi)</option>
+              <option value="slate">Abu Modern (Rekomendasi)</option>
+              <option value="custom">Kustom Sendiri</option>
             </select>
             <select id="bgRatio" class="border rounded-xl px-3 py-2 text-sm bg-white">
               <option value="16/9">Rasio Hero 16:9</option>
@@ -1218,7 +1252,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="no-print mt-10 bg-slate-900 text-slate-200 border-t-4 border-theme">
+  <footer style="background-color: var(--theme-footer-bg);" class="no-print mt-10 text-slate-200 border-t-4 border-theme">
     <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
       <div class="md:col-span-7 space-y-1.5">
         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-amber-300">
@@ -1264,11 +1298,11 @@
     const ADMIN_WA = '6282122935162';
     const PENDUDUK_CACHE_KEY = 'sid_penduduk_v5_3_cache';
     const THEMES = {
-      emerald: { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b' },
-      ocean:   { primary: '#075985', dark: '#0c4a6e', accent: '#38bdf8' },
-      royal:   { primary: '#1e3a8a', dark: '#172554', accent: '#facc15' },
-      sunset:  { primary: '#9a3412', dark: '#7c2d12', accent: '#fbbf24' },
-      slate:   { primary: '#1e293b', dark: '#0f172a', accent: '#10b981' }
+      emerald: { label: 'Hijau Desa', desc: 'Segar & resmi', primary: '#065f46', dark: '#064e3b', accent: '#f59e0b', surface: '#eef6f3', tint: '#d1fae5', footer: '#062e23' },
+      ocean:   { label: 'Biru Pesisir', desc: 'Tenang & modern', primary: '#075985', dark: '#0c4a6e', accent: '#38bdf8', surface: '#eef5f9', tint: '#e0f2fe', footer: '#082f49' },
+      royal:   { label: 'Biru Tua', desc: 'Wibawa & kontras', primary: '#1e3a8a', dark: '#172554', accent: '#facc15', surface: '#eef2ff', tint: '#e0e7ff', footer: '#0f172a' },
+      sunset:  { label: 'Senja Hangat', desc: 'Ramah & berenergi', primary: '#9a3412', dark: '#7c2d12', accent: '#fbbf24', surface: '#fdf4ee', tint: '#ffedd5', footer: '#29150d' },
+      slate:   { label: 'Abu Modern', desc: 'Netral & bersih', primary: '#1e293b', dark: '#0f172a', accent: '#10b981', surface: '#f1f5f9', tint: '#e2e8f0', footer: '#0f172a' }
     };
 
     const MENUS = [
@@ -1565,14 +1599,64 @@
       else toast(text);
     }
 
-    function applyTheme(key) {
-      const t = THEMES[key] || THEMES.emerald;
-      document.documentElement.style.setProperty('--theme-primary', t.primary);
-      document.documentElement.style.setProperty('--theme-primary-dark', t.dark);
-      document.documentElement.style.setProperty('--theme-accent', t.accent);
-      document.getElementById('themeSwitcher').value = THEMES[key] ? key : 'emerald';
-      document.getElementById('bgTema').value = THEMES[key] ? key : 'emerald';
+    const CUSTOM_THEME_KEY = 'sid_custom_theme_v1';
+    function getSavedCustomTheme() {
+      try {
+        return { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b', surface: '#eef6f3', tint: '#d1fae5', footer: '#062e23', ...JSON.parse(localStorage.getItem(CUSTOM_THEME_KEY) || '{}') };
+      } catch (e) {
+        return { primary: '#065f46', dark: '#064e3b', accent: '#f59e0b', surface: '#eef6f3', tint: '#d1fae5', footer: '#062e23' };
+      }
     }
+    function applyTheme(key, customOverride = null) {
+      const isCustom = key === 'custom' || Boolean(customOverride);
+      const t = isCustom ? (customOverride || getSavedCustomTheme()) : (THEMES[key] || THEMES.emerald);
+      const root = document.documentElement.style;
+      root.setProperty('--theme-primary', t.primary);
+      root.setProperty('--theme-primary-dark', t.dark || t.primary);
+      root.setProperty('--theme-accent', t.accent);
+      root.setProperty('--theme-surface', t.surface || '#f1f5f9');
+      root.setProperty('--theme-card-tint', t.tint || '#ecfdf5');
+      root.setProperty('--theme-footer-bg', t.footer || '#0f172a');
+
+      const sel = document.getElementById('bgTema');
+      if (sel) sel.value = isCustom ? 'custom' : (THEMES[key] ? key : 'emerald');
+      const cp = document.getElementById('customPrimary'); if (cp) cp.value = t.primary;
+      const ca = document.getElementById('customAccent'); if (ca) ca.value = t.accent;
+      const cs = document.getElementById('customSurface'); if (cs) cs.value = t.surface || '#f1f5f9';
+      const cf = document.getElementById('customFooter'); if (cf) cf.value = t.footer || '#0f172a';
+      renderColorPresetGrid(isCustom ? 'custom' : key);
+    }
+    function renderColorPresetGrid(activeKey = 'emerald') {
+      const grid = document.getElementById('colorPresetGrid');
+      if (!grid) return;
+      grid.innerHTML = Object.entries(THEMES).map(([k, t]) => {
+        const isAct = k === activeKey;
+        return `<button type="button" onclick="applyTheme('${k}')" class="p-2.5 rounded-xl border text-left transition cursor-pointer ${isAct ? 'border-slate-900 bg-white ring-2 ring-emerald-600/30' : 'border-slate-200 bg-white hover:border-slate-400'}">
+          <div class="flex items-center gap-1.5 mb-1.5">
+            <span class="w-4 h-4 rounded-full border" style="background:${t.primary}"></span>
+            <span class="w-4 h-4 rounded-full border" style="background:${t.accent}"></span>
+            <span class="w-4 h-4 rounded-full border" style="background:${t.surface}"></span>
+          </div>
+          <div class="font-bold text-slate-900">${t.label}</div>
+          <div class="text-[10px] text-slate-500">${t.desc}</div>
+        </button>`;
+      }).join('');
+    }
+    function syncCustomColorPickers() {
+      const primary = document.getElementById('customPrimary')?.value || '#065f46';
+      const accent = document.getElementById('customAccent')?.value || '#f59e0b';
+      const surface = document.getElementById('customSurface')?.value || '#f1f5f9';
+      const footer = document.getElementById('customFooter')?.value || '#0f172a';
+      const customObj = { primary, dark: primary, accent, surface, tint: surface, footer };
+      try { localStorage.setItem(CUSTOM_THEME_KEY, JSON.stringify(customObj)); } catch (e) {}
+      applyTheme('custom', customObj);
+    }
+    ['customPrimary','customAccent','customSurface','customFooter'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', syncCustomColorPickers);
+    });
+    const bgTemaEl = document.getElementById('bgTema');
+    if (bgTemaEl) bgTemaEl.addEventListener('change', (e) => applyTheme(e.target.value));
 
     function openMenu() { document.getElementById('sideDrawer').classList.add('is-open'); document.getElementById('drawerBg').classList.remove('hidden'); }
     function closeMenu() { document.getElementById('sideDrawer').classList.remove('is-open'); document.getElementById('drawerBg').classList.add('hidden'); }
@@ -2773,7 +2857,6 @@
     document.getElementById('lapakModal').onclick = (e) => { if (e.target.id === 'lapakModal') closeLapakModal(); };
     document.getElementById('pdfModal').onclick = (e) => { if (e.target.id === 'pdfModal') closePdfModal(); };
     document.getElementById('reviewSuratModal').onclick = (e) => { if (e.target.id === 'reviewSuratModal') closeReviewSuratModal(); };
-    document.getElementById('themeSwitcher').onchange = (e) => applyTheme(e.target.value);
     document.getElementById('btnMenu').onclick = openMenu;
     document.getElementById('btnCloseMenu').onclick = closeMenu;
     document.getElementById('drawerBg').onclick = closeMenu;
