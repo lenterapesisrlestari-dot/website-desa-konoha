@@ -1053,7 +1053,19 @@
 
         <!-- Aduan & Usulan Admin -->
         <div data-panel="aduan_usulan" class="admin-p hidden space-y-4">
-          <h3 class="font-bold">Moderasi Aduan &amp; Usulan Warga</h3>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+            <h3 class="font-bold">Moderasi Aduan &amp; Usulan Warga</h3>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border bg-slate-50 cursor-pointer font-semibold">
+                <input id="toggleMenuAduan" type="checkbox" class="rounded accent-emerald-700" onchange="setMenuFlag('aduan', this.checked)" />
+                <span>Menu Aduan Warga Aktif</span>
+              </label>
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border bg-slate-50 cursor-pointer font-semibold">
+                <input id="toggleMenuUsulan" type="checkbox" class="rounded accent-emerald-700" onchange="setMenuFlag('usulan', this.checked)" />
+                <span>Menu Usulan Aktif</span>
+              </label>
+            </div>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
               <div class="text-xs font-bold uppercase text-slate-600">Daftar Aduan Warga</div>
@@ -1409,6 +1421,11 @@
 
     function nav(key) {
       closeMenu(); closeCart();
+      const flags = getMenuFlags();
+      if ((key === 'aduan' && !flags.aduan) || (key === 'usulan' && !flags.usulan)) {
+        toast('Menu tersebut sedang dinonaktifkan oleh Admin Desa.');
+        key = 'beranda';
+      }
       ['beranda','pemerintahan','kependudukan','kegiatan','galeri','anggaran','bantuan','modul','surat','cek_surat','aduan','usulan','admin']
         .forEach((v) => document.getElementById('view-' + v).classList.add('hidden'));
       if (['perpustakaan','lembaga','lapak','produk_hukum','idm_sdgs','bumdes','kdmp'].includes(key)) {
@@ -1652,9 +1669,7 @@
       }
       document.getElementById('angBannerTitle').textContent = p.anggaran_banner_judul || 'APBDes Per Bidang Desa Konoha';
 
-      document.getElementById('drawerList').innerHTML = MENUS.map(([k, l]) =>
-        `<button type="button" onclick="nav('${k}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 font-medium cursor-pointer">${l}</button>`
-      ).join('');
+      renderDrawerMenus();
 
       renderPegawai(); renderKependudukan(); renderKegiatan(); renderGaleri(); renderAnggaran(); renderPembangunan(); renderBantuan(); initSurat();
       fillPendudukAdminForm();
@@ -2602,6 +2617,42 @@
     const ADUAN_CACHE_KEY = 'sid_aduan_v1_cache';
     const USULAN_CACHE_KEY = 'sid_usulan_v1_cache';
     const PPID_CACHE_KEY = 'sid_ppid_v1_cache';
+    const MENU_FLAGS_KEY = 'sid_menu_flags_v1_cache';
+    const DEFAULT_MENU_FLAGS = { aduan: true, usulan: true };
+
+    function getMenuFlags() {
+      const p = S.data?.profil || {};
+      let cached = {};
+      try { cached = JSON.parse(localStorage.getItem(MENU_FLAGS_KEY) || '{}'); } catch (e) {}
+      const parseFlag = (val, fallback) => {
+        if (val === undefined || val === null || val === '') return fallback;
+        if (typeof val === 'boolean') return val;
+        const s = String(val).toLowerCase().trim();
+        if (['false', '0', 'off', 'nonaktif', 'non-aktif', 'disabled'].includes(s)) return false;
+        if (['true', '1', 'on', 'aktif', 'enabled'].includes(s)) return true;
+        return fallback;
+      };
+      return {
+        aduan: parseFlag(p.menu_aduan_aktif, parseFlag(cached.aduan, DEFAULT_MENU_FLAGS.aduan)),
+        usulan: parseFlag(p.menu_usulan_aktif, parseFlag(cached.usulan, DEFAULT_MENU_FLAGS.usulan))
+      };
+    }
+
+    function renderDrawerMenus() {
+      const flags = getMenuFlags();
+      const visibleMenus = MENUS.filter(([k]) => {
+        if (k === 'aduan') return flags.aduan;
+        if (k === 'usulan') return flags.usulan;
+        return true;
+      });
+      document.getElementById('drawerList').innerHTML = visibleMenus.map(([k, l]) =>
+        `<button type="button" onclick="nav('${k}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 font-medium cursor-pointer">${l}</button>`
+      ).join('');
+      const cbA = document.getElementById('toggleMenuAduan');
+      const cbU = document.getElementById('toggleMenuUsulan');
+      if (cbA) cbA.checked = flags.aduan;
+      if (cbU) cbU.checked = flags.usulan;
+    }
 
     function readLocalList(key) {
       try { const a = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
@@ -2770,6 +2821,31 @@
       renderPpidAdminList();
       toast('Arsip PPID tersimpan.');
     };
+
+    async function setMenuFlag(menuKey, active) {
+      const flags = getMenuFlags();
+      flags[menuKey] = Boolean(active);
+      try { localStorage.setItem(MENU_FLAGS_KEY, JSON.stringify(flags)); } catch (e) {}
+      S.data.profil = {
+        ...(S.data.profil || {}),
+        menu_aduan_aktif: flags.aduan,
+        menu_usulan_aktif: flags.usulan
+      };
+      renderDrawerMenus();
+      try {
+        await postApi({
+          action: 'saveProfil',
+          role: S.role,
+          pin: S.pin,
+          payload: {
+            menu_aduan_aktif: flags.aduan,
+            menu_usulan_aktif: flags.usulan
+          }
+        });
+      } catch (e) {}
+      const label = menuKey === 'aduan' ? 'Aduan Warga' : 'Usulan';
+      toast(`Menu ${label} ${active ? 'diaktifkan' : 'dinonaktifkan'}.`);
+    }
 
     loadAll();
   
