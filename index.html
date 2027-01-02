@@ -289,10 +289,47 @@
     </section>
 
     <!-- PEMERINTAHAN -->
-    <section id="view-pemerintahan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-4">
-      <h2 class="text-xl font-bold">Pemerintahan Desa Konoha</h2>
-      <p class="text-xs text-slate-500">Kepala Desa, Sekdes, hingga Kepala Dusun.</p>
-      <div id="pegawaiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <section id="view-pemerintahan" class="hidden bg-white p-6 rounded-2xl border shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+        <div>
+          <h2 class="text-xl font-bold">Pemerintahan Desa Konoha</h2>
+          <p class="text-xs text-slate-500">Profil kelembagaan, perangkat desa, visi misi, tupoksi, serta struktur BPD, RW, dan RT.</p>
+        </div>
+        <div id="pemSubMenu" class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" data-pem-tab="perangkat" onclick="setPemerintahanTab('perangkat')" class="px-3 py-1.5 rounded-xl bg-theme text-white font-semibold cursor-pointer">Perangkat Desa</button>
+          <button type="button" data-pem-tab="alamat" onclick="setPemerintahanTab('alamat')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">Alamat Kantor</button>
+          <button type="button" data-pem-tab="visimisi" onclick="setPemerintahanTab('visimisi')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">Visi &amp; Misi</button>
+          <button type="button" data-pem-tab="tupoksi" onclick="setPemerintahanTab('tupoksi')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">Tugas &amp; Fungsi</button>
+          <button type="button" data-pem-tab="lembaga" onclick="setPemerintahanTab('lembaga')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">BPD, RW &amp; RT</button>
+        </div>
+      </div>
+
+      <div id="pem-tab-perangkat" class="pem-panel space-y-3">
+        <div id="pegawaiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div id="pem-tab-alamat" class="pem-panel hidden space-y-4">
+        <div id="pemAlamatCard" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"></div>
+      </div>
+
+      <div id="pem-tab-visimisi" class="pem-panel hidden space-y-4">
+        <div id="pemVisiMisiCard" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"></div>
+      </div>
+
+      <div id="pem-tab-tupoksi" class="pem-panel hidden space-y-4">
+        <div id="pemTupoksiList" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"></div>
+      </div>
+
+      <div id="pem-tab-lembaga" class="pem-panel hidden space-y-5">
+        <div class="space-y-2">
+          <h3 class="text-base font-bold text-slate-900">Badan Permusyawaratan Desa (BPD)</h3>
+          <div id="pemBpdGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-base font-bold text-slate-900">Pengurus RW &amp; RT</h3>
+          <div id="pemRwRtGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+      </div>
     </section>
 
     <!-- KEPENDUDUKAN -->
@@ -579,6 +616,38 @@
             <button id="btnResetPegawai" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold cursor-pointer">Reset</button>
           </div>
           <div id="adminPegawaiList" class="divide-y border rounded-xl bg-slate-50"></div>
+
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-3 mt-4">
+            <h4 class="font-bold text-sm">Profil Pemerintahan (Alamat Kantor, Visi Misi &amp; Jam Layanan)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="pemAlamat" placeholder="Alamat Kantor Desa" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+              <input id="pemJamLayanan" placeholder="Jam Layanan (Senin-Jumat 08:00-15:00)" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+              <input id="pemKontak" placeholder="Telepon / Email Resmi Kantor" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+              <input id="pemKodePos" placeholder="Kode Pos &amp; Koordinat / Link Peta" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+              <textarea id="pemVisi" rows="2" placeholder="Visi Desa" class="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2"></textarea>
+              <textarea id="pemMisi" rows="3" placeholder="Misi Desa (pisahkan per baris)" class="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2"></textarea>
+              <textarea id="pemTupoksiJson" rows="3" placeholder="Tugas &amp; Fungsi (format: Jabatan: Uraian per baris)" class="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2"></textarea>
+            </div>
+            <button id="btnSavePemProfil" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">Simpan Profil Pemerintahan</button>
+          </div>
+
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-3">
+            <h4 class="font-bold text-sm">Kelola Struktur BPD, Ketua RW &amp; Ketua RT</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="strKategori" class="border rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="BPD">BPD</option>
+                <option value="RW">Ketua RW</option>
+                <option value="RT">Ketua RT</option>
+              </select>
+              <input id="strNama" placeholder="Nama Pengurus" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+              <input id="strJabatan" placeholder="Jabatan / Wilayah (mis. Ketua BPD / RW 01 / RT 02)" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+              <input id="strPeriode" placeholder="Periode / Kontak" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+            </div>
+            <div class="flex gap-2">
+              <button id="btnSaveStruktur" type="button" class="px-4 py-2 rounded-xl bg-theme text-white text-xs font-semibold cursor-pointer">Tambah / Simpan BPD-RW-RT</button>
+            </div>
+            <div id="adminStrukturList" class="divide-y border rounded-xl bg-white"></div>
+          </div>
         </div>
 
         <!-- Kependudukan Admin -->
@@ -915,7 +984,7 @@
   </footer>
 
   <script>
-    const API = 'https://script.google.com/macros/s/AKfycbz75ZgaVQBRexl5jQZkPDCx3YOtP2pfJvp-blcZAgAKoTrM1BRTgcsMsDoM-B9LC13K/exec';
+    const API = 'https://script.google.com/macros/s/AKfycbxhANcJhT9sFK5LV_f-GPUfK50fi4DpjnEOS7iTloJQz_rbxaY1DG5szntC1TvNJd8F/exec';
     const ADMIN_WA = '6282122935162';
     const PENDUDUK_CACHE_KEY = 'sid_penduduk_v5_3_cache';
     const THEMES = {
@@ -1216,6 +1285,143 @@
       return { ...DEFAULT_PENDUDUK };
     }
 
+    const PEM_CACHE_KEY = 'sid_pemerintahan_v1_cache';
+    const DEFAULT_PEM_META = {
+      alamat: 'Jl. Raya Desa Konoha No. 1, Kec. Konoha, Kab. Konoha',
+      jam_layanan: 'Senin - Jumat: 08.00 - 15.00 WIB',
+      kontak: '0821-2293-5162 • pemdes@konoha.desa.id',
+      kode_pos: '17730',
+      visi: 'Terwujudnya Desa Konoha yang Mandiri, Transparan, Berdaya Saing, dan Sejahtera.',
+      misi: [
+        'Mewujudkan tata kelola pemerintahan desa yang akuntabel, partisipatif, dan melayani.',
+        'Meningkatkan kualitas infrastruktur dasar, konektivitas, dan ketahanan wilayah.',
+        'Mengembangkan ekonomi lokal, UMKM, BUMDes, dan pemberdayaan masyarakat.',
+        'Memperkuat pelayanan administrasi digital serta perlindungan data warga.'
+      ],
+      tupoksi: [
+        { jabatan: 'Kepala Desa', uraian: 'Menyelenggarakan pemerintahan desa, menetapkan Perdes, mengelola APBDes, dan membina ketenteraman warga.' },
+        { jabatan: 'Sekretaris Desa (Sekdes)', uraian: 'Koordinasi administrasi umum, verifikasi berkas surat, pengelolaan arsip, dan dukungan perencanaan.' },
+        { jabatan: 'Kasi & Kaur', uraian: 'Pelaksanaan teknis pemerintahan, kesejahteraan, pelayanan, keuangan, perencanaan, dan tata usaha.' },
+        { jabatan: 'Kepala Dusun (Kadus)', uraian: 'Pembinaan wilayah, pendataan penduduk, mediasi awal, dan penghubung layanan dusun.' }
+      ],
+      struktur: [
+        { kategori: 'BPD', nama: 'H. Ahmad Wijaya', jabatan: 'Ketua BPD', periode: '2024 - 2030' },
+        { kategori: 'BPD', nama: 'Siti Rahmawati', jabatan: 'Wakil Ketua BPD', periode: '2024 - 2030' },
+        { kategori: 'RW', nama: 'Budi Santoso', jabatan: 'Ketua RW 01', periode: 'RW 01 • Dusun Krajan' },
+        { kategori: 'RW', nama: 'Dedi Kurniawan', jabatan: 'Ketua RW 02', periode: 'RW 02 • Dusun Tengah' },
+        { kategori: 'RT', nama: 'Rudi Hartono', jabatan: 'Ketua RT 001 / RW 01', periode: 'RT 001' },
+        { kategori: 'RT', nama: 'Endang Supriatna', jabatan: 'Ketua RT 002 / RW 01', periode: 'RT 002' }
+      ]
+    };
+
+    function getPemMeta() {
+      const p = S.data?.profil || {};
+      let cached = {};
+      try { cached = JSON.parse(localStorage.getItem(PEM_CACHE_KEY) || '{}'); } catch (e) {}
+      const misiRaw = p.misi || cached.misi || DEFAULT_PEM_META.misi;
+      const misi = Array.isArray(misiRaw) ? misiRaw : String(misiRaw).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const tupoksiRaw = p.tupoksi || cached.tupoksi || DEFAULT_PEM_META.tupoksi;
+      const tupoksi = Array.isArray(tupoksiRaw) && tupoksiRaw.length ? tupoksiRaw : DEFAULT_PEM_META.tupoksi;
+      const strukturRaw = S.data?.struktur_lembaga || S.data?.lembaga_struktur || cached.struktur || DEFAULT_PEM_META.struktur;
+      const struktur = Array.isArray(strukturRaw) && strukturRaw.length ? strukturRaw : DEFAULT_PEM_META.struktur;
+      return {
+        alamat: p.alamat || cached.alamat || DEFAULT_PEM_META.alamat,
+        jam_layanan: p.jam_layanan || cached.jam_layanan || DEFAULT_PEM_META.jam_layanan,
+        kontak: p.kontak || p.email || cached.kontak || DEFAULT_PEM_META.kontak,
+        kode_pos: p.kode_pos || cached.kode_pos || DEFAULT_PEM_META.kode_pos,
+        visi: p.visi || cached.visi || DEFAULT_PEM_META.visi,
+        misi,
+        tupoksi,
+        struktur
+      };
+    }
+
+    function setPemerintahanTab(tab) {
+      document.querySelectorAll('#pemSubMenu button').forEach((btn) => {
+        const active = btn.dataset.pemTab === tab;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl bg-theme text-white font-semibold cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer';
+      });
+      document.querySelectorAll('.pem-panel').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById('pem-tab-' + tab);
+      if (target) target.classList.remove('hidden');
+      renderPemerintahanSubViews();
+    }
+
+    function renderPemerintahanSubViews() {
+      const meta = getPemMeta();
+      const alamatEl = document.getElementById('pemAlamatCard');
+      if (alamatEl) {
+        alamatEl.innerHTML = `
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-1.5">
+            <div class="text-xs font-bold uppercase text-theme">Alamat Kantor Desa</div>
+            <div class="font-semibold text-slate-900">${meta.alamat}</div>
+            <div class="text-xs text-slate-600">Kode Pos: ${meta.kode_pos}</div>
+          </div>
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-1.5">
+            <div class="text-xs font-bold uppercase text-theme">Jam Layanan &amp; Kontak</div>
+            <div class="font-semibold text-slate-900">${meta.jam_layanan}</div>
+            <div class="text-xs text-slate-600">${meta.kontak}</div>
+          </div>`;
+      }
+      const vmEl = document.getElementById('pemVisiMisiCard');
+      if (vmEl) {
+        vmEl.innerHTML = `
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+            <div class="text-xs font-bold uppercase text-theme">Visi Desa</div>
+            <p class="font-semibold text-slate-900 leading-relaxed">${meta.visi}</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-2">
+            <div class="text-xs font-bold uppercase text-theme">Misi Desa</div>
+            <ol class="list-decimal list-inside space-y-1 text-slate-700">
+              ${meta.misi.map(m => `<li>${m}</li>`).join('')}
+            </ol>
+          </div>`;
+      }
+      const tupEl = document.getElementById('pemTupoksiList');
+      if (tupEl) {
+        tupEl.innerHTML = meta.tupoksi.map(t => `
+          <div class="p-4 rounded-xl border bg-slate-50 space-y-1">
+            <div class="font-bold text-slate-900">${t.jabatan || '-'}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${t.uraian || ''}</p>
+          </div>`).join('');
+      }
+      const bpd = meta.struktur.filter(x => String(x.kategori || '').toUpperCase() === 'BPD');
+      const rwrt = meta.struktur.filter(x => ['RW', 'RT'].includes(String(x.kategori || '').toUpperCase()));
+      const bpdGrid = document.getElementById('pemBpdGrid');
+      const rwrtGrid = document.getElementById('pemRwRtGrid');
+      const cardStr = (x) => `<div class="p-3.5 rounded-xl border bg-slate-50 space-y-0.5"><div class="font-bold text-sm text-slate-900">${x.nama || '-'}</div><div class="font-semibold text-theme">${x.jabatan || x.kategori || '-'}</div><div class="text-slate-500">${x.periode || ''}</div></div>`;
+      if (bpdGrid) bpdGrid.innerHTML = bpd.length ? bpd.map(cardStr).join('') : '<div class="text-slate-500">Belum ada data BPD.</div>';
+      if (rwrtGrid) rwrtGrid.innerHTML = rwrt.length ? rwrt.map(cardStr).join('') : '<div class="text-slate-500">Belum ada data RW/RT.</div>';
+
+      const admStr = document.getElementById('adminStrukturList');
+      if (admStr) {
+        admStr.innerHTML = meta.struktur.map((x, idx) => `<div class="p-2.5 flex items-center justify-between text-xs"><div><strong>[${x.kategori}]</strong> ${x.nama} — ${x.jabatan} <span class="text-slate-500">(${x.periode || ''})</span></div><button type="button" onclick="delStruktur(${idx})" class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold cursor-pointer">Hapus</button></div>`).join('');
+      }
+    }
+
+    function fillPemAdminForm() {
+      const meta = getPemMeta();
+      const el = (id) => document.getElementById(id);
+      if (el('pemAlamat')) el('pemAlamat').value = meta.alamat;
+      if (el('pemJamLayanan')) el('pemJamLayanan').value = meta.jam_layanan;
+      if (el('pemKontak')) el('pemKontak').value = meta.kontak;
+      if (el('pemKodePos')) el('pemKodePos').value = meta.kode_pos;
+      if (el('pemVisi')) el('pemVisi').value = meta.visi;
+      if (el('pemMisi')) el('pemMisi').value = (meta.misi || []).join('\n');
+      if (el('pemTupoksiJson')) el('pemTupoksiJson').value = (meta.tupoksi || []).map(t => `${t.jabatan}: ${t.uraian}`).join('\n');
+    }
+
+    function delStruktur(idx) {
+      const meta = getPemMeta();
+      meta.struktur.splice(idx, 1);
+      S.data.struktur_lembaga = meta.struktur;
+      try { localStorage.setItem(PEM_CACHE_KEY, JSON.stringify(meta)); } catch (e) {}
+      renderPemerintahanSubViews();
+      toast('Pengurus dihapus.');
+    }
+
     function normalizeDemografi(raw) {
       const cached = loadCachedPenduduk();
       const d = { ...DEFAULT_PENDUDUK, ...cached, ...(raw || {}) };
@@ -1295,6 +1501,8 @@
 
       renderPegawai(); renderKependudukan(); renderKegiatan(); renderGaleri(); renderAnggaran(); renderPembangunan(); renderBantuan(); initSurat();
       fillPendudukAdminForm();
+      fillPemAdminForm();
+      renderPemerintahanSubViews();
       if (S.pin) renderAdminLists();
     }
 
@@ -2175,6 +2383,52 @@
     document.getElementById('drawerBg').onclick = closeMenu;
 
     loadCart();
+    document.getElementById('btnSavePemProfil').onclick = async () => {
+      try {
+        const meta = getPemMeta();
+        const misiLines = document.getElementById('pemMisi').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const tupLines = document.getElementById('pemTupoksiJson').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(line => {
+          const idx = line.indexOf(':');
+          if (idx === -1) return { jabatan: 'Tugas', uraian: line };
+          return { jabatan: line.slice(0, idx).trim(), uraian: line.slice(idx + 1).trim() };
+        });
+        const updated = {
+          ...meta,
+          alamat: document.getElementById('pemAlamat').value.trim() || meta.alamat,
+          jam_layanan: document.getElementById('pemJamLayanan').value.trim() || meta.jam_layanan,
+          kontak: document.getElementById('pemKontak').value.trim() || meta.kontak,
+          kode_pos: document.getElementById('pemKodePos').value.trim() || meta.kode_pos,
+          visi: document.getElementById('pemVisi').value.trim() || meta.visi,
+          misi: misiLines.length ? misiLines : meta.misi,
+          tupoksi: tupLines.length ? tupLines : meta.tupoksi
+        };
+        try {
+          await postApi({ action: 'saveProfil', role: S.role, pin: S.pin, payload: updated });
+        } catch (e) {}
+        S.data.profil = { ...(S.data.profil || {}), ...updated };
+        try { localStorage.setItem(PEM_CACHE_KEY, JSON.stringify(updated)); } catch (e) {}
+        renderPemerintahanSubViews();
+        toast('Profil pemerintahan tersimpan.');
+      } catch (e) { toast(e.message); }
+    };
+
+    document.getElementById('btnSaveStruktur').onclick = () => {
+      const kategori = document.getElementById('strKategori').value;
+      const nama = document.getElementById('strNama').value.trim();
+      const jabatan = document.getElementById('strJabatan').value.trim();
+      const periode = document.getElementById('strPeriode').value.trim();
+      if (!nama) return toast('Nama pengurus wajib diisi.');
+      const meta = getPemMeta();
+      meta.struktur.push({ kategori, nama, jabatan: jabatan || kategori, periode });
+      S.data.struktur_lembaga = meta.struktur;
+      try { localStorage.setItem(PEM_CACHE_KEY, JSON.stringify(meta)); } catch (e) {}
+      document.getElementById('strNama').value = '';
+      document.getElementById('strJabatan').value = '';
+      document.getElementById('strPeriode').value = '';
+      renderPemerintahanSubViews();
+      toast('Data BPD/RW/RT ditambahkan.');
+    };
+
     loadAll();
   
     function openInfografisApbdesModal() {
