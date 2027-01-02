@@ -15,6 +15,9 @@
       --theme-surface: #f1f5f9;
       --theme-card-tint: #ecfdf5;
       --theme-footer-bg: #0f172a;
+      --theme-drawer-bg: linear-gradient(180deg, #eef6f3 0%, #ffffff 42%, #f8fafc 100%);
+      --theme-drawer-border: #cbd5e1;
+      --theme-drawer-hover: #e2e8f0;
     }
     .bg-theme { background-color: var(--theme-primary); }
     .bg-theme-dark { background-color: var(--theme-primary-dark); }
@@ -98,11 +101,34 @@
       color: #ffffff;
       box-shadow: 0 2px 6px -1px rgba(6, 95, 70, 0.35);
     }
+    .drawer-themed {
+      background: var(--theme-drawer-bg);
+      border-right: 1px solid var(--theme-drawer-border);
+    }
+    .drawer-header-themed {
+      background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-primary-dark) 100%);
+      color: #ffffff;
+      border-radius: 0.85rem;
+      padding: 0.75rem 0.85rem;
+      box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.45);
+    }
+    .nav-item-themed {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: all 0.15s ease;
+    }
+    .nav-item-themed:hover {
+      background: var(--theme-card-tint) !important;
+      border-color: var(--theme-primary);
+      transform: translateX(2px);
+    }
     .nav-item-active {
-      background-color: #ecfdf5 !important;
+      background: linear-gradient(90deg, var(--theme-card-tint) 0%, #ffffff 100%) !important;
       color: var(--theme-primary) !important;
       font-weight: 700 !important;
-      border-left: 3px solid var(--theme-primary);
+      border-left: 4px solid var(--theme-primary) !important;
+      border-color: var(--theme-primary);
+      box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.35);
     }
 
 
@@ -136,9 +162,11 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="openCart()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-          <span>Keranjang</span>
-          <span id="headerCartBadge" class="px-1.5 py-0.5 rounded-full bg-theme-accent text-slate-950 font-extrabold">0</span>
+        <button type="button" onclick="openCart()" aria-label="Keranjang Belanja" title="Keranjang Belanja" class="relative px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center justify-center cursor-pointer">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span id="headerCartBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-theme-accent text-slate-950 text-[10px] font-extrabold leading-none">0</span>
         </button>
 
       </div>
@@ -147,12 +175,15 @@
 
   <!-- Drawer Navigasi -->
   <div id="drawerBg" class="no-print fixed inset-0 z-40 bg-black/40 hidden"></div>
-  <aside id="sideDrawer" class="no-print drawer fixed top-0 left-0 bottom-0 z-50 w-72 bg-white shadow-2xl p-4 flex flex-col gap-1 overflow-y-auto">
-    <div class="flex items-center justify-between pb-3 mb-2 border-b">
-      <span class="font-bold text-theme">Menu Desa</span>
-      <button id="btnCloseMenu" type="button" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold cursor-pointer">✕</button>
+  <aside id="sideDrawer" class="no-print drawer drawer-themed fixed top-0 left-0 bottom-0 z-50 w-72 shadow-2xl p-4 flex flex-col gap-2 overflow-y-auto">
+    <div class="drawer-header-themed flex items-center justify-between mb-1">
+      <div>
+        <div class="font-bold text-sm leading-tight">Menu Desa</div>
+        <div class="text-[10px] text-white/80">Navigasi Portal Warga</div>
+      </div>
+      <button id="btnCloseMenu" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">✕</button>
     </div>
-    <div id="drawerList" class="space-y-1 text-sm"></div>
+    <div id="drawerList" class="space-y-1.5 text-sm"></div>
   </aside>
 
   <!-- Drawer Keranjang Lapak -->
@@ -1617,6 +1648,12 @@
       root.setProperty('--theme-surface', t.surface || '#f1f5f9');
       root.setProperty('--theme-card-tint', t.tint || '#ecfdf5');
       root.setProperty('--theme-footer-bg', t.footer || '#0f172a');
+      const surf = t.surface || '#f1f5f9';
+      const tint = t.tint || '#ecfdf5';
+      const prim = t.primary || '#065f46';
+      root.setProperty('--theme-drawer-bg', `linear-gradient(180deg, ${tint} 0%, #ffffff 36%, ${surf} 100%)`);
+      root.setProperty('--theme-drawer-border', prim + '33');
+      root.setProperty('--theme-drawer-hover', tint);
 
       const sel = document.getElementById('bgTema');
       if (sel) sel.value = isCustom ? 'custom' : (THEMES[key] ? key : 'emerald');
@@ -2943,7 +2980,8 @@
       document.getElementById('drawerList').innerHTML = visibleMenus.map(([k, l]) => {
         const ic = MENU_ICONS[k] || '•';
         const isAct = k === ACTIVE_MENU_KEY;
-        return `<button type="button" onclick="nav('${k}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 font-medium cursor-pointer flex items-center justify-between gap-2 ${isAct ? 'nav-item-active' : ''}"><span class="flex items-center gap-2.5"><span>${ic}</span><span>${l}</span></span>${isAct ? '<span class="text-[10px] font-extrabold uppercase text-theme">Aktif</span>' : ''}</button>`;
+        const badgeBg = isAct ? 'background: var(--theme-primary); color: #ffffff;' : 'background: var(--theme-card-tint); color: var(--theme-primary);';
+        return `<button type="button" onclick="nav('${k}')" class="nav-item-themed w-full text-left px-3 py-2 rounded-xl font-medium cursor-pointer flex items-center justify-between gap-2 ${isAct ? 'nav-item-active' : ''}"><span class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0" style="${badgeBg}">${ic}</span><span class="truncate">${l}</span></span>${isAct ? '<span class="text-[10px] font-extrabold uppercase text-theme shrink-0">Aktif</span>' : ''}</button>`;
       }).join('');
       const cbA = document.getElementById('toggleMenuAduan');
       const cbU = document.getElementById('toggleMenuUsulan');
