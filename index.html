@@ -2388,14 +2388,14 @@
       adminLembagaList.innerHTML = MODUL_CACHE.lembaga.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama || '-'}</strong></div><button type="button" onclick="delModulItem('lembaga','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
       adminLapakList.innerHTML = MODUL_CACHE.lapak.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama_produk || '-'}</strong></div><button type="button" onclick="delModulItem('lapak','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
       adminHukumList.innerHTML = MODUL_CACHE.produk_hukum.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama_produk || '-'}</strong></div><button type="button" onclick="delModulItem('produk_hukum','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
-      adminIdmList.innerHTML = MODUL_CACHE.idm_sdgs.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>IDM &amp;
+      adminIdmList.innerHTML = MODUL_CACHE.idm_sdgs.map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>IDM &amp; SDGs</strong></div><button type="button" onclick="delModulItem('idm_sdgs','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
       adminBumdesList.innerHTML = (MODUL_CACHE.bumdes || []).map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama || '-'}</strong></div><button type="button" onclick="delModulItem('bumdes','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
       adminKdmpList.innerHTML = (MODUL_CACHE.kdmp || []).map((r) => `<div class="p-3 flex justify-between text-xs"><div><strong>${r.nama || '-'}</strong></div><button type="button" onclick="delModulItem('kdmp','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
       const aduanAll = [...(MODUL_CACHE.aduan || []), ...readLocalList(ADUAN_CACHE_KEY)];
       adminAduanList.innerHTML = aduanAll.map((r) => `<div class="p-3 text-xs"><strong>${r.nama || '-'}</strong> • ${r.kategori || ''} • ${r.isi || ''}</div>`).join('') || '<div class="p-3 text-xs text-slate-400">Kosong.</div>';
       const usulanAll = [...(MODUL_CACHE.usulan || []), ...readLocalList(USULAN_CACHE_KEY)];
       adminUsulanList.innerHTML = usulanAll.map((r) => `<div class="p-3 text-xs"><strong>${r.nama || '-'}</strong> • ${r.bidang || ''} • ${r.isi || ''}</div>`).join('') || '<div class="p-3 text-xs text-slate-400">Kosong.</div>';
-      renderPpidAdminList(); SDGs</strong></div><button type="button" onclick="delModulItem('idm_sdgs','${r.id}')" class="px-2.5 py-1 rounded bg-rose-100 font-semibold cursor-pointer">Hapus</button></div>`).join('');
+      renderPpidAdminList();
     }
     async function delModulItem(menu, id) { await delItem(menu, id); await loadAllModulAdmin(); }
 
@@ -2545,7 +2545,7 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeCart(); closeKegiatanModal(); closeGaleriModal(); closeLapakModal(); closePdfModal(); closeReviewSuratModal(); closeInfografisApbdesModal(); closePembangunanModal(); } });
     document.getElementById('lapakModal').onclick = (e) => { if (e.target.id === 'lapakModal') closeLapakModal(); };
     document.getElementById('pdfModal').onclick = (e) => { if (e.target.id === 'pdfModal') closePdfModal(); };
-    document.getElementById('reviewSuratModal').onclick = (e) => { if (e.target.id === 'reviewSuratModal') closeReviewSuratModal(); closeInfografisApbdesModal(); closePembangunanModal(); };
+    document.getElementById('reviewSuratModal').onclick = (e) => { if (e.target.id === 'reviewSuratModal') closeReviewSuratModal(); };
     document.getElementById('themeSwitcher').onchange = (e) => applyTheme(e.target.value);
     document.getElementById('btnMenu').onclick = openMenu;
     document.getElementById('btnCloseMenu').onclick = closeMenu;
